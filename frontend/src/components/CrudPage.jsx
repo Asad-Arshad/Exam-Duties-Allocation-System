@@ -1,7 +1,17 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Table } from 'react-bootstrap'
+import { useMemo, useState } from 'react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { api } from '../api/client'
-import { errorMessage } from '../api/errors'
+import useGet from '../api/useGet'
+import useTableState from '../hooks/useTableState'
+import Async from './ui/Async'
+import Button from './ui/Button'
+import ConfirmDialog from './ui/ConfirmDialog'
+import DataTable from './ui/DataTable'
+import EmptyState from './ui/EmptyState'
+import PageHeader from './ui/PageHeader'
+import Pagination from './ui/Pagination'
+import SearchInput from './ui/SearchInput'
+import { useToast } from './ui/useToast'
 import FormModal from './FormModal'
 import useLookups from './useLookups'
 
@@ -15,73 +25,66 @@ function toForm(fields, item) {
 }
 
 // One generic list/add/edit/delete screen, configured per resource (mirrors the back end's CrudController).
-export default function CrudPage({ title, singular, endpoint, columns, fields, query = {}, fixed = {}, heading = true, actions }) {
-  const [items, setItems] = useState([])
-  const [error, setError] = useState('')
+export default function CrudPage({ title, subtitle, singular, endpoint, columns, fields, query = {}, fixed = {}, heading = true, actions, toolbar }) {
   const [editing, setEditing] = useState(null)
+  const [deleting, setDeleting] = useState(null)
+  const toast = useToast()
   const lookups = useLookups(fields)
   const queryString = new URLSearchParams(Object.entries(query).filter(([, v]) => v != null && v !== '')).toString()
-  const url = queryString ? `${endpoint}?${queryString}` : endpoint
-
-  const load = useCallback(() => {
-    api.get(url).then(({ data }) => setItems(data)).catch((err) => setError(errorMessage(err)))
-  }, [url])
-
-  useEffect(load, [load])
+  const state = useGet(queryString ? `${endpoint}?${queryString}` : endpoint)
+  const tableColumns = useMemo(() => columns.map((c) => ({ label: c.label, value: (item) => (c.render ? c.render(item, lookups) : item[c.key]) })), [columns, lookups])
+  const table = useTableState(state.data ?? [], tableColumns)
+  const noun = singular.toLowerCase()
 
   async function save(body) {
     const payload = { ...body, ...fixed }
     if (editing.item) await api.put(`${endpoint}/${editing.item.id}`, payload)
     else await api.post(endpoint, payload)
+    toast({ text: `${singular} ${editing.item ? 'updated' : 'added'}.` })
     setEditing(null)
-    setError('')
-    load()
+    state.reload()
   }
 
-  async function remove(item) {
-    if (!window.confirm(`Delete this ${singular.toLowerCase()}?`)) return
-    try {
-      await api.delete(`${endpoint}/${item.id}`)
-      setError('')
-      load()
-    } catch (err) {
-      setError(errorMessage(err))
-    }
+  async function remove() {
+    await api.delete(`${endpoint}/${deleting.id}`)
+    toast({ text: `${singular} deleted.` })
+    setDeleting(null)
+    state.reload()
   }
+
+  const addButton = <Button icon={Plus} onClick={() => setEditing({ item: null })}>Add {singular}</Button>
+  const rowActions = (item) => (
+    <>
+      {actions?.(item)}
+      <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setEditing({ item })}>Edit</Button>
+      <Button size="sm" variant="ghost" className="text-danger" icon={Trash2} onClick={() => setDeleting(item)}>Delete</Button>
+    </>
+  )
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        {heading ? <h1 className="h3 mb-0">{title}</h1> : <h2 className="h5 mb-0">{title}</h2>}
-        <Button onClick={() => setEditing({ item: null })}>Add {singular}</Button>
+      {heading ? <PageHeader title={title} subtitle={subtitle}>{addButton}</PageHeader>
+        : <div className="d-flex flex-wrap gap-2 align-items-center mb-3"><h2 className="h6 mb-0 me-auto">{title}</h2>{addButton}</div>}
+      <div className="d-flex flex-wrap gap-2 align-items-end mb-3">
+        <SearchInput value={table.search} onChange={table.setSearch} placeholder={`Search ${title.toLowerCase()}`} label={`Search ${title}`} />
+        {toolbar}
       </div>
-      {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
-      <Table striped bordered hover responsive className="bg-white">
-        <thead><tr>{columns.map((c) => <th key={c.label}>{c.label}</th>)}<th style={{ width: actions ? 230 : 150 }}>Actions</th></tr></thead>
-        <tbody>
-          {items.length === 0 && <tr><td colSpan={columns.length + 1} className="text-muted text-center">No records yet.</td></tr>}
-          {items.map((item) => (
-            <tr key={item.id}>
-              {columns.map((c) => <td key={c.label}>{c.render ? c.render(item, lookups) : item[c.key]}</td>)}
-              <td>
-                {actions?.(item)}
-                <Button size="sm" variant="outline-primary" className="me-2" onClick={() => setEditing({ item })}>Edit</Button>
-                <Button size="sm" variant="outline-danger" onClick={() => remove(item)}>Delete</Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+      <Async state={state} empty={<EmptyState title={`No ${noun} records yet`} text={`Use "Add ${singular}" to create the first one.`} />}>
+        {() => (table.total === 0
+          ? <EmptyState title="No matches" text={`Nothing matches "${table.search}".`} />
+          : <>
+              <DataTable columns={tableColumns} items={table.rows} sort={table.sort} onSort={table.toggleSort} actions={rowActions} />
+              <Pagination page={table.page} pageSize={table.pageSize} total={table.total} onPage={table.setPage} onPageSize={table.setPageSize} />
+            </>)}
+      </Async>
       {editing && (
-        <FormModal
-          title={`${editing.item ? 'Edit' : 'Add'} ${singular}`}
-          fields={fields}
-          initial={toForm(fields, editing.item)}
-          lookups={lookups}
-          isNew={!editing.item}
-          onSubmit={save}
-          onClose={() => setEditing(null)}
-        />
+        <FormModal title={`${editing.item ? 'Edit' : 'Add'} ${singular}`} fields={fields} initial={toForm(fields, editing.item)}
+          lookups={lookups} isNew={!editing.item} onSubmit={save} onClose={() => setEditing(null)} />
+      )}
+      {deleting && (
+        <ConfirmDialog title={`Delete ${noun}?`} confirmLabel="Delete" variant="danger" onConfirm={remove} onClose={() => setDeleting(null)}>
+          This permanently removes the {noun}. This cannot be undone.
+        </ConfirmDialog>
       )}
     </>
   )

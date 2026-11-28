@@ -1,5 +1,8 @@
 import { useNavigate } from 'react-router-dom'
-import { Button, Modal, Table } from 'react-bootstrap'
+import { Modal } from 'react-bootstrap'
+import { ArrowRight, TriangleAlert } from 'lucide-react'
+import { StatusBadge } from '../../../components/ui/Badge'
+import Button from '../../../components/ui/Button'
 
 // Shown after an approval when the faculty member already had duties on those days.
 export default function AffectedDutiesModal({ result, onClose }) {
@@ -9,25 +12,32 @@ export default function AffectedDutiesModal({ result, onClose }) {
   const target = affectedDuties.find((d) => d.versionStatus === 'Published') ?? affectedDuties[0]
 
   return (
-    <Modal show onHide={onClose} size="lg">
-      <Modal.Header closeButton><Modal.Title>Duties affected by this leave</Modal.Title></Modal.Header>
+    <Modal show onHide={onClose} size="lg" centered>
+      <Modal.Header closeButton><Modal.Title className="h5">Duties affected by this leave</Modal.Title></Modal.Header>
       <Modal.Body>
-        <p><strong>{request.staffName}</strong> is now unavailable on these days but still has these duties. Replace them in the roster.</p>
-        <Table bordered size="sm">
-          <thead><tr><th>Roster</th><th>Date</th><th>Time</th><th>Course</th><th>Room</th></tr></thead>
-          <tbody>
-            {affectedDuties.map((d) => (
-              <tr key={`${d.rosterVersionId}-${d.assignmentId}`}>
-                <td>Version {d.versionNo} ({d.versionStatus})</td><td>{d.date}</td>
-                <td>{d.startTime.slice(0, 5)} - {d.endTime.slice(0, 5)}</td><td>{d.courseCode}</td><td>{d.room}</td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
+        <div className="callout tone-warning mb-3">
+          <TriangleAlert size={18} aria-hidden className="flex-shrink-0" />
+          <span><strong>{request.staffName}</strong> is now unavailable on these days but still has these duties. Replace them in the roster.</span>
+        </div>
+        <div className="table-wrap">
+          <table className="table table-sm">
+            <thead><tr><th>Roster</th><th>Date</th><th>Time</th><th>Course</th><th>Room</th></tr></thead>
+            <tbody>
+              {affectedDuties.map((d) => (
+                <tr key={`${d.rosterVersionId}-${d.assignmentId}`}>
+                  <td className="text-nowrap">Version {d.versionNo} <StatusBadge status={d.versionStatus} /></td>
+                  <td className="text-nowrap">{d.date}</td>
+                  <td className="text-nowrap">{d.startTime.slice(0, 5)} - {d.endTime.slice(0, 5)}</td>
+                  <td>{d.courseCode}</td><td>{d.room}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Modal.Body>
       <Modal.Footer>
-        <Button variant="secondary" onClick={onClose}>Later</Button>
-        <Button onClick={() => navigate(`/admin/roster?version=${target.rosterVersionId}&staffId=${request.staffId}`)}>Go to roster</Button>
+        <Button variant="outline-secondary" onClick={onClose}>Later</Button>
+        <Button icon={ArrowRight} onClick={() => navigate(`/admin/roster?version=${target.rosterVersionId}&staffId=${request.staffId}`)}>Go to roster</Button>
       </Modal.Footer>
     </Modal>
   )

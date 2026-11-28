@@ -50,8 +50,8 @@ test('faculty can cancel a pending request', async ({ page }) => {
   const reason = `Cancel me ${Date.now()}`
   const row = await requestLeave(page, runDay(0), runDay(1), reason)
   await expect(row).toContainText('Pending')
-  page.once('dialog', (dialog) => dialog.accept())
   await row.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel request' }).click()
   await expect(row).toHaveCount(0)
 })
 
@@ -106,6 +106,7 @@ test('demo: request, live toast, approve, affected duties, replace, live duty ch
 
   await test.step('roster opens filtered to the faculty member and the duty is replaced', async () => {
     await expect(admin).toHaveURL(/\/admin\/roster\?version=\d+&staffId=\d+/)
+    await admin.getByRole('button', { name: 'Table view' }).click()
     const duty = admin.locator('.tab-pane.active tbody tr').filter({ hasText: leaver.date })
     await expect(duty.first()).toContainText(leaver.name)
     await duty.first().getByRole('button', { name: 'Replace' }).click()

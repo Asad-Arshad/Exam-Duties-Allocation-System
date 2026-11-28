@@ -1,0 +1,104 @@
+// Coach marks per route. A step targets data-tour names (first visible wins) or a CSS selector; no target = centred card.
+const shell = [
+  { target: ['nav', 'menu'], title: 'Find your way around', body: 'Every section of EDAS lives here. On a phone, open it with the menu button.' },
+  { target: ['help'], title: 'Tips whenever you need them', body: 'Press this button on any page to replay its tips.' },
+  { target: ['live'], title: 'Live connection', body: 'Green means changes from other people (new leave, roster updates) reach you instantly as notifications.' },
+  { target: ['theme'], title: 'Light or dark', body: 'Switch the theme here. EDAS remembers your choice.' },
+]
+
+const table = (noun) => [
+  { target: ['page-actions'], title: `Add a ${noun}`, body: 'Opens a side panel with the form. Required fields are checked as you go.' },
+  { target: ['search'], title: 'Search instantly', body: 'Type to filter the list. Tip: press "/" anywhere on the page to jump here.' },
+  { target: ['table'], title: 'Sort, edit, delete', body: 'Click a column title to sort. Each row has Edit and Delete; deleting always asks first.' },
+]
+
+const tours = {
+  'exam-iq': {
+    title: 'Exam Duties IQ',
+    steps: [
+      { target: ['iq-panel'], title: 'Meet Exam Duties IQ', body: 'Your EDAS assistant. Ask how any screen works, or ask about your live data: duties, rosters, vacancies and leave. No setup needed.' },
+      { target: ['iq-chips'], title: 'Tap a suggestion', body: 'Popular questions for your role. After each answer you get related follow-ups, and answers can include buttons that open the right page.' },
+      { target: ['iq-input'], title: 'Ask in your own words', body: 'Admins can try "who is on duty on 2030-03-04" or "what are Ali Raza’s duties". Faculty can ask "when is my next duty" or "how do I request leave".' },
+      { target: ['iq-tour'], title: 'Replay this tour', body: 'Open these tips again any time. The arrow next to it starts a fresh chat.' },
+      { target: ['iq-launcher'], title: 'Drag me anywhere', body: 'Hold and drag this button to any spot on the screen, or focus it and use the arrow keys. EDAS remembers where you leave it.' },
+    ],
+  },
+  '/login': {
+    title: 'Welcome',
+    steps: [
+      { title: 'Welcome to EDAS', body: 'The Exam Duties Allocation System plans invigilation for every exam and keeps staff informed. Here is a 20-second tour.' },
+      { target: ['login-form'], title: 'Sign in', body: 'Use your university email and password. Admins land on the dashboard, faculty on their duties.' },
+    ],
+  },
+  '/admin': {
+    title: 'Dashboard',
+    steps: [
+      { title: 'Welcome aboard', body: 'This short tour shows where everything is. Use the arrow keys or the buttons, and press Esc to skip.' },
+      { target: ['hero'], title: 'Your day at a glance', body: 'A one-line summary of the latest roster and pending leave, plus how many invigilator seats are filled.' },
+      { target: ['stats'], title: 'Key numbers', body: 'Faculty, rooms, courses, sessions, vacancies and pending leave, always up to date.' },
+      { target: ['workload'], title: 'Who is doing what', body: 'Duties per person in the latest roster. The amber line on each bar is that person’s maximum.' },
+      { target: ['vacancies'], title: 'Gaps to fill', body: 'Rooms still short of invigilators. Fix them on the Roster page.' },
+      { target: ['quick-actions'], title: 'Shortcuts', body: 'Generate a draft, open the roster, export it as CSV or review leave in one click.' },
+      ...shell,
+    ],
+  },
+  '/admin/faculty': { title: 'Faculty', steps: [{ target: ['page-title'], title: 'Your people', body: 'Everyone who can sign in. Faculty invigilate; each has a maximum number of duties.' }, ...table('person')] },
+  '/admin/rooms': { title: 'Rooms', steps: [{ target: ['page-title'], title: 'Exam rooms', body: 'Rooms that exam sessions can use. A room still in use cannot be deleted; EDAS tells you why.' }, ...table('room')] },
+  '/admin/courses': { title: 'Courses', steps: [{ target: ['page-title'], title: 'Courses', body: 'Each course can have one or more exam sessions.' }, ...table('course')] },
+  '/admin/sessions': {
+    title: 'Exam sessions',
+    steps: [
+      { target: ['page-title'], title: 'Exam sessions', body: 'One session is one paper at a date and time.' },
+      ...table('session'),
+      { target: ['rooms-button'], title: 'Rooms per session', body: 'Open a session’s rooms to set how many invigilators each room needs. These seats are what the roster fills.' },
+    ],
+  },
+  '/admin/unavailability': {
+    title: 'Unavailability',
+    steps: [
+      { target: ['page-title'], title: 'When people can’t invigilate', body: 'The allocator never assigns someone during these times. Approved leave adds entries here automatically.' },
+      { target: ['filter'], title: 'Focus on one person', body: 'Show only one faculty member’s entries.' },
+      ...table('time slot'),
+    ],
+  },
+  '/admin/roster': {
+    title: 'Roster',
+    steps: [
+      { target: ['page-title'], title: 'The roster', body: 'Where duties are generated, checked, adjusted and published to faculty.' },
+      { target: ['page-actions'], title: 'Generate, publish, export', body: 'Generate creates a new draft automatically. Publish makes a draft visible to faculty. Export downloads a CSV.' },
+      { target: ['versions'], title: 'Versions', body: 'Every draft and every change to a published roster is kept as a version. Older published versions are read-only.' },
+      { target: ['roster-filters'], title: 'Filter', body: 'Narrow down by person, date or room. Active filters appear as chips you can remove.' },
+      { target: ['view-toggle'], title: 'Two ways to look', body: 'Schedule shows rooms as cards by date and time; Table is a compact list.' },
+      { target: ['slot'], title: 'A room slot', body: 'Shows the course, the room and assigned vs required invigilators. Red cards are short of people. Click a person to replace them.' },
+      { target: ['people'], title: 'Drag and drop', body: 'Drag a person from this list onto someone in a slot to swap them. EDAS checks every rule and explains if a swap is not allowed.' },
+      { selector: '.nav-tabs', title: 'Reports', body: 'Workload per person, the full vacancy list and an audit trail of every change.' },
+    ],
+  },
+  '/admin/leave': {
+    title: 'Leave requests',
+    steps: [
+      { target: ['page-title'], title: 'Leave requests', body: 'Faculty ask for leave here. New requests arrive live, and the sidebar shows how many are waiting.' },
+      { selector: '.nav-tabs', title: 'Pending, approved, rejected', body: 'Work through Pending; the other tabs keep the history.' },
+      { target: ['leave-card'], title: 'Decide', body: 'Approve or reject (with an optional note). If an approval clashes with existing duties, EDAS lists them and takes you to the roster.' },
+    ],
+  },
+  '/my-duties': {
+    title: 'My duties',
+    steps: [
+      { title: 'Welcome to EDAS', body: 'Here you will find your invigilation duties and can request leave. A quick tour:' },
+      { target: ['next-duty'], title: 'Your next duty', body: 'Your next duty, with date, time and room, like an admit card.' },
+      { target: ['duty-stats'], title: 'Your workload', body: 'Total duties and hours in the published roster.' },
+      { target: ['duty-toggle'], title: 'Upcoming and past', body: 'Switch between duties still to come and ones already done.' },
+      ...shell,
+    ],
+  },
+  '/leave': {
+    title: 'Leave',
+    steps: [
+      { target: ['leave-form'], title: 'Request leave', body: 'Pick the dates and add an optional reason. Your admin is notified straight away.' },
+      { target: ['leave-list'], title: 'Follow your requests', body: 'Status updates live when your admin decides. You can cancel a request while it is still pending.' },
+    ],
+  },
+}
+
+export default tours

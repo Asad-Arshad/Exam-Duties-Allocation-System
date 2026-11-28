@@ -19,7 +19,7 @@ test('admin lands on the dashboard with live counts', async ({ page }) => {
   await expect(page).toHaveURL(/\/admin$/)
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
   await expect(page.getByText('Signed in as Admin')).toBeVisible()
-  await expect(page.locator('.card', { hasText: 'Faculty' }).locator('.display-6')).not.toHaveText('0')
+  await expect(page.getByTestId('stat-card').filter({ hasText: 'Faculty' }).locator('.stat-value')).not.toHaveText('0')
 })
 
 test('the session survives a page reload', async ({ page }) => {

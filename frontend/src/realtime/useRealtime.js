@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect } from 'react'
 
-export const RealtimeContext = createContext({ connection: null, notify: () => {} })
+// notify(text, title) shows a live-update toast.
+export const RealtimeContext = createContext({ connection: null, status: 'disconnected', notify: () => {} })
 
 export const useRealtime = () => useContext(RealtimeContext)
 

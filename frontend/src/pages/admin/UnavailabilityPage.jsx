@@ -24,16 +24,18 @@ export default function UnavailabilityPage() {
   const [staffId, setStaffId] = useState('')
   const { staffId: faculty = [] } = useLookups(filterFields)
 
+  const filter = (
+    <Form.Group controlId="filter-staff" style={{ minWidth: 220 }} data-tour="filter">
+      <Form.Label className="small text-muted mb-1">Show unavailability for</Form.Label>
+      <Form.Select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
+        <option value="">All faculty</option>
+        {faculty.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+      </Form.Select>
+    </Form.Group>
+  )
+
   return (
-    <>
-      <Form.Group className="mb-3" style={{ maxWidth: 320 }} controlId="filter-staff">
-        <Form.Label>Show unavailability for</Form.Label>
-        <Form.Select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
-          <option value="">All faculty</option>
-          {faculty.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-        </Form.Select>
-      </Form.Group>
-      <CrudPage title="Unavailability" singular="Unavailability" endpoint="/unavailabilities" query={{ staffId }} fields={fields} columns={columns} />
-    </>
+    <CrudPage title="Unavailability" subtitle="Times when a faculty member cannot invigilate. A whole day is 00:00 to 23:59."
+      singular="Unavailability" endpoint="/unavailabilities" query={{ staffId }} fields={fields} columns={columns} toolbar={filter} />
   )
 }

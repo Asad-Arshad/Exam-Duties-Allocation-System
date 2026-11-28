@@ -1,7 +1,12 @@
 import { useState } from 'react'
-import { Alert, Button, Card, Col, Form, Row } from 'react-bootstrap'
+import { Alert, Col, Form, Row } from 'react-bootstrap'
+import { CalendarPlus, Send } from 'lucide-react'
 import { api } from '../../api/client'
 import { errorMessage } from '../../api/errors'
+import Button from '../../components/ui/Button'
+import Field from '../../components/ui/Field'
+import Panel from '../../components/ui/Panel'
+import { useToast } from '../../components/ui/useToast'
 
 const today = () => new Date().toLocaleDateString('en-CA')
 const empty = { startDate: '', endDate: '', reason: '' }
@@ -18,6 +23,7 @@ export default function LeaveForm({ onCreated }) {
   const [form, setForm] = useState(empty)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const toast = useToast()
   const invalid = problems(form)
 
   async function submit(event) {
@@ -26,6 +32,7 @@ export default function LeaveForm({ onCreated }) {
     setError('')
     try {
       await api.post('/leave-requests', { ...form, reason: form.reason || null })
+      toast({ text: 'Leave request sent for review.' })
       setForm(empty)
       onCreated()
     } catch (err) {
@@ -38,30 +45,31 @@ export default function LeaveForm({ onCreated }) {
   const field = (name) => ({ value: form[name], onChange: (e) => setForm({ ...form, [name]: e.target.value }) })
 
   return (
-    <Card body className="mb-4">
-      <h2 className="h5 mb-3">Request leave</h2>
+    <Panel title="Request leave" icon={CalendarPlus} className="mb-4" data-tour="leave-form">
       {error && <Alert variant="danger">{error}</Alert>}
       <Form onSubmit={submit} noValidate>
         <Row className="g-3">
-          <Form.Group as={Col} md={3} controlId="leave-start">
-            <Form.Label>Start date</Form.Label>
-            <Form.Control type="date" min={today()} required isInvalid={!!invalid.startDate} {...field('startDate')} />
-            <Form.Control.Feedback type="invalid">{invalid.startDate}</Form.Control.Feedback>
-          </Form.Group>
-          <Form.Group as={Col} md={3} controlId="leave-end">
-            <Form.Label>End date</Form.Label>
-            <Form.Control type="date" min={form.startDate || today()} required isInvalid={!!invalid.endDate} {...field('endDate')} />
-            <Form.Control.Feedback type="invalid">{invalid.endDate}</Form.Control.Feedback>
-          </Form.Group>
-          <Form.Group as={Col} md={6} controlId="leave-reason">
-            <Form.Label>Reason (optional)</Form.Label>
-            <Form.Control maxLength={500} {...field('reason')} />
-          </Form.Group>
+          <Col md={3}>
+            <Field id="leave-start" label="Start date" error={invalid.startDate} className="">
+              <Form.Control type="date" min={today()} required isInvalid={!!invalid.startDate} {...field('startDate')} />
+            </Field>
+          </Col>
+          <Col md={3}>
+            <Field id="leave-end" label="End date" error={invalid.endDate} className="">
+              <Form.Control type="date" min={form.startDate || today()} required isInvalid={!!invalid.endDate} {...field('endDate')} />
+            </Field>
+          </Col>
+          <Col md={6}>
+            <Field id="leave-reason" label="Reason (optional)" hint={`${form.reason.length}/500`} className="">
+              <Form.Control maxLength={500} placeholder="e.g. Medical appointment" {...field('reason')} />
+            </Field>
+          </Col>
         </Row>
-        <Button type="submit" className="mt-3" disabled={busy || !form.startDate || !form.endDate || Boolean(invalid.startDate || invalid.endDate)}>
+        <Button type="submit" className="mt-3" icon={Send} loading={busy}
+          disabled={!form.startDate || !form.endDate || Boolean(invalid.startDate || invalid.endDate)}>
           {busy ? 'Sending...' : 'Send request'}
         </Button>
       </Form>
-    </Card>
+    </Panel>
   )
 }

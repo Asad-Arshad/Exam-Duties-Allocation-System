@@ -22,10 +22,10 @@ const courseFields = [
 const courseColumns = [{ key: 'code', label: 'Code' }, { key: 'title', label: 'Title' }]
 
 export const FacultyPage = () =>
-  <CrudPage title="Faculty" singular="User" endpoint="/staff" fields={facultyFields} columns={facultyColumns} />
+  <CrudPage title="Faculty" subtitle="Invigilators and admins, with each person's duty limit." singular="User" endpoint="/staff" fields={facultyFields} columns={facultyColumns} />
 
 export const RoomsPage = () =>
-  <CrudPage title="Rooms" singular="Room" endpoint="/rooms" fields={roomFields} columns={roomColumns} />
+  <CrudPage title="Rooms" subtitle="Exam rooms that slots can use." singular="Room" endpoint="/rooms" fields={roomFields} columns={roomColumns} />
 
 export const CoursesPage = () =>
-  <CrudPage title="Courses" singular="Course" endpoint="/courses" fields={courseFields} columns={courseColumns} />
+  <CrudPage title="Courses" subtitle="Courses that have exam sessions." singular="Course" endpoint="/courses" fields={courseFields} columns={courseColumns} />

@@ -23,7 +23,8 @@ export async function fill(page, values) {
 
 export const row = (page, text) => page.getByRole('row').filter({ hasText: text })
 
+// Deletes through the confirm dialog; a refused delete leaves the dialog open with the API message.
 export async function remove(page, text) {
-  page.once('dialog', (dialog) => dialog.accept())
   await row(page, text).getByRole('button', { name: 'Delete' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
 }

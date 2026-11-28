@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Button, Card } from 'react-bootstrap'
+import { Card } from 'react-bootstrap'
+import { DoorOpen } from 'lucide-react'
 import CrudPage from '../../components/CrudPage'
+import Button from '../../components/ui/Button'
 import { labelOf } from '../../components/useLookups'
 
 const timeRange = (item) => `${item.startTime.slice(0, 5)} - ${item.endTime.slice(0, 5)}`
@@ -31,14 +33,16 @@ export default function SessionsPage() {
   const [selected, setSelected] = useState(null)
 
   const roomsButton = (session) => (
-    <Button size="sm" variant={selected?.id === session.id ? 'primary' : 'outline-secondary'} className="me-2" onClick={() => setSelected(session)}>
+    <Button size="sm" variant={selected?.id === session.id ? 'primary' : 'outline-secondary'} className="me-1" icon={DoorOpen}
+      aria-pressed={selected?.id === session.id} data-tour="rooms-button" onClick={() => setSelected(session)}>
       Rooms
     </Button>
   )
 
   return (
     <>
-      <CrudPage title="Exam Sessions" singular="Session" endpoint="/sessions" fields={sessionFields} columns={sessionColumns} actions={roomsButton} />
+      <CrudPage title="Exam Sessions" subtitle="Each session is one paper at a date and time. Open Rooms to set its slots." singular="Session"
+        endpoint="/sessions" fields={sessionFields} columns={sessionColumns} actions={roomsButton} />
       {selected && (
         <Card body className="mt-4">
           <CrudPage
