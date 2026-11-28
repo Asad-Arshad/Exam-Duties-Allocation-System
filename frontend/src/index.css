@@ -234,30 +234,31 @@ h1, .display-font { font-family: var(--font-display); font-weight: 700; letter-s
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
 }
 
-/* Login: aurora brand panel with a live allocation board; the form is an admit card. */
+/* Login: calm brand panel with one interactive allocation board; the form is a glowing sign-in card. */
 .login-page { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; }
 .login-brand { position: relative; overflow: hidden; isolation: isolate; color: #fff; padding: clamp(1.5rem, 4vh, 2.5rem) clamp(1.5rem, 4vw, 3rem); display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; min-height: 0; background: linear-gradient(160deg, #121a35 0%, #0a0f22 100%); }
 .login-brand::before { content: ''; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px); background-size: 32px 32px; mask-image: radial-gradient(ellipse at 40% 40%, #000 30%, transparent 80%); }
-.aurora { position: absolute; z-index: -2; border-radius: 50%; filter: blur(60px); opacity: 0.55; animation: drift 18s ease-in-out infinite alternate; }
+.aurora { position: absolute; z-index: -2; border-radius: 50%; filter: blur(70px); opacity: 0.5; }
 .aurora.a1 { width: 420px; height: 420px; background: #e9a23b; top: -140px; right: -80px; opacity: 0.35; }
-.aurora.a2 { width: 520px; height: 520px; background: #3442a8; bottom: -200px; left: -160px; animation-duration: 22s; }
-.aurora.a3 { width: 300px; height: 300px; background: #7c3aed; top: 40%; left: 45%; opacity: 0.3; animation-duration: 26s; }
-@keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(40px, -30px) scale(1.12); } }
+.aurora.a2 { width: 520px; height: 520px; background: #3442a8; bottom: -200px; left: -160px; }
 .login-hero { max-width: 560px; }
-.login-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--app-marigold); margin-bottom: 0.75rem; }
 .login-headline { font-family: var(--font-display); font-size: clamp(2.1rem, min(4.2vw, 6.4vh), 3.6rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.02em; margin-bottom: 1rem; }
 .rotating-word { display: inline-block; height: 1.25em; overflow: hidden; vertical-align: bottom; }
 .rotating-track { display: flex; flex-direction: column; animation: rotate-words 7.5s cubic-bezier(0.7, 0, 0.3, 1) infinite; }
 .rotating-track em { display: block; height: 1.25em; line-height: 1.25; color: var(--app-marigold); }
 @keyframes rotate-words { 0%, 28% { transform: translateY(0); } 33%, 61% { transform: translateY(-1.25em); } 66%, 94% { transform: translateY(-2.5em); } 100% { transform: translateY(-3.75em); } }
-.login-lede { max-width: 46ch; margin-bottom: clamp(1rem, 3vh, 1.75rem); }
+.login-lede { max-width: 42ch; font-size: 1.05rem; margin-bottom: clamp(1.25rem, 3.5vh, 2rem); }
 .login-brand-muted { color: #c3c8df; }
 .login-reveal { animation: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .login-hero .login-reveal:nth-child(2) { animation-delay: 80ms; }
 .login-hero .login-reveal:nth-child(3) { animation-delay: 160ms; }
 
+.login-features { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; margin: clamp(1.25rem, 3.5vh, 2rem) 0 0; animation-delay: 300ms; }
+.login-features li { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #d7dbf3; }
+.login-features svg { color: var(--app-marigold); }
+
 /* Allocation board */
-.alloc-wrap { position: relative; max-width: 470px; padding: 0.9rem 1.2rem 1.2rem 0.4rem; animation: rise 600ms 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.alloc-wrap { position: relative; max-width: 500px; padding: 0.4rem 0; animation: rise 600ms 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .alloc-board { border-radius: 1rem; padding: 0.9rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(6px); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7); transform: perspective(900px) rotateX(calc(4deg + (0.5 - var(--py, 0.5)) * 8deg)) rotateY(calc(-6deg + (var(--px, 0.5) - 0.5) * 12deg)); transition: transform 220ms ease-out; }
 .alloc-head { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.7rem; }
 .alloc-live { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); animation: pulse 1.2s infinite; }
@@ -275,43 +276,14 @@ h1, .display-font { font-family: var(--font-display); font-weight: 700; letter-s
 .alloc-bar { flex: 1; height: 0.35rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
 .alloc-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--app-marigold), #ffd27a); animation: fill-bar 9.6s ease-in-out infinite; }
 @keyframes fill-bar { 0% { width: 4%; } 70%, 88% { width: 100%; } 100% { width: 4%; } }
-.stat-chip { position: absolute; display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.85rem 0.5rem 0.5rem; border-radius: 0.8rem; overflow: hidden; white-space: nowrap;
-  background: #1a2245; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 32px -14px rgba(0, 0, 0, 0.75);
-  animation: float-chip 6s ease-in-out infinite; transition: transform 200ms ease, border-color 200ms ease; }
-.stat-chip::before { content: ''; position: absolute; left: 0.85rem; right: 0.85rem; top: 0; height: 2px; border-radius: 0 0 2px 2px; background: var(--tone); opacity: 0.9; }
-.stat-chip i { width: 2rem; height: 2rem; border-radius: 0.55rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, transparent); }
-.stat-chip b { display: block; font-family: var(--font-figures); font-size: 0.98rem; font-weight: 600; line-height: 1.1; color: #fff; letter-spacing: 0.01em; }
-.stat-chip small { display: block; font-size: 0.68rem; color: #9aa3c7; line-height: 1.2; }
-.stat-chip:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tone) 45%, rgba(255, 255, 255, 0.1)); }
-.chip-a { top: -2.1rem; right: -1rem; }
-.chip-b { top: 44%; left: -1.6rem; animation-delay: 1.5s; }
-.chip-c { bottom: -1.1rem; left: 1rem; animation-delay: 3s; }
-@keyframes float-chip { 50% { transform: translateY(-5px); } }
-
-/* Activity feed floating over the board */
-.login-showcase { position: relative; max-width: 540px; }
-.ticker { position: absolute; right: -2.5rem; bottom: -2.6rem; width: 276px; border-radius: 0.9rem; padding: 0.7rem 0.8rem 0.75rem; color: #e8ebf8; overflow: hidden;
-  background: #1a2245; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 44px -18px rgba(0, 0, 0, 0.8);
-  animation: rise 600ms 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.ticker-head { display: flex; align-items: center; gap: 0.45rem; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #9aa3c7; margin-bottom: 0.5rem; }
-.ticker-window { height: 44px; overflow: hidden; }
-.ticker-track { list-style: none; margin: 0; padding: 0; animation: ticker 12s cubic-bezier(0.7, 0, 0.3, 1) infinite; }
-.ticker-track li { height: 44px; display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; line-height: 1.2; }
-.ticker-track strong { display: block; font-weight: 600; color: #fff; }
-.ticker-track li > span:nth-child(2) > span { display: block; color: #9aa3c7; font-size: 0.72rem; }
-.ticker-icon { width: 2rem; height: 2rem; border-radius: 0.55rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, transparent); }
-.ticker-time { margin-left: auto; font-size: 0.66rem; color: #7d86ad; white-space: nowrap; }
-.ticker-progress { display: block; height: 2px; margin-top: 0.6rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.ticker-progress i { display: block; height: 100%; background: #f5b54a; animation: countdown 3s linear infinite; }
-@keyframes countdown { from { width: 0; } to { width: 100%; } }
-@keyframes ticker { 0%, 20% { transform: translateY(0); } 25%, 45% { transform: translateY(-44px); } 50%, 70% { transform: translateY(-88px); } 75%, 95% { transform: translateY(-132px); } 100% { transform: translateY(-176px); } }
 
 /* Sign-in card with an animated gradient border */
 @property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .login-form-panel { position: relative; display: flex; align-items: center; justify-content: center; padding: clamp(1rem, 4vh, 3rem) 1.25rem; min-height: 0; overflow-y: auto;
   /* Soft glows as background gradients, so they can never create a scrollbar. */
   background: radial-gradient(420px circle at 100% 12%, color-mix(in srgb, var(--app-marigold) 24%, transparent), transparent 70%), radial-gradient(460px circle at 0% 100%, color-mix(in srgb, var(--app-accent) 18%, transparent), transparent 70%); }
-.login-theme { position: absolute; top: 1rem; right: 1rem; }
+/* .btn.login-theme: beats the generic `.btn { position: relative }` used for the press effect. */
+.btn.login-theme { position: absolute; top: 1rem; right: 1rem; }
 .login-stack { width: 100%; max-width: 420px; }
 .login-card { position: relative; background: color-mix(in srgb, var(--app-surface) 92%, transparent); backdrop-filter: blur(12px); border-radius: 1.4rem; padding: clamp(1.25rem, 3.4vh, 2rem) clamp(1.25rem, 3vw, 2rem); box-shadow: var(--app-shadow-lg); animation: card-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   transform: perspective(1100px) rotateX(calc((0.5 - var(--py, 0.5)) * 5deg)) rotateY(calc((var(--px, 0.5) - 0.5) * 7deg)); transition: transform 180ms ease-out; }
@@ -340,8 +312,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
   .login-hero { max-width: 700px; }
   .login-headline { font-size: 4.4rem; }
   .login-lede { font-size: 1.15rem; }
-  .login-showcase { max-width: 640px; }
-  .alloc-wrap { max-width: 560px; }
+  .alloc-wrap { max-width: 580px; }
   .alloc-seat { height: 32px; font-size: 0.75rem; }
   .login-stack { max-width: 460px; }
 }
@@ -351,11 +322,8 @@ input::-ms-reveal, input::-ms-clear { display: none; }
   .alloc-seat { height: 22px; }
 }
 @media (min-width: 992px) and (max-height: 660px) {
-  .ticker { display: none; }
+  .login-features { display: none; }
 }
-.particles { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.particles i { position: absolute; bottom: -10px; border-radius: 50%; background: #ffd590; box-shadow: 0 0 8px 1px rgba(255, 213, 144, 0.7); opacity: 0; animation: float-up linear infinite; }
-@keyframes float-up { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.5; } 100% { transform: translateY(-110vh) translateX(30px); opacity: 0; } }
 .caps-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 1.4rem; margin-top: 0.3rem; }
 .caps-row .caps-warning { margin-top: 0; }
 .forgot-link { border: 0; background: none; padding: 0; margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--app-accent-text); text-decoration: none; position: relative; }
@@ -383,10 +351,10 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 @media (max-width: 991.98px) {
   .login-page { grid-template-columns: 1fr; height: auto; min-height: 100dvh; overflow: visible; overflow-x: clip; }
   .login-brand { padding: 1.25rem 1.25rem 1.5rem; gap: 0.75rem; }
-  .login-brand .login-lede, .login-brand .login-showcase, .login-brand > div:last-child { display: none; }
+  .login-brand .login-lede, .login-brand .alloc-wrap, .login-brand .login-features, .login-brand > div:last-child { display: none; }
   .login-headline { font-size: 1.9rem; margin-bottom: 0; }
   .login-form-panel { padding: 1.5rem 1rem 2rem; overflow: visible; }
-  .login-theme { top: auto; bottom: 0.6rem; right: 0.6rem; }
+  .btn.login-theme { top: auto; bottom: 0.6rem; right: 0.6rem; }
 }
 
 /* Charts: colours are set here so they follow the theme (validated for both surfaces). */

@@ -51,3 +51,4 @@
 | 15 | Login floating cards redesigned as one consistent stat-card style (solid navy, hairline border, tinted icon tile, value + label, slim accent line); live activity card matches | done |
 | 16 | Interactivity: Ctrl+K command palette, notification centre with unread badge, clickable dashboard stat cards, decluttered phone top bar, tour + IQ updated | done |
 | 17 | Upcoming-exams timeline on the dashboard, clickable workload bars, roster day navigator with collapsible days, press feedback on buttons, tour updated | done |
+| 18 | Simpler login: no particles, floating cards or activity feed; static background glows; one interactive board + feature row; fixed theme-button position and card glow | done |

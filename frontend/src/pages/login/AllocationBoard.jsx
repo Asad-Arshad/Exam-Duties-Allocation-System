@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BellRing, CheckCircle2, RotateCcw, Zap } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 
 // Interactive "allocation running" board: initials pop into seats in a loop, each seat shows who and what on hover,
 // and Replay restarts the run. The board tilts with the pointer via --px/--py set on the brand panel.
@@ -44,19 +44,6 @@ export default function AllocationBoard() {
           <span className="alloc-bar" key={run}><i /></span>
         </div>
       </div>
-      <StatChip className="chip-a" tone="#f5b54a" icon={Zap} value="38 ms" label="Allocation time" />
-      <StatChip className="chip-b" tone="#34d399" icon={CheckCircle2} value="0" label="Clashes" />
-      <StatChip className="chip-c" tone="#8b9cff" icon={BellRing} value="10" label="Faculty notified" />
     </div>
-  )
-}
-
-// A small floating stat card: tinted icon tile, bold value, muted label.
-function StatChip({ className, tone, icon: Icon, value, label }) {
-  return (
-    <span className={`stat-chip ${className}`} style={{ '--tone': tone }} aria-hidden>
-      <i><Icon size={15} /></i>
-      <span><b>{value}</b><small>{label}</small></span>
-    </span>
   )
 }
