@@ -44,9 +44,19 @@ export default function AllocationBoard() {
           <span className="alloc-bar" key={run}><i /></span>
         </div>
       </div>
-      <span className="alloc-chip chip-a tone-gold" aria-hidden><i><Zap size={13} /></i>Allocated in <b>38 ms</b></span>
-      <span className="alloc-chip chip-b tone-green" aria-hidden><i><CheckCircle2 size={13} /></i><b>0</b> clashes</span>
-      <span className="alloc-chip chip-c tone-blue" aria-hidden><i><BellRing size={13} /></i>Faculty notified</span>
+      <StatChip className="chip-a" tone="#f5b54a" icon={Zap} value="38 ms" label="Allocation time" />
+      <StatChip className="chip-b" tone="#34d399" icon={CheckCircle2} value="0" label="Clashes" />
+      <StatChip className="chip-c" tone="#8b9cff" icon={BellRing} value="10" label="Faculty notified" />
     </div>
+  )
+}
+
+// A small floating stat card: tinted icon tile, bold value, muted label.
+function StatChip({ className, tone, icon: Icon, value, label }) {
+  return (
+    <span className={`stat-chip ${className}`} style={{ '--tone': tone }} aria-hidden>
+      <i><Icon size={15} /></i>
+      <span><b>{value}</b><small>{label}</small></span>
+    </span>
   )
 }

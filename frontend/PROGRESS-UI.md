@@ -48,3 +48,4 @@
 | 12 | Login: no page scroll on desktop (fits 1280x650 to 1920x1080), yellow admit strip removed, glowing animated card border, greeting, demo divider, trust row, live activity feed, large-screen scaling | done |
 | 13 | Login: demo buttons, help line and trust labels removed; pointer spotlight + board tilt, seat tooltips, replay, card tilt + glare, live name greeting, email check, Enter hint, success state; fits all tested sizes incl. phone | done |
 | 14 | Login: dark-glass glowing chips and live-activity card (gradient border, countdown), drifting particles, glowing seats, Forgot password button (placeholder message until the back end exists) | done |
+| 15 | Login floating cards redesigned as one consistent stat-card style (solid navy, hairline border, tinted icon tile, value + label, slim accent line); live activity card matches | done |
