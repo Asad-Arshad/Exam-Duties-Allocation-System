@@ -305,6 +305,19 @@ export const topics = [
     followups: ['How do I generate the roster?', 'What happens if I edit a session after generating?'],
   },
   {
+    id: 'change-required', roles: ADMIN, question: 'How do I change the number of invigilators in a room?',
+    keywords: ['number of invigilators', 'change invigilators', 'invigilators in a room', 'more invigilators', 'fewer invigilators', 'seats in a room', 'room needs', 'required invigilators', 'invigilators required', 'change seats'],
+    answer: [
+      'Quickest way, from the roster:',
+      '1. Open **Roster** (Schedule view) and click the room.',
+      '2. In the side panel, use **Invigilators required** (− / +) and click **Save**.',
+      '3. Click **Generate draft** in the panel so the roster uses the new number, then publish when ready.',
+      'You can also do it on **Exam Sessions**: click **Rooms** on the session, then **Edit** on the room.',
+    ],
+    links: [roster, { label: 'Exam Sessions', to: '/admin/sessions' }],
+    followups: ['What happens if I generate again?', 'How do I fix vacancies?'],
+  },
+  {
     id: 'edit-session', roles: ADMIN, question: 'What happens if I edit a session after generating?',
     keywords: ['edit session', 'change session', 'change time', 'reschedule', 'move exam', 'after generating', 'changed data'],
     answer: [

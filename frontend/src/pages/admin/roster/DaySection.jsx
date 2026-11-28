@@ -6,7 +6,7 @@ import { seatTotals } from './scheduleGroups'
 const part = (iso, options) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, options)
 
 // One exam day: a calendar tile and totals in the header (click to collapse), then its sessions on a timeline.
-export default function DaySection({ date, sessions, canReplace, onReplace }) {
+export default function DaySection({ date, sessions, canReplace, onReplace, onOpen }) {
   const [open, setOpen] = useState(true)
   const slots = sessions.flatMap((s) => s.slots)
   const { filled, required } = seatTotals(slots)
@@ -32,7 +32,7 @@ export default function DaySection({ date, sessions, canReplace, onReplace }) {
         <ChevronDown size={18} className="day-chevron" aria-hidden />
       </button>
       <div id={`day-body-${date}`} className="day-body" hidden={!open}>
-        {sessions.map((s) => <SessionRow key={s.key} session={s} canReplace={canReplace} onReplace={onReplace} />)}
+        {sessions.map((s) => <SessionRow key={s.key} session={s} canReplace={canReplace} onReplace={onReplace} onOpen={onOpen} />)}
       </div>
     </section>
   )
