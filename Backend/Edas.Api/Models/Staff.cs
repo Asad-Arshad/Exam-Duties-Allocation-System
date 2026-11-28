@@ -8,4 +8,7 @@ public class Staff : IEntity
     public string PasswordHash { get; set; } = "";
     public Role Role { get; set; }
     public int MaxDuties { get; set; }
+    // Consecutive wrong passwords; reaching the limit sets LockoutEnd and starts counting again.
+    public int FailedLogins { get; set; }
+    public DateTime? LockoutEnd { get; set; }
 }

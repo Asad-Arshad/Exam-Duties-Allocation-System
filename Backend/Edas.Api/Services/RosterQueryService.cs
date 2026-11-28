@@ -63,7 +63,12 @@ public sealed class RosterQueryService(AppDbContext db)
         return string.Join('\n', lines.Prepend("Date,Start,End,Course,Course name,Room,Staff"));
     }
 
-    private static string Quote(string value) => $"\"{value.Replace("\"", "\"\"")}\"";
+    // Cells starting with = + - @ (or tab/CR) would run as formulas in Excel; a leading apostrophe keeps them as text.
+    private static string Quote(string value)
+    {
+        var safe = value.Length > 0 && "=+-@\t\r".Contains(value[0]) ? $"'{value}" : value;
+        return $"\"{safe.Replace("\"", "\"\"")}\"";
+    }
 
     private Task<List<RosterRowDto>> Rows(int versionId, RosterFilter f) =>
         db.Assignments.AsNoTracking()

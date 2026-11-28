@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, clearTokens, getRefreshToken, refreshTokens, setSessionExpiredHandler, setTokens } from '../api/client'
+import { api, clearTokens, refreshTokens, setSessionExpiredHandler, setTokens } from '../api/client'
 import { AuthContext } from './useAuth'
 
 // The JWT payload carries "sub" (user id) and "role"; no extra request is needed to know who is logged in.
@@ -12,9 +12,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [ready, setReady] = useState(false)
 
+  // On load, try to resume the session from the HttpOnly refresh cookie; a 401 just means "not signed in".
   useEffect(() => {
     setSessionExpiredHandler(() => setUser(null))
-    if (!getRefreshToken()) { setReady(true); return }
     refreshTokens()
       .then((tokens) => setUser(userFromToken(tokens.accessToken)))
       .catch(clearTokens)
@@ -30,10 +30,9 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
-    const refreshToken = getRefreshToken()
     clearTokens()
     setUser(null)
-    if (refreshToken) await api.post('/auth/logout', { refreshToken }).catch(() => {})
+    await api.post('/auth/logout', {}).catch(() => {})
   }
 
   return <AuthContext.Provider value={{ user, ready, login, logout }}>{children}</AuthContext.Provider>

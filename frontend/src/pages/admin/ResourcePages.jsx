@@ -4,7 +4,7 @@ import CrudPage from '../../components/CrudPage'
 const facultyFields = [
   { name: 'name', label: 'Full name', type: 'text', required: true },
   { name: 'email', label: 'Email', type: 'email', required: true },
-  { name: 'password', label: 'Password', type: 'password', requiredOnCreate: true, placeholder: 'Required for a new user; leave blank to keep' },
+  { name: 'password', label: 'Password', type: 'password', requiredOnCreate: true, placeholder: 'At least 10 characters with letters and numbers; blank keeps the current one' },
   { name: 'role', label: 'Role', type: 'select', required: true, options: [['Faculty', 'Faculty'], ['Admin', 'Admin']] },
   { name: 'maxDuties', label: 'Maximum duties', type: 'number', required: true },
 ]

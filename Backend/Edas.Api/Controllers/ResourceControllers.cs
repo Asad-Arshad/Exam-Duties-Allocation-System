@@ -7,7 +7,15 @@ using Microsoft.AspNetCore.Mvc;
 namespace Edas.Api.Controllers;
 
 [Route("api/staff")]
-public sealed class StaffController(CrudService<Staff, StaffDto, StaffInput> s) : CrudController<Staff, StaffDto, StaffInput>(s);
+public sealed class StaffController(CrudService<Staff, StaffDto, StaffInput> s) : CrudController<Staff, StaffDto, StaffInput>(s)
+{
+    // An admin cannot demote or delete themselves, so the system always keeps at least one admin (the one acting).
+    public override Task<StaffDto> Update(int id, StaffInput input) =>
+        id == User.StaffId() && input.Role != Role.Admin ? throw new RuleException("You cannot remove your own admin role.") : base.Update(id, input);
+
+    public override Task<NoContentResult> Delete(int id) =>
+        id == User.StaffId() ? throw new RuleException("You cannot delete your own account.") : base.Delete(id);
+}
 
 [Route("api/rooms")]
 public sealed class RoomsController(CrudService<Room, RoomDto, RoomInput> s) : CrudController<Room, RoomDto, RoomInput>(s);
