@@ -52,3 +52,4 @@
 | 16 | Interactivity: Ctrl+K command palette, notification centre with unread badge, clickable dashboard stat cards, decluttered phone top bar, tour + IQ updated | done |
 | 17 | Upcoming-exams timeline on the dashboard, clickable workload bars, roster day navigator with collapsible days, press feedback on buttons, tour updated | done |
 | 18 | Simpler login: no particles, floating cards or activity feed; static background glows; one interactive board + feature row; fixed theme-button position and card glow | done |
+| 19 | Login: coloured allocation table removed; interactive feature list (auto-advancing, hover/click/focus to open, timer line); rotating word spacing fixed | done |
