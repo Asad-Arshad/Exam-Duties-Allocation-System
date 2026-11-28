@@ -44,9 +44,9 @@ export default function AllocationBoard() {
           <span className="alloc-bar" key={run}><i /></span>
         </div>
       </div>
-      <span className="alloc-chip chip-a" aria-hidden><Zap size={14} />Allocated in 38 ms</span>
-      <span className="alloc-chip chip-b" aria-hidden><CheckCircle2 size={14} />0 clashes</span>
-      <span className="alloc-chip chip-c" aria-hidden><BellRing size={14} />Faculty notified</span>
+      <span className="alloc-chip chip-a tone-gold" aria-hidden><i><Zap size={13} /></i>Allocated in <b>38 ms</b></span>
+      <span className="alloc-chip chip-b tone-green" aria-hidden><i><CheckCircle2 size={13} /></i><b>0</b> clashes</span>
+      <span className="alloc-chip chip-c tone-blue" aria-hidden><i><BellRing size={13} /></i>Faculty notified</span>
     </div>
   )
 }

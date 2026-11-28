@@ -9,6 +9,7 @@ import Field from '../components/ui/Field'
 import usePageTitle from '../hooks/usePageTitle'
 import usePointerVars from '../hooks/usePointerVars'
 import useTheme from '../hooks/useTheme'
+import { useToast } from '../components/ui/useToast'
 import BrandPanel from './login/BrandPanel'
 import PasswordInput from './login/PasswordInput'
 
@@ -32,6 +33,7 @@ export default function Login() {
   const navigate = useNavigate()
   const [theme, toggleTheme] = useTheme()
   const cardRef = usePointerVars()
+  const toast = useToast()
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -56,6 +58,8 @@ export default function Login() {
   }
 
   const update = (field) => (event) => setForm({ ...form, [field]: event.target.value })
+  // Placeholder until the password-reset back end exists.
+  const forgotPassword = () => toast({ tone: 'info', title: 'Forgot password', text: 'Password reset is coming soon. For now, ask your exam office admin to reset it.' })
   const name = firstName(form.email)
   const ready = looksLikeEmail(form.email) && form.password.length > 0
 
@@ -86,7 +90,8 @@ export default function Login() {
                 </div>
               </Field>
               <Field id="password" label="Password" className="mb-2">
-                <PasswordInput value={form.password} onChange={update('password')} required autoComplete="current-password" placeholder="Your password" isInvalid={!!error} />
+                <PasswordInput value={form.password} onChange={update('password')} required autoComplete="current-password" placeholder="Your password" isInvalid={!!error}
+                  aside={<button type="button" className="forgot-link" onClick={forgotPassword}>Forgot password?</button>} />
               </Field>
               <Button type="submit" variant={state === 'success' ? 'success' : 'primary'} className="w-100 login-submit" loading={state === 'busy'}>
                 {state === 'busy' && 'Signing in...'}

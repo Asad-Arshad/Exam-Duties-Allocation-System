@@ -47,3 +47,4 @@
 | 11 | Login redesign: aurora brand panel, cycling headline, animated allocation board with floating chips, admit-card form (icons, caps-lock warning, shake on error, theme toggle, demo stubs) | done |
 | 12 | Login: no page scroll on desktop (fits 1280x650 to 1920x1080), yellow admit strip removed, glowing animated card border, greeting, demo divider, trust row, live activity feed, large-screen scaling | done |
 | 13 | Login: demo buttons, help line and trust labels removed; pointer spotlight + board tilt, seat tooltips, replay, card tilt + glare, live name greeting, email check, Enter hint, success state; fits all tested sizes incl. phone | done |
+| 14 | Login: dark-glass glowing chips and live-activity card (gradient border, countdown), drifting particles, glowing seats, Forgot password button (placeholder message until the back end exists) | done |
