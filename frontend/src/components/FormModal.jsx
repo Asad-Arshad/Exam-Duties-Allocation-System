@@ -1,6 +1,10 @@
 import { useState } from 'react'
-import { Alert, Button, Form, Modal } from 'react-bootstrap'
+import { Alert, Form } from 'react-bootstrap'
+import { Save } from 'lucide-react'
 import { errorMessage } from '../api/errors'
+import Button from './ui/Button'
+import Drawer from './ui/Drawer'
+import Field from './ui/Field'
 
 // Converts form strings to the types the API expects; empty optional fields become null.
 function toBody(fields, values) {
@@ -13,14 +17,20 @@ function toBody(fields, values) {
   }))
 }
 
+// Create/edit form in a side drawer; required fields are checked inline, everything else by the API.
 export default function FormModal({ title, fields, initial, lookups, isNew, onSubmit, onClose }) {
-  // The modal is mounted fresh each time it opens, so "initial" is read only once.
+  // The drawer is mounted fresh each time it opens, so "initial" is read only once.
   const [values, setValues] = useState(initial)
+  const [touched, setTouched] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const isRequired = (field) => field.required || (isNew && field.requiredOnCreate)
+  const missing = (field) => touched && isRequired(field) && !values[field.name]
 
   async function submit(event) {
     event.preventDefault()
+    setTouched(true)
+    if (fields.some((f) => isRequired(f) && !values[f.name])) return
     setBusy(true)
     setError('')
     try {
@@ -35,7 +45,8 @@ export default function FormModal({ title, fields, initial, lookups, isNew, onSu
     const props = {
       value: values[field.name] ?? '',
       onChange: (e) => setValues({ ...values, [field.name]: e.target.value }),
-      required: field.required || (isNew && field.requiredOnCreate),
+      isInvalid: missing(field),
+      'aria-required': isRequired(field),
     }
     if (field.type !== 'select') return <Form.Control type={field.type} placeholder={field.placeholder} {...props} />
     const options = field.options ?? lookups[field.name] ?? []
@@ -48,23 +59,19 @@ export default function FormModal({ title, fields, initial, lookups, isNew, onSu
   }
 
   return (
-    <Modal show onHide={onClose}>
-      <Form onSubmit={submit}>
-        <Modal.Header closeButton><Modal.Title>{title}</Modal.Title></Modal.Header>
-        <Modal.Body>
-          {error && <Alert variant="danger">{error}</Alert>}
-          {fields.map((field) => (
-            <Form.Group key={field.name} className="mb-3" controlId={`field-${field.name}`}>
-              <Form.Label>{field.label}</Form.Label>
-              {input(field)}
-            </Form.Group>
-          ))}
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={busy}>{busy ? 'Saving...' : 'Save'}</Button>
-        </Modal.Footer>
+    <Drawer title={title} onClose={onClose}>
+      <Form onSubmit={submit} noValidate className="d-flex flex-column flex-grow-1">
+        {error && <Alert variant="danger">{error}</Alert>}
+        {fields.map((field) => (
+          <Field key={field.name} id={`field-${field.name}`} label={field.label} error={missing(field) && `${field.label} is required.`}>
+            {input(field)}
+          </Field>
+        ))}
+        <div className="d-flex gap-2 justify-content-end mt-auto pt-3 border-top">
+          <Button variant="outline-secondary" onClick={onClose}>Cancel</Button>
+          <Button type="submit" loading={busy} icon={Save}>{busy ? 'Saving...' : 'Save'}</Button>
+        </div>
       </Form>
-    </Modal>
+    </Drawer>
   )
 }

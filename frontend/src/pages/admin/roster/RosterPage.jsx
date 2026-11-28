@@ -1,97 +1,77 @@
-import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Alert, Badge, Button, Form, Tab, Tabs } from 'react-bootstrap'
-import { api } from '../../../api/client'
+import { useEffect, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { Alert, Tab, Tabs } from 'react-bootstrap'
+import { BarChart3, Download, History, LayoutGrid, Send, Sparkles, Table2, TriangleAlert } from 'lucide-react'
+import downloadCsv from '../../../api/downloadCsv'
 import { errorMessage } from '../../../api/errors'
 import useGet from '../../../api/useGet'
-import { Audit, Vacancies, Workload } from './Reports'
-import RosterTable from './RosterTable'
+import Button from '../../../components/ui/Button'
+import ConfirmDialog from '../../../components/ui/ConfirmDialog'
+import EmptyState from '../../../components/ui/EmptyState'
+import ErrorState from '../../../components/ui/ErrorState'
+import PageHeader from '../../../components/ui/PageHeader'
+import Skeleton from '../../../components/ui/Skeleton'
+import { useToast } from '../../../components/ui/useToast'
+import AuditTimeline from './AuditTimeline'
+import PublishDialog from './PublishDialog'
+import { Vacancies, Workload } from './Reports'
+import RosterView from './RosterView'
+import useRosterActions from './useRosterActions'
+import VersionBar from './VersionBar'
 
-async function downloadCsv(versionId) {
-  const { data } = await api.get(`/rosters/${versionId}/export`, { responseType: 'blob' })
-  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(data), download: `roster-v${versionId}.csv` })
-  link.click()
-  URL.revokeObjectURL(link.href)
-}
+const tabTitle = (Icon, text) => <><Icon size={15} aria-hidden />{text}</>
 
 export default function RosterPage() {
   const { data: versions, error, reload } = useGet('/rosters')
   // ?version=&staffId= let other pages (e.g. leave approval) open a specific version filtered to one faculty member.
   const [params] = useSearchParams()
+  const { state: navState } = useLocation()
+  const toast = useToast()
   const [selectedId, setSelectedId] = useState(Number(params.get('version')) || null)
-  const [revision, setRevision] = useState(0)
-  const [message, setMessage] = useState(null)
-  const [busy, setBusy] = useState(false)
+  const [dialog, setDialog] = useState(navState?.generate ? 'generate' : null)
   const current = versions?.find((v) => v.id === selectedId) ?? versions?.at(-1)
   const latestPublished = Math.max(0, ...(versions ?? []).filter((v) => v.status === 'Published').map((v) => v.versionNo))
-  const canReplace = current && (current.status === 'Draft' || current.versionNo === latestPublished)
+  const canReplace = Boolean(current && (current.status === 'Draft' || current.versionNo === latestPublished))
+  const { message, setMessage, revision, stamped, generate, publish, replaced } = useRosterActions({ current, reload, select: setSelectedId, closeDialog: () => setDialog(null) })
 
-  // Runs an action, shows its result, then reloads the version list and the tab content.
-  async function act(action) {
-    setBusy(true)
-    try {
-      const { text, variant = 'success', select } = await action()
-      setMessage({ text, variant })
-      if (select) setSelectedId(select)
-      reload()
-      setRevision((r) => r + 1)
-    } catch (err) {
-      setMessage({ text: errorMessage(err), variant: 'danger' })
-    } finally {
-      setBusy(false)
-    }
-  }
+  // The dashboard's "Generate draft" arrives with router state; drop it so a reload does not reopen the dialog.
+  useEffect(() => { if (navState?.generate) window.history.replaceState({}, '') }, [navState])
 
-  const generate = () => act(async () => {
-    const { data } = await api.post('/rosters/generate')
-    const vacancies = `${data.vacancyCount} ${data.vacancyCount === 1 ? 'vacancy' : 'vacancies'}`
-    return { text: `Draft generated: ${data.assignedCount} duties assigned, ${vacancies} (${data.elapsedMs} ms).`, select: data.draftId }
-  })
-
-  const publish = () => window.confirm('Publish this roster? Faculty will be able to see it.') && act(async () => {
-    const { data } = await api.post(`/rosters/${current.id}/publish`)
-    const warning = data.vacancyWarning ? ` Warning: ${data.vacancyWarning} slot(s) still have vacancies.` : ''
-    return { text: `Published as version ${data.versionNo}.${warning}`, variant: warning ? 'warning' : 'success', select: data.rosterVersionId }
-  })
-
-  const replaced = (result) => act(async () => ({
-    text: result.rosterVersionId === current.id
-      ? 'Invigilator replaced in the draft.'
-      : `Published roster changed: version ${result.versionNo} created and affected faculty notified.`,
-    select: result.rosterVersionId,
-  }))
+  const exportCsv = () => downloadCsv(current.id)
+    .then(() => toast({ text: `Version ${current.versionNo} exported as CSV.` }))
+    .catch((err) => toast({ tone: 'error', text: errorMessage(err) }))
 
   return (
     <>
-      <div className="d-flex flex-wrap gap-2 align-items-end mb-3">
-        <h1 className="h3 mb-0 me-auto">Roster</h1>
-        {versions?.length > 0 && (
-          <Form.Group controlId="version">
-            <Form.Label className="small mb-1">Version</Form.Label>
-            <Form.Select value={current.id} onChange={(e) => setSelectedId(Number(e.target.value))}>
-              {versions.map((v) => <option key={v.id} value={v.id}>Version {v.versionNo} - {v.status}</option>)}
-            </Form.Select>
-          </Form.Group>
-        )}
-        <Button onClick={generate} disabled={busy}>Generate draft</Button>
-        {current?.status === 'Draft' && <Button variant="success" onClick={publish} disabled={busy}>Publish</Button>}
-        {current && <Button variant="outline-secondary" onClick={() => downloadCsv(current.id).catch((e) => setMessage({ text: errorMessage(e), variant: 'danger' }))}>Export CSV</Button>}
-      </div>
-      {error && <Alert variant="danger">{error}</Alert>}
+      <PageHeader title="Roster" subtitle="Generate, review, adjust and publish invigilation duties.">
+        <Button icon={Sparkles} onClick={() => setDialog('generate')}>Generate draft</Button>
+        {current?.status === 'Draft' && <Button variant="success" icon={Send} onClick={() => setDialog('publish')}>Publish</Button>}
+        {current && <Button variant="outline-secondary" icon={Download} onClick={exportCsv}>Export CSV</Button>}
+      </PageHeader>
       {message && <Alert variant={message.variant} dismissible onClose={() => setMessage(null)}>{message.text}</Alert>}
-      {versions?.length === 0 && <Alert variant="info">No roster yet. Click <strong>Generate draft</strong> to allocate duties automatically.</Alert>}
+      {error && <ErrorState message={error} onRetry={reload} />}
+      {!versions && !error && <Skeleton height={56} />}
+      {versions?.length === 0 && <EmptyState icon={Table2} title="No roster yet" text='Click "Generate draft" to allocate duties automatically.' />}
       {current && (
         <>
-          <p>Showing <strong>version {current.versionNo}</strong> <Badge bg={current.status === 'Draft' ? 'secondary' : 'success'}>{current.status}</Badge>
-            {!canReplace && <span className="text-muted ms-2">(older published version - read only)</span>}</p>
+          <VersionBar versions={versions} current={current} canReplace={canReplace} onSelect={setSelectedId} />
           <Tabs defaultActiveKey="roster" mountOnEnter unmountOnExit className="mb-3" key={`${current.id}-${revision}`}>
-            <Tab eventKey="roster" title="Roster"><RosterTable versionId={current.id} canReplace={canReplace} onChanged={replaced} initialStaffId={params.get('staffId') ?? ''} /></Tab>
-            <Tab eventKey="workload" title="Workload"><Workload versionId={current.id} /></Tab>
-            <Tab eventKey="vacancies" title="Vacancies"><Vacancies versionId={current.id} /></Tab>
-            <Tab eventKey="audit" title="Audit trail"><Audit versionId={current.id} /></Tab>
+            <Tab eventKey="roster" title={tabTitle(LayoutGrid, 'Roster')}>
+              <RosterView versionId={current.id} canReplace={canReplace} onChanged={replaced} initialStaffId={params.get('staffId') ?? ''} />
+            </Tab>
+            <Tab eventKey="workload" title={tabTitle(BarChart3, 'Workload')}><Workload versionId={current.id} /></Tab>
+            <Tab eventKey="vacancies" title={tabTitle(TriangleAlert, 'Vacancies')}><Vacancies versionId={current.id} /></Tab>
+            <Tab eventKey="audit" title={tabTitle(History, 'Audit trail')}><AuditTimeline versionId={current.id} /></Tab>
           </Tabs>
         </>
       )}
+      {dialog === 'generate' && (
+        <ConfirmDialog title="Generate a new draft?" confirmLabel="Generate" onConfirm={generate} onClose={() => setDialog(null)}>
+          A new draft version is allocated automatically from the current sessions, rooms, faculty limits and unavailability. Published versions stay unchanged.
+        </ConfirmDialog>
+      )}
+      {stamped && <div className="stamp-burst" aria-hidden key={stamped}><span>Published</span></div>}
+      {dialog === 'publish' && <PublishDialog version={current} onConfirm={publish} onClose={() => setDialog(null)} />}
     </>
   )
 }

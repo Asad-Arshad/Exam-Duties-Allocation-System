@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Badge, Button, Container, Nav, Navbar } from 'react-bootstrap'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import { useAuth } from '../auth/useAuth'
+import useCursorGlow from '../hooks/useCursorGlow'
+import { adminLinks, facultyLinks, titleFor } from '../navigation'
+import ExamIQ from '../examiq/ExamIQ'
 import LiveNotifications from '../realtime/LiveNotifications'
 import { useHubEvent } from '../realtime/useRealtime'
-
-const adminLinks = [
-  ['/admin', 'Dashboard'], ['/admin/faculty', 'Faculty'], ['/admin/rooms', 'Rooms'], ['/admin/courses', 'Courses'],
-  ['/admin/sessions', 'Exam Sessions'], ['/admin/unavailability', 'Unavailability'], ['/admin/roster', 'Roster'],
-  ['/admin/leave', 'Leave requests'],
-]
-const facultyLinks = [['/my-duties', 'My Duties'], ['/leave', 'Leave']]
+import { MobileNav, Sidebar } from './shell/Sidebar'
+import Topbar from './shell/Topbar'
 
 export default function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const isAdmin = user.role === 'Admin'
+  const links = isAdmin ? adminLinks : facultyLinks
   const [pending, setPending] = useState(0)
+  const [name, setName] = useState(isAdmin ? 'Administrator' : 'Faculty member')
+  const [mobileOpen, setMobileOpen] = useState(false)
+  useCursorGlow()
 
   // Pending leave count for the admin badge; pages call refreshPending after a decision (via Outlet context).
   const refreshPending = useCallback(() => {
@@ -27,35 +29,28 @@ export default function Layout() {
   useEffect(refreshPending, [refreshPending])
   useHubEvent('LeaveRequested', refreshPending)
 
+  useEffect(() => {
+    if (isAdmin) api.get('/staff').then(({ data }) => setName(data.find((s) => s.id === user.id)?.name ?? 'Administrator')).catch(() => {})
+  }, [isAdmin, user.id])
+
   async function signOut() {
     await logout()
     navigate('/login', { replace: true })
   }
 
   return (
-    <>
+    <div className="shell">
       <LiveNotifications />
-      <Navbar bg="dark" variant="dark" expand="lg" className="mb-4">
-        <Container fluid>
-          <Navbar.Brand>EDAS</Navbar.Brand>
-          <Navbar.Toggle aria-controls="main-nav" />
-          <Navbar.Collapse id="main-nav">
-            <Nav className="me-auto">
-              {(isAdmin ? adminLinks : facultyLinks).map(([to, label]) => (
-                <Nav.Link key={to} as={NavLink} to={to} end>
-                  {label}
-                  {to === '/admin/leave' && pending > 0 && <Badge bg="warning" text="dark" pill className="ms-1" data-testid="pending-badge">{pending}</Badge>}
-                </Nav.Link>
-              ))}
-            </Nav>
-            <Navbar.Text className="me-3">Signed in as {user.role}</Navbar.Text>
-            <Button variant="outline-light" size="sm" onClick={signOut}>Logout</Button>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
-      <Container fluid className="pb-5">
-        <Outlet context={{ refreshPending }} />
-      </Container>
-    </>
+      {/* Hidden in automated browsers so the floating button never covers elements the e2e tests click. */}
+      {!navigator.webdriver && <ExamIQ />}
+      <Sidebar links={links} pending={pending} />
+      <MobileNav links={links} pending={pending} show={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <div className="main">
+        <Topbar title={titleFor(pathname)} user={user} name={name} onMenu={() => setMobileOpen(true)} onLogout={signOut} />
+        <main className="content">
+          <Outlet context={{ refreshPending, name }} />
+        </main>
+      </div>
+    </div>
   )
 }

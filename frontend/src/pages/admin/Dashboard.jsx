@@ -1,48 +1,60 @@
-import { useEffect, useState } from 'react'
-import { Alert, Card, Col, Row } from 'react-bootstrap'
-import { api } from '../../api/client'
-import { errorMessage } from '../../api/errors'
+import { Col, Row } from 'react-bootstrap'
+import { BarChart3, BookOpen, CalendarClock, DoorOpen, LayoutGrid, Plane, Table2, TriangleAlert, Users } from 'lucide-react'
+import WorkloadChart from '../../components/charts/WorkloadChart'
+import Async from '../../components/ui/Async'
+import EmptyState from '../../components/ui/EmptyState'
+import Panel from '../../components/ui/Panel'
+import Skeleton from '../../components/ui/Skeleton'
+import { StatusBadge } from '../../components/ui/Badge'
+import usePageTitle from '../../hooks/usePageTitle'
+import DashboardHero from './dashboard/DashboardHero'
+import QuickActions from './dashboard/QuickActions'
+import StatCard from '../../components/ui/StatCard'
+import useDashboardData from './dashboard/useDashboardData'
+import VacancySummary from './dashboard/VacancySummary'
 
-const counters = [
-  ['Faculty', '/staff', (list) => list.filter((s) => s.role === 'Faculty').length],
-  ['Rooms', '/rooms', (list) => list.length],
-  ['Courses', '/courses', (list) => list.length],
-  ['Exam sessions', '/sessions', (list) => list.length],
-  ['Exam slots', '/slots', (list) => list.length],
-]
+const loading = (
+  <Row xs={2} xl={4} className="g-3"><Col xs={12} xl={12}><Skeleton height={190} /></Col>{Array.from({ length: 8 }, (_, i) => <Col key={i}><Skeleton height={96} /></Col>)}</Row>
+)
+
+function stats(d) {
+  const missing = d.vacancies.reduce((sum, v) => sum + v.missing, 0)
+  return [
+    ['Faculty', d.faculty, Users, 'accent'],
+    ['Rooms', d.rooms, DoorOpen, 'info'],
+    ['Courses', d.courses, BookOpen, 'info'],
+    ['Exam sessions', d.sessions, CalendarClock, 'accent', `${d.slots} room slots`],
+    ['Latest roster', d.latest ? `v${d.latest.versionNo}` : 'None', Table2, 'accent', d.latest ? <StatusBadge status={d.latest.status} /> : 'Not generated yet'],
+    ['Vacancies', missing, TriangleAlert, missing ? 'danger' : 'success', `${d.vacancies.length} slot(s) short`],
+    ['Pending leave', d.pending, Plane, d.pending ? 'warning' : 'success', 'Awaiting review'],
+    ['Exam slots', d.slots, LayoutGrid, 'info'],
+  ]
+}
 
 export default function Dashboard() {
-  const [counts, setCounts] = useState([])
-  const [latest, setLatest] = useState(null)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    Promise.all([...counters.map(([, url]) => api.get(url)), api.get('/rosters')])
-      .then((responses) => {
-        setCounts(counters.map(([label, , count], i) => [label, count(responses[i].data)]))
-        setLatest(responses.at(-1).data.at(-1) ?? null)
-      })
-      .catch((err) => setError(errorMessage(err)))
-  }, [])
-
+  const state = useDashboardData()
+  usePageTitle('Dashboard')
   return (
     <>
-      <h1 className="h3 mb-4">Dashboard</h1>
-      {error && <Alert variant="danger">{error}</Alert>}
-      <Row xs={2} md={3} lg={6} className="g-3 mb-4">
-        {counts.map(([label, value]) => (
-          <Col key={label}>
-            <Card body className="text-center">
-              <div className="display-6">{value}</div>
-              <div className="text-muted">{label}</div>
-            </Card>
-          </Col>
-        ))}
-      </Row>
-      <Card body>
-        <strong>Roster: </strong>
-        {latest ? `version ${latest.versionNo} (${latest.status})` : 'not generated yet - open Roster and click Generate.'}
-      </Card>
+      <Async state={state} skeleton={loading}>
+        {(d) => (
+          <>
+            <DashboardHero data={d} />
+            <Row xs={2} xl={4} className="g-3 mb-4 reveal" data-tour="stats">
+              {stats(d).map(([label, value, icon, tone, hint]) => <Col key={label}><StatCard label={label} value={value} icon={icon} tone={tone} hint={hint} /></Col>)}
+            </Row>
+            <Row className="g-3 mb-4">
+              <Col xl={8}>
+                <Panel title={d.latest ? `Workload · version ${d.latest.versionNo}` : 'Workload'} icon={BarChart3} className="h-100" data-tour="workload">
+                  {d.workload.length ? <WorkloadChart rows={d.workload} /> : <EmptyState title="No workload yet" text="Generate a roster to see duties per person." />}
+                </Panel>
+              </Col>
+              <Col xl={4}><VacancySummary vacancies={d.vacancies} latest={d.latest} /></Col>
+            </Row>
+            <QuickActions latest={d.latest} />
+          </>
+        )}
+      </Async>
     </>
   )
 }

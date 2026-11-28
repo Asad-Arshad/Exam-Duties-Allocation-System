@@ -13,7 +13,9 @@ test('full roster workflow with live notification', async ({ page, browser }) =>
     await login(page, ADMIN)
     await page.getByRole('link', { name: 'Roster' }).click()
     await page.getByRole('button', { name: 'Generate draft' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Generate' }).click()
     await expect(alert).toContainText(/27 duties assigned, 1 vacancy /)
+    await page.getByRole('button', { name: 'Table view' }).click()
     await expect(rows).toHaveCount(27)
   })
 
@@ -53,7 +55,7 @@ test('full roster workflow with live notification', async ({ page, browser }) =>
     await expect(alert).toContainText('Invigilator replaced in the draft.')
     await expect(dutyRow('EN102', 'Hamza Iqbal')).toBeVisible()
     await page.getByRole('tab', { name: 'Audit trail' }).click()
-    await expect(dutyRow('Replace', 'Fatima Noor', 'Hamza Iqbal')).toBeVisible()
+    await expect(page.getByTestId('audit-entry').filter({ hasText: 'Replace' }).filter({ hasText: 'Fatima Noor' }).filter({ hasText: 'Hamza Iqbal' }).first()).toBeVisible()
   })
 
   await test.step('export CSV', async () => {
@@ -62,8 +64,9 @@ test('full roster workflow with live notification', async ({ page, browser }) =>
   })
 
   await test.step('publish with a vacancy warning', async () => {
-    page.once('dialog', (dialog) => dialog.accept())
     await page.getByRole('button', { name: 'Publish' }).click()
+    await expect(page.getByRole('dialog')).toContainText('still short')
+    await page.getByRole('dialog').getByRole('button', { name: 'Publish' }).click()
     await expect(alert).toContainText(/Published as version \d+\. Warning: 1 slot/)
     await expect(page.getByRole('button', { name: 'Publish' })).toHaveCount(0)
   })
@@ -71,7 +74,7 @@ test('full roster workflow with live notification', async ({ page, browser }) =>
   const faculty = await (await browser.newContext()).newPage()
   await test.step('faculty see only their published duties', async () => {
     await login(faculty, FATIMA)
-    await expect(faculty.locator('tbody tr')).toHaveCount(2)
+    await expect(faculty.getByTestId('duty-card')).toHaveCount(2)
   })
 
   await test.step('changing the published roster creates a new version and notifies faculty live', async () => {
@@ -81,7 +84,7 @@ test('full roster workflow with live notification', async ({ page, browser }) =>
     await page.getByRole('dialog').getByRole('button', { name: 'Replace' }).click()
     await expect(alert).toContainText(/version \d+ created/)
     await expect(faculty.locator('.toast')).toContainText('changed your duties')
-    await expect(faculty.locator('tbody tr')).toHaveCount(3)
+    await expect(faculty.getByTestId('duty-card')).toHaveCount(3)
   })
 
   await test.step('older published versions are read only', async () => {

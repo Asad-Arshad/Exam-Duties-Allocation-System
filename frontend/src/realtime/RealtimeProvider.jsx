@@ -1,41 +1,35 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Toast, ToastContainer } from 'react-bootstrap'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { HubConnectionBuilder } from '@microsoft/signalr'
 import { getAccessToken } from '../api/client'
 import { useAuth } from '../auth/useAuth'
+import { useToast } from '../components/ui/useToast'
 import { RealtimeContext } from './useRealtime'
 
-// One SignalR connection per logged-in user, shared by every page, plus the toast area for live messages.
+// One SignalR connection per logged-in user (keyed by id, so re-renders never open a second one), shared by every page.
 export default function RealtimeProvider({ children }) {
   const { user } = useAuth()
+  const userId = user?.id
+  const toast = useToast()
   const [connection, setConnection] = useState(null)
-  const [toasts, setToasts] = useState([])
+  const [status, setStatus] = useState('disconnected')
 
   useEffect(() => {
-    if (!user) return
+    if (!userId) return
     const hub = new HubConnectionBuilder()
       .withUrl('/hubs/notifications', { accessTokenFactory: getAccessToken })
       .withAutomaticReconnect()
       .build()
-    hub.start().catch(() => {})
+    hub.onreconnecting(() => setStatus('reconnecting'))
+    hub.onreconnected(() => setStatus('connected'))
+    hub.onclose(() => setStatus('disconnected'))
+    setStatus('connecting')
+    hub.start().then(() => setStatus('connected')).catch(() => setStatus('disconnected'))
     setConnection(hub)
     return () => { hub.stop(); setConnection(null) }
-  }, [user])
+  }, [userId])
 
-  const notify = useCallback((text) => setToasts((list) => [...list, { id: crypto.randomUUID(), text }]), [])
-  const dismiss = (id) => setToasts((list) => list.filter((t) => t.id !== id))
+  const notify = useCallback((text, title) => toast({ tone: 'live', title, text }), [toast])
+  const value = useMemo(() => ({ connection, status, notify }), [connection, status, notify])
 
-  return (
-    <RealtimeContext.Provider value={{ connection, notify }}>
-      {children}
-      <ToastContainer position="top-end" className="p-3 position-fixed" style={{ zIndex: 2000 }}>
-        {toasts.map((t) => (
-          <Toast key={t.id} onClose={() => dismiss(t.id)} delay={8000} autohide bg="light">
-            <Toast.Header><strong className="me-auto">EDAS</strong>just now</Toast.Header>
-            <Toast.Body>{t.text}</Toast.Body>
-          </Toast>
-        ))}
-      </ToastContainer>
-    </RealtimeContext.Provider>
-  )
+  return <RealtimeContext.Provider value={value}>{children}</RealtimeContext.Provider>
 }

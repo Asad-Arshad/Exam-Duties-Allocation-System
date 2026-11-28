@@ -5,15 +5,15 @@ import { useHubEvent, useRealtime } from './useRealtime'
 
 function AdminNotifications() {
   const { notify } = useRealtime()
-  useHubEvent('LeaveRequested', useCallback((e) => notify(`${e.staffName} requested leave for ${period(e)}.`), [notify]))
+  useHubEvent('LeaveRequested', useCallback((e) => notify(`${e.staffName} requested leave for ${period(e)}.`, 'New leave request'), [notify]))
   return null
 }
 
 function FacultyNotifications() {
   const { notify } = useRealtime()
   useHubEvent('LeaveDecided', useCallback((e) =>
-    notify(`Your leave for ${period(e)} was ${e.status.toLowerCase()}.${e.decisionNote ? ` Note: ${e.decisionNote}` : ''}`), [notify]))
-  useHubEvent('DutiesRevised', useCallback((e) => notify(e.message), [notify]))
+    notify(`Your leave for ${period(e)} was ${e.status.toLowerCase()}.${e.decisionNote ? ` Note: ${e.decisionNote}` : ''}`, `Leave ${e.status.toLowerCase()}`), [notify]))
+  useHubEvent('DutiesRevised', useCallback((e) => notify(e.message, 'Your duties changed'), [notify]))
   return null
 }
 

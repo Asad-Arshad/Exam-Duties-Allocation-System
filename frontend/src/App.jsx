@@ -4,6 +4,9 @@ import { homeFor, useAuth } from './auth/useAuth'
 import ProtectedRoute from './auth/ProtectedRoute'
 import Layout from './components/Layout'
 import RealtimeProvider from './realtime/RealtimeProvider'
+import ToastProvider from './components/ui/ToastProvider'
+import NotFound from './pages/NotFound'
+import TourProvider from './tour/TourProvider'
 import Login from './pages/Login'
 import Dashboard from './pages/admin/Dashboard'
 import { CoursesPage, FacultyPage, RoomsPage } from './pages/admin/ResourcePages'
@@ -22,33 +25,37 @@ function Home() {
 export default function App() {
   return (
     <AuthProvider>
-      <RealtimeProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route element={<ProtectedRoute />}>
-              <Route element={<Layout />}>
-                <Route path="/" element={<Home />} />
-                <Route element={<ProtectedRoute role="Admin" />}>
-                  <Route path="/admin" element={<Dashboard />} />
-                  <Route path="/admin/faculty" element={<FacultyPage />} />
-                  <Route path="/admin/rooms" element={<RoomsPage />} />
-                  <Route path="/admin/courses" element={<CoursesPage />} />
-                  <Route path="/admin/sessions" element={<SessionsPage />} />
-                  <Route path="/admin/unavailability" element={<UnavailabilityPage />} />
-                  <Route path="/admin/roster" element={<RosterPage />} />
-                  <Route path="/admin/leave" element={<LeaveRequestsPage />} />
+      <ToastProvider>
+        <RealtimeProvider>
+          <BrowserRouter>
+            <TourProvider>
+              <Routes>
+                <Route path="/login" element={<Login />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<Layout />}>
+                    <Route path="/" element={<Home />} />
+                    <Route element={<ProtectedRoute role="Admin" />}>
+                      <Route path="/admin" element={<Dashboard />} />
+                      <Route path="/admin/faculty" element={<FacultyPage />} />
+                      <Route path="/admin/rooms" element={<RoomsPage />} />
+                      <Route path="/admin/courses" element={<CoursesPage />} />
+                      <Route path="/admin/sessions" element={<SessionsPage />} />
+                      <Route path="/admin/unavailability" element={<UnavailabilityPage />} />
+                      <Route path="/admin/roster" element={<RosterPage />} />
+                      <Route path="/admin/leave" element={<LeaveRequestsPage />} />
+                    </Route>
+                    <Route element={<ProtectedRoute role="Faculty" />}>
+                      <Route path="/my-duties" element={<MyDuties />} />
+                      <Route path="/leave" element={<LeavePage />} />
+                    </Route>
+                  </Route>
                 </Route>
-                <Route element={<ProtectedRoute role="Faculty" />}>
-                  <Route path="/my-duties" element={<MyDuties />} />
-                  <Route path="/leave" element={<LeavePage />} />
-                </Route>
-              </Route>
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </RealtimeProvider>
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </TourProvider>
+          </BrowserRouter>
+        </RealtimeProvider>
+      </ToastProvider>
     </AuthProvider>
   )
 }
