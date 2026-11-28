@@ -50,3 +50,4 @@
 | 14 | Login: dark-glass glowing chips and live-activity card (gradient border, countdown), drifting particles, glowing seats, Forgot password button (placeholder message until the back end exists) | done |
 | 15 | Login floating cards redesigned as one consistent stat-card style (solid navy, hairline border, tinted icon tile, value + label, slim accent line); live activity card matches | done |
 | 16 | Interactivity: Ctrl+K command palette, notification centre with unread badge, clickable dashboard stat cards, decluttered phone top bar, tour + IQ updated | done |
+| 17 | Upcoming-exams timeline on the dashboard, clickable workload bars, roster day navigator with collapsible days, press feedback on buttons, tour updated | done |

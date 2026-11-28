@@ -10,6 +10,7 @@ import { StatusBadge } from '../../components/ui/Badge'
 import usePageTitle from '../../hooks/usePageTitle'
 import DashboardHero from './dashboard/DashboardHero'
 import QuickActions from './dashboard/QuickActions'
+import UpcomingExams from './dashboard/UpcomingExams'
 import StatCard from '../../components/ui/StatCard'
 import useDashboardData from './dashboard/useDashboardData'
 import VacancySummary from './dashboard/VacancySummary'
@@ -45,10 +46,11 @@ export default function Dashboard() {
             <Row xs={2} xl={4} className="g-3 mb-4 reveal" data-tour="stats">
               {stats(d).map(([label, value, icon, tone, hint, to]) => <Col key={label}><StatCard label={label} value={value} icon={icon} tone={tone} hint={hint} onOpen={() => navigate(to)} /></Col>)}
             </Row>
+            <UpcomingExams exams={d.upcoming} />
             <Row className="g-3 mb-4">
               <Col xl={8}>
                 <Panel title={d.latest ? `Workload · version ${d.latest.versionNo}` : 'Workload'} icon={BarChart3} className="h-100" data-tour="workload">
-                  {d.workload.length ? <WorkloadChart rows={d.workload} /> : <EmptyState title="No workload yet" text="Generate a roster to see duties per person." />}
+                  {d.workload.length ? <WorkloadChart rows={d.workload} onSelect={(w) => navigate(`/admin/roster?version=${d.latest.id}&staffId=${w.staffId}`)} /> : <EmptyState title="No workload yet" text="Generate a roster to see duties per person." />}
                 </Panel>
               </Col>
               <Col xl={4}><VacancySummary vacancies={d.vacancies} latest={d.latest} /></Col>

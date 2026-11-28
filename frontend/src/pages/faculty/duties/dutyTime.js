@@ -8,14 +8,15 @@ export const timeRange = (d) => `${d.startTime.slice(0, 5)} - ${d.endTime.slice(
 
 export const longDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
-// "today", "tomorrow", "in 3 days", "2 weeks ago" - counted in calendar days.
+// "today", "tomorrow", "in 3 days", "2 weeks ago", "in 3 years" - counted in calendar days.
 export function relativeDay(iso) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const days = Math.round((new Date(`${iso}T00:00:00`) - today) / DAY)
   if (Math.abs(days) < 14) return rtf.format(days, 'day')
   if (Math.abs(days) < 60) return rtf.format(Math.round(days / 7), 'week')
-  return rtf.format(Math.round(days / 30), 'month')
+  if (Math.abs(days) < 365) return rtf.format(Math.round(days / 30), 'month')
+  return rtf.format(Math.round(days / 365), 'year')
 }
 
 export function groupByDate(duties) {
