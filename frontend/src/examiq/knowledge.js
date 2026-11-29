@@ -544,7 +544,7 @@ export const topics = [
     id: 'account', roles: BOTH, question: 'How do I log out or change the theme?',
     keywords: ['logout', 'log out', 'sign out', 'theme', 'dark mode', 'light mode', 'account', 'profile', 'change password', 'forgot password'],
     answer: [
-      '- **Log out**: the arrow button at the top right.',
+      '- **Log out**: the arrow button next to your name at the bottom of the sidebar (open the menu first on a phone).',
       '- **Dark or light theme**: the moon or sun button in the top bar; EDAS remembers it.',
       '- **Forgot your password?** Use the **Forgot password?** link on the sign-in page to get a reset link by email.',
     ],

@@ -191,13 +191,22 @@ h1, .display-font { font-family: var(--font-display); font-weight: 700; letter-s
 .sidebar:not(:hover):not(:has(:focus-visible)) .side-section { position: relative; }
 .sidebar:not(:hover):not(:has(:focus-visible)) .side-section::after { content: ''; position: absolute; left: 0.9rem; right: 0.9rem; top: 55%; height: 1px; background: rgba(255, 255, 255, 0.1); }
 .sidebar:hover .side-section::after, .sidebar:has(:focus-visible) .side-section::after { display: none; }
+/* Signed-in account at the bottom of the sidebar; collapsed, only the avatar shows (centred in the 72px rail). */
+.side-account { display: flex; align-items: center; gap: 0.7rem; margin-top: auto; padding: 0.85rem 1.19rem; border-top: 1px solid rgba(255, 255, 255, 0.08); white-space: nowrap; }
+.side-account .avatar { flex-shrink: 0; }
+.side-account-text { flex: 1; min-width: 0; line-height: 1.2; }
+.side-account-name { color: #fff; font-weight: 600; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; }
+.side-account-role { font-size: 0.75rem; color: var(--app-sidebar-text); }
+.side-account-logout { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border: 0; border-radius: 0.55rem; background: transparent; color: var(--app-sidebar-text); transition: background-color var(--app-ease), color var(--app-ease); }
+.side-account-logout:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.side-account-logout:focus-visible { outline: 2px solid var(--app-marigold); outline-offset: 1px; }
+.sidebar .side-account-text, .sidebar .side-account-logout { transition: opacity 160ms ease; }
+.sidebar:not(:hover):not(:has(:focus-visible)) :is(.side-account-text, .side-account-logout) { opacity: 0; }
+.mobile-nav .side-account { padding-inline: 1rem; }
 .offcanvas.mobile-nav { --bs-offcanvas-width: 270px; background: linear-gradient(180deg, var(--app-sidebar), #0c1126); }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .topbar { position: sticky; top: 0; z-index: 1020; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1.5rem; background: color-mix(in srgb, var(--app-bg) 80%, transparent); backdrop-filter: blur(10px) saturate(1.2); border-bottom: 1px solid var(--app-border); min-height: 64px; }
 .topbar-title { font-size: 1.05rem; font-weight: 650; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.user-chip { display: flex; align-items: center; gap: 0.6rem; padding-left: 0.75rem; border-left: 1px solid var(--app-border); min-width: 0; }
-.user-chip-text { line-height: 1.15; min-width: 0; }
-.user-chip-name { font-weight: 600; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; display: inline-block; }
 .live-dot.connected { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2); }
 .live-dot.connecting, .live-dot.reconnecting { background: #f5c058; animation: pulse 1.2s infinite; }
@@ -228,7 +237,6 @@ h1, .display-font { font-family: var(--font-display); font-weight: 700; letter-s
   .content { padding: 1rem; }
 }
 @media (max-width: 575.98px) {
-  .user-chip-text { display: none; }
   .page-header h1 { font-size: 1.5rem; }
   .page-actions { margin-left: 0; width: 100%; }
 }

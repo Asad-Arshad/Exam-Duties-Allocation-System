@@ -20,7 +20,7 @@ export default function Layout() {
   const isAdmin = user.role === 'Admin'
   const links = isAdmin ? adminLinks : facultyLinks
   const [pending, setPending] = useState(0)
-  const [name, setName] = useState(isAdmin ? 'Administrator' : 'Faculty member')
+  const name = user.name || (isAdmin ? 'Administrator' : 'Faculty member')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [theme, toggleTheme] = useTheme()
@@ -43,28 +43,24 @@ export default function Layout() {
   useEffect(refreshPending, [refreshPending])
   useHubEvent('LeaveRequested', refreshPending)
 
-  useEffect(() => {
-    if (isAdmin) api.get('/staff').then(({ data }) => setName(data.find((s) => s.id === user.id)?.name ?? 'Administrator')).catch(() => {})
-  }, [isAdmin, user.id])
-
   async function signOut() {
     await logout()
     navigate('/login', { replace: true })
   }
   const commands = useCommands({ links, isAdmin, theme, toggleTheme, signOut })
-
+  const account = { name, role: user.role, onLogout: signOut }
 
   return (
     <div className="shell">
       <LiveNotifications />
       {/* Hidden in automated browsers so the floating button never covers elements the e2e tests click. */}
       {!navigator.webdriver && <ExamIQ />}
-      <Sidebar links={links} pending={pending} />
+      <Sidebar links={links} pending={pending} account={account} />
       {paletteOpen && <CommandPalette commands={commands} onClose={() => setPaletteOpen(false)} />}
-      <MobileNav links={links} pending={pending} show={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <MobileNav links={links} pending={pending} show={mobileOpen} onClose={() => setMobileOpen(false)} account={account} />
       <div className="main">
-        <Topbar title={titleFor(pathname)} user={user} name={name} theme={theme} onToggleTheme={toggleTheme} onSearch={() => setPaletteOpen(true)}
-          onMenu={() => setMobileOpen(true)} onLogout={signOut} />
+        <Topbar title={titleFor(pathname)} theme={theme} onToggleTheme={toggleTheme} onSearch={() => setPaletteOpen(true)}
+          onMenu={() => setMobileOpen(true)} />
         <main className="content">
           <Outlet context={{ refreshPending, name }} />
         </main>

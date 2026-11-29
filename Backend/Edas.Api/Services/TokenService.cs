@@ -16,7 +16,7 @@ public sealed class TokenService(JwtOptions jwt)
         Issuer = jwt.Issuer,
         Audience = jwt.Audience,
         Expires = DateTime.UtcNow.Add(AccessLifetime),
-        Claims = new Dictionary<string, object> { ["sub"] = staff.Id.ToString(), ["role"] = staff.Role.ToString() },
+        Claims = new Dictionary<string, object> { ["sub"] = staff.Id.ToString(), ["role"] = staff.Role.ToString(), ["name"] = staff.Name },
         SigningCredentials = new SigningCredentials(jwt.SigningKey, SecurityAlgorithms.HmacSha256)
     });
 

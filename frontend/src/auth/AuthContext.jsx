@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { api, clearTokens, refreshTokens, setSessionExpiredHandler, setTokens } from '../api/client'
 import { AuthContext } from './useAuth'
 
-// The JWT payload carries "sub" (user id) and "role"; no extra request is needed to know who is logged in.
+// The JWT payload carries "sub" (user id), "role" and "name"; no extra request is needed to know who is logged in.
 function userFromToken(token) {
-  const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
-  return { id: Number(payload.sub), role: payload.role }
+  const bytes = Uint8Array.from(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
+  const payload = JSON.parse(new TextDecoder().decode(bytes))
+  return { id: Number(payload.sub), role: payload.role, name: payload.name }
 }
 
 export function AuthProvider({ children }) {

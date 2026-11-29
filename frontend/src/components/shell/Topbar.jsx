@@ -1,14 +1,12 @@
-import { CircleHelp, LogOut, Menu, Moon, Search, Sun } from 'lucide-react'
+import { CircleHelp, Menu, Moon, Search, Sun } from 'lucide-react'
 import { useRealtime } from '../../realtime/useRealtime'
 import { useTour } from '../../tour/useTour'
-import Avatar from '../ui/Avatar'
-import Badge from '../ui/Badge'
 import Button from '../ui/Button'
 import NotificationBell from './NotificationBell'
 
 const liveLabels = { connected: 'Live updates on', connecting: 'Connecting to live updates', reconnecting: 'Reconnecting to live updates', disconnected: 'Live updates offline' }
 
-export default function Topbar({ title, user, name, theme, onToggleTheme, onSearch, onMenu, onLogout }) {
+export default function Topbar({ title, theme, onToggleTheme, onSearch, onMenu }) {
   const { status } = useRealtime()
   const tour = useTour()
 
@@ -26,14 +24,6 @@ export default function Topbar({ title, user, name, theme, onToggleTheme, onSear
       <Button variant="ghost" className="btn-icon hide-xs" data-tour="theme" onClick={onToggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
         icon={theme === 'dark' ? Sun : Moon} />
       <NotificationBell />
-      <div className="user-chip" data-tour="user">
-        <Avatar name={name} size={34} />
-        <div className="user-chip-text">
-          <div className="user-chip-name">{name}</div>
-          <div className="small text-muted">Signed in as <Badge tone={user.role === 'Admin' ? 'accent' : 'info'}>{user.role}</Badge></div>
-        </div>
-        <Button variant="ghost" className="btn-icon" onClick={onLogout} aria-label="Logout" title="Logout" icon={LogOut} />
-      </div>
     </header>
   )
 }
