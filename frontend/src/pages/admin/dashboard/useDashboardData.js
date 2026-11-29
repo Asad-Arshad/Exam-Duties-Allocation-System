@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../../api/client'
 import { errorMessage } from '../../../api/errors'
+import { upcomingExams } from './upcoming'
 
 const lists = ['/staff', '/rooms', '/courses', '/sessions', '/slots', '/rosters', '/leave-requests?status=Pending']
 
@@ -23,6 +24,7 @@ export default function useDashboardData() {
           faculty: staff.filter((s) => s.role === 'Faculty').length,
           rooms: rooms.length, courses: courses.length, sessions: sessions.length, slots: slots.length,
           latest, pending: pending.length, vacancies,
+          upcoming: upcomingExams(sessions, courses, slots),
           workload: workload.map((w) => ({ ...w, maxDuties: maxById[w.staffId] })),
         },
       })
