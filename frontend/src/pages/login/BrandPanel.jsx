@@ -4,6 +4,9 @@ import ActivityTicker from './ActivityTicker'
 import AllocationBoard from './AllocationBoard'
 import RotatingWord from './RotatingWord'
 
+// Drifting light particles; positions are fixed so the panel looks the same on every visit.
+const particles = Array.from({ length: 16 }, (_, i) => ({ x: (i * 37 + 11) % 100, delay: (i * 1.3) % 9, size: 2 + (i % 3), dur: 9 + (i % 5) * 2 }))
+
 // Left half of the login page: a spotlight and a tilting board follow the pointer; headline with a cycling word.
 export default function BrandPanel() {
   const ref = usePointerVars()
@@ -13,6 +16,9 @@ export default function BrandPanel() {
       <span className="aurora a2" aria-hidden />
       <span className="aurora a3" aria-hidden />
       <span className="brand-spotlight" aria-hidden />
+      <span className="particles" aria-hidden>
+        {particles.map((p, i) => <i key={i} style={{ left: `${p.x}%`, width: p.size, height: p.size, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s` }} />)}
+      </span>
       <div className="d-flex align-items-center gap-2 login-reveal">
         <span className="brand-mark"><GraduationCap size={20} aria-hidden /></span>
         <span><span className="brand-word">EDAS</span><span className="brand-tag">Exam duties</span></span>
