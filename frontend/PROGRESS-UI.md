@@ -53,3 +53,4 @@
 | 17 | Upcoming-exams timeline on the dashboard, clickable workload bars, roster day navigator with collapsible days, press feedback on buttons, tour updated | done |
 | 18 | Simpler login: no particles, floating cards or activity feed; static background glows; one interactive board + feature row; fixed theme-button position and card glow | done |
 | 19 | Login: coloured allocation table removed; interactive feature list (auto-advancing, hover/click/focus to open, timer line); rotating word spacing fixed | done |
+| 20 | Roster schedule redesign: summary bar, day headers with date tile and totals, sessions on a timeline (course shown once), compact room cards with seat dots, People panel with duty counts | done |
