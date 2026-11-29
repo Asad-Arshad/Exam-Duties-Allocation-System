@@ -4,13 +4,17 @@ using Edas.Api.Dtos;
 using Edas.Api.Hubs;
 using Edas.Api.Middleware;
 using Edas.Api.Models;
+using Edas.Api.Security;
 using Edas.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()!;
+// Secrets come from user-secrets (development) or environment variables (production), never from appsettings.json.
+Secrets.Validate(builder.Configuration, jwt);
 
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseMySql(builder.Configuration.GetConnectionString("Edas"), new MySqlServerVersion(new Version(8, 0, 36))));
@@ -35,7 +39,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         }
     };
 });
-builder.Services.AddAuthorization();
+// Every endpoint requires a signed-in user unless it opts out with [AllowAnonymous] (only the auth endpoints do).
+builder.Services.AddAuthorization(o => o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+builder.Services.AddEdasRateLimiting(builder.Configuration);
 // SignalR has its own JSON settings; enums must be sent as names, as in the REST API.
 builder.Services.AddSignalR().AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -66,8 +72,15 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseMiddleware<ErrorMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 app.MapHub<NotificationHub>("/hubs/notifications");
 app.Run();

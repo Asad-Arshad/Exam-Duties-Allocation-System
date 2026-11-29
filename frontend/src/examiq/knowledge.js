@@ -274,7 +274,7 @@ export const topics = [
     keywords: ['add faculty', 'add teacher', 'new faculty', 'new user', 'add user', 'add staff', 'create user', 'register', 'new teacher', 'password'],
     answer: [
       '1. Open **Faculty** and click **Add User**.',
-      '2. Enter full name, email and a password, choose the role (**Faculty** or **Admin**) and the **maximum duties**.',
+      '2. Enter full name, email and a password (at least **10 characters with letters and numbers**), choose the role (**Faculty** or **Admin**) and the **maximum duties**.',
       '3. Click **Save**.',
       'To change a password later, edit the user and type a new one; leave it blank to keep the current password.',
     ],
@@ -512,6 +512,18 @@ export const topics = [
     ],
     links: [],
     followups: ['What is the complete flow?'],
+  },
+  {
+    id: 'locked', roles: BOTH, question: 'Why is my account locked?',
+    keywords: ['locked', 'lockout', 'too many attempts', 'too many failed', 'cannot sign in', "can't sign in", 'cant login', 'blocked', 'try again in'],
+    answer: [
+      'For security, **5 wrong passwords in a row lock the account for 15 minutes**. Wait and try again with the correct password.',
+      '- Too many sign-in attempts from one computer are also paused for a minute.',
+      '- Forgot your password? Ask your exam office admin to set a new one (at least 10 characters with letters and numbers).',
+      '- Changing a password signs that person out everywhere.',
+    ],
+    links: [],
+    followups: ['How do I log out or change the theme?'],
   },
   {
     id: 'account', roles: BOTH, question: 'How do I log out or change the theme?',

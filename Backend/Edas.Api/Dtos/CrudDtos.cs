@@ -8,7 +8,7 @@ public sealed record StaffDto(int Id, string Name, string Email, Role Role, int 
 public sealed record StaffInput(
     [Required, StringLength(100)] string Name,
     [Required, EmailAddress, StringLength(200)] string Email,
-    [StringLength(100, MinimumLength = 6)] string? Password,
+    [StringLength(128), StrongPassword] string? Password,
     [Required] Role? Role,
     [Range(0, 100)] int MaxDuties);
 

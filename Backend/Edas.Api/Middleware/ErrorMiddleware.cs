@@ -23,6 +23,7 @@ public sealed class ErrorMiddleware(RequestDelegate next, ILogger<ErrorMiddlewar
     {
         ValidationException => (400, Problem(400, ex.Message)),
         UnauthorizedAccessException => (401, Problem(401, ex.Message)),
+        LockedOutException => (429, Problem(429, ex.Message)),
         NotFoundException => (404, Problem(404, ex.Message)),
         DbUpdateException => (409, Problem(409, "The change conflicts with existing data (duplicate value or record in use).")),
         RuleException => (422, new { reason = ex.Message }),

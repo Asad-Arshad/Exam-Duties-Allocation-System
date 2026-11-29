@@ -42,12 +42,33 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         RestrictDeletesExceptOwnedRows(b);
     }
 
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        RevokeSessionsOnCredentialChange();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    // A new password or role must not leave old sessions alive: revoke that person's refresh tokens in the same save.
+    // (Their current access token still works until it expires, at most 15 minutes.)
+    private void RevokeSessionsOnCredentialChange()
+    {
+        ChangeTracker.DetectChanges();
+        var changed = ChangeTracker.Entries<Staff>()
+            .Where(e => e.State == EntityState.Modified && (e.Property(s => s.PasswordHash).IsModified || e.Property(s => s.Role).IsModified))
+            .Select(e => e.Entity.Id)
+            .ToList();
+        if (changed.Count == 0) return;
+        var now = DateTime.UtcNow;
+        foreach (var token in RefreshTokens.Where(t => changed.Contains(t.StaffId) && t.RevokedAt == null)) token.RevokedAt = now;
+    }
+
     private static void ConfigureStaff(EntityTypeBuilder<Staff> e)
     {
         e.Property(x => x.Name).HasMaxLength(100);
         e.Property(x => x.Email).HasMaxLength(200);
         e.Property(x => x.PasswordHash).HasMaxLength(200);
         e.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
+        e.Property(x => x.FailedLogins).HasDefaultValue(0);
         e.HasIndex(x => x.Email).IsUnique();
         e.ToTable(t =>
         {
