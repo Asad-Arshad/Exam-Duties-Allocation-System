@@ -72,7 +72,7 @@ crud session /api/sessions "{\"courseId\":$COURSE,\"date\":\"2030-01-10\",\"star
 crud slot /api/slots "{\"examSessionId\":$SESSION,\"roomId\":$ROOM,\"required\":1}" "{\"examSessionId\":$SESSION,\"roomId\":$ROOM,\"required\":2}"; SLOT=$ID
 crud unavailability /api/unavailabilities "{\"staffId\":$SMOKE_STAFF,\"date\":\"2030-01-10\",\"startTime\":\"00:00:00\",\"endTime\":\"23:59:59\"}" \
   "{\"staffId\":$SMOKE_STAFF,\"date\":\"2030-01-10\",\"startTime\":\"08:00:00\",\"endTime\":\"10:00:00\"}"; UNAVAILABLE=$ID
-crud staff /api/staff "{\"name\":\"Temp\",\"email\":\"temp-$RUN@edas.test\",\"password\":\"Temp@123\",\"role\":\"Faculty\",\"maxDuties\":2}" \
+crud staff /api/staff "{\"name\":\"Temp\",\"email\":\"temp-$RUN@edas.test\",\"password\":\"Temp@12345\",\"role\":\"Faculty\",\"maxDuties\":2}" \
   "{\"name\":\"Temp 2\",\"email\":\"temp-$RUN@edas.test\",\"role\":\"Faculty\",\"maxDuties\":3}"; TEMP_STAFF=$ID
 call GET "/api/slots?sessionId=$SESSION" "$COORD"
 check "slots filter by sessionId" '[ "$(json "len(d)")" = 1 ]'
@@ -90,7 +90,7 @@ call POST /api/rooms "$COORD" "{\"name\":\"Smoke Room B $RUN\"}"
 check "duplicate room name returns 409" '[ "$CODE" = 409 ]'
 call POST /api/courses "$COORD" "{\"code\":\"SM$RUN\",\"title\":\"Dup\"}"
 check "duplicate course code returns 409" '[ "$CODE" = 409 ]'
-call POST /api/staff "$COORD" "{\"name\":\"Dup\",\"email\":\"temp-$RUN@edas.test\",\"password\":\"Temp@123\",\"role\":\"Faculty\",\"maxDuties\":1}"
+call POST /api/staff "$COORD" "{\"name\":\"Dup\",\"email\":\"temp-$RUN@edas.test\",\"password\":\"Temp@12345\",\"role\":\"Faculty\",\"maxDuties\":1}"
 check "duplicate staff email returns 409" '[ "$CODE" = 409 ]'
 call DELETE "/api/courses/$COURSE" "$COORD"
 check "deleting an in-use course returns 409" '[ "$CODE" = 409 ]'
@@ -107,7 +107,7 @@ check "deleted row returns 404" '[ "$CODE" = 404 ]'
 echo "== Phase 5: allocation"
 # Without the dev seed data, create a tiny dataset: one fillable slot and one that cannot be filled.
 if [ "$(sql "SELECT COUNT(*) FROM Slots")" = 0 ]; then
-  for n in 1 2; do call POST /api/staff "$COORD" "{\"name\":\"Alloc $n\",\"email\":\"alloc$n-$RUN@edas.test\",\"password\":\"Alloc@123\",\"role\":\"Faculty\",\"maxDuties\":2}"; done
+  for n in 1 2; do call POST /api/staff "$COORD" "{\"name\":\"Alloc $n\",\"email\":\"alloc$n-$RUN@edas.test\",\"password\":\"Alloc@12345\",\"role\":\"Faculty\",\"maxDuties\":2}"; done
   call POST /api/courses "$COORD" "{\"code\":\"AL$RUN\",\"title\":\"Allocation\"}"; C=$(json 'd["id"]')
   call POST /api/rooms "$COORD" "{\"name\":\"Alloc Room $RUN\"}"; R=$(json 'd["id"]')
   call POST /api/sessions "$COORD" "{\"courseId\":$C,\"date\":\"2030-02-01\",\"startTime\":\"09:00:00\",\"endTime\":\"12:00:00\"}"; S1=$(json 'd["id"]')
@@ -129,7 +129,7 @@ snapshot() { sql "SELECT CONCAT((SELECT CONCAT_WS('|',VersionNo,Status,CreatedBy
   (SELECT IFNULL(GROUP_CONCAT(CONCAT_WS(':',Id,SlotId,Missing,UnavailableCount,BusyCount,AtLimitCount) ORDER BY Id),'') FROM Vacancies WHERE RosterVersionId=$1))"; }
 # Test staff are kept away from the seeded Main Hall day so repeated runs cannot fill the scenario-4 vacancy.
 new_staff() {
-  call POST /api/staff "$COORD" "{\"name\":\"$1\",\"email\":\"$1-$RUN@edas.test\",\"password\":\"Fresh@123\",\"role\":\"Faculty\",\"maxDuties\":5}"
+  call POST /api/staff "$COORD" "{\"name\":\"$1\",\"email\":\"$1-$RUN@edas.test\",\"password\":\"Fresh@12345\",\"role\":\"Faculty\",\"maxDuties\":5}"
   local id; id=$(json 'd["id"]')
   call POST /api/unavailabilities "$COORD" "{\"staffId\":$id,\"date\":\"2030-03-06\",\"startTime\":\"00:00:00\",\"endTime\":\"23:59:59\"}"
   echo "$id"
@@ -184,7 +184,7 @@ call GET "/api/rosters/$NEXT/export" "$COORD"
 check "export returns CSV with a header and one line per row" '[ "$(echo "$BODY" | head -1)" = "Date,Start,End,Course,Course name,Room,Staff" ] && [ "$(echo "$BODY" | wc -l)" = "$(sql "SELECT COUNT(*) + 1 FROM Assignments WHERE RosterVersionId=$NEXT")" ]'
 call GET /api/rosters/999999/workload "$COORD"
 check "unknown roster returns 404" '[ "$CODE" = 404 ]'
-call POST /api/auth/login "" "{\"email\":\"fresh2-$RUN@edas.test\",\"password\":\"Fresh@123\"}"
+call POST /api/auth/login "" "{\"email\":\"fresh2-$RUN@edas.test\",\"password\":\"Fresh@12345\"}"
 FRESH2_TOKEN=$(json 'd["accessToken"]')
 call POST /api/rosters/generate "$COORD"
 call GET /api/my-duties "$FRESH2_TOKEN"

@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { Col, Row } from 'react-bootstrap'
 import { BarChart3, BookOpen, CalendarClock, DoorOpen, LayoutGrid, Plane, Table2, TriangleAlert, Users } from 'lucide-react'
 import WorkloadChart from '../../components/charts/WorkloadChart'
@@ -9,6 +10,7 @@ import { StatusBadge } from '../../components/ui/Badge'
 import usePageTitle from '../../hooks/usePageTitle'
 import DashboardHero from './dashboard/DashboardHero'
 import QuickActions from './dashboard/QuickActions'
+import UpcomingExams from './dashboard/UpcomingExams'
 import StatCard from '../../components/ui/StatCard'
 import useDashboardData from './dashboard/useDashboardData'
 import VacancySummary from './dashboard/VacancySummary'
@@ -20,18 +22,19 @@ const loading = (
 function stats(d) {
   const missing = d.vacancies.reduce((sum, v) => sum + v.missing, 0)
   return [
-    ['Faculty', d.faculty, Users, 'accent'],
-    ['Rooms', d.rooms, DoorOpen, 'info'],
-    ['Courses', d.courses, BookOpen, 'info'],
-    ['Exam sessions', d.sessions, CalendarClock, 'accent', `${d.slots} room slots`],
-    ['Latest roster', d.latest ? `v${d.latest.versionNo}` : 'None', Table2, 'accent', d.latest ? <StatusBadge status={d.latest.status} /> : 'Not generated yet'],
-    ['Vacancies', missing, TriangleAlert, missing ? 'danger' : 'success', `${d.vacancies.length} slot(s) short`],
-    ['Pending leave', d.pending, Plane, d.pending ? 'warning' : 'success', 'Awaiting review'],
-    ['Exam slots', d.slots, LayoutGrid, 'info'],
+    ['Faculty', d.faculty, Users, 'accent', null, '/admin/faculty'],
+    ['Rooms', d.rooms, DoorOpen, 'info', null, '/admin/rooms'],
+    ['Courses', d.courses, BookOpen, 'info', null, '/admin/courses'],
+    ['Exam sessions', d.sessions, CalendarClock, 'accent', `${d.slots} room slots`, '/admin/sessions'],
+    ['Latest roster', d.latest ? `v${d.latest.versionNo}` : 'None', Table2, 'accent', d.latest ? <StatusBadge status={d.latest.status} /> : 'Not generated yet', '/admin/roster'],
+    ['Vacancies', missing, TriangleAlert, missing ? 'danger' : 'success', `${d.vacancies.length} slot(s) short`, '/admin/roster'],
+    ['Pending leave', d.pending, Plane, d.pending ? 'warning' : 'success', 'Awaiting review', '/admin/leave'],
+    ['Exam slots', d.slots, LayoutGrid, 'info', null, '/admin/sessions'],
   ]
 }
 
 export default function Dashboard() {
+  const navigate = useNavigate()
   const state = useDashboardData()
   usePageTitle('Dashboard')
   return (
@@ -41,12 +44,13 @@ export default function Dashboard() {
           <>
             <DashboardHero data={d} />
             <Row xs={2} xl={4} className="g-3 mb-4 reveal" data-tour="stats">
-              {stats(d).map(([label, value, icon, tone, hint]) => <Col key={label}><StatCard label={label} value={value} icon={icon} tone={tone} hint={hint} /></Col>)}
+              {stats(d).map(([label, value, icon, tone, hint, to]) => <Col key={label}><StatCard label={label} value={value} icon={icon} tone={tone} hint={hint} onOpen={() => navigate(to)} /></Col>)}
             </Row>
+            <UpcomingExams exams={d.upcoming} />
             <Row className="g-3 mb-4">
               <Col xl={8}>
                 <Panel title={d.latest ? `Workload · version ${d.latest.versionNo}` : 'Workload'} icon={BarChart3} className="h-100" data-tour="workload">
-                  {d.workload.length ? <WorkloadChart rows={d.workload} /> : <EmptyState title="No workload yet" text="Generate a roster to see duties per person." />}
+                  {d.workload.length ? <WorkloadChart rows={d.workload} onSelect={(w) => navigate(`/admin/roster?version=${d.latest.id}&staffId=${w.staffId}`)} /> : <EmptyState title="No workload yet" text="Generate a roster to see duties per person." />}
                 </Panel>
               </Col>
               <Col xl={4}><VacancySummary vacancies={d.vacancies} latest={d.latest} /></Col>

@@ -5,6 +5,7 @@ import Button from '../../../components/ui/Button'
 import useLookups from '../../../components/useLookups'
 import useStoredState from '../../../hooks/useStoredState'
 import ReplaceModal from './ReplaceModal'
+import RoomDrawer from './RoomDrawer'
 import RosterFilters from './RosterFilters'
 import RosterTable from './RosterTable'
 import ScheduleView from './ScheduleView'
@@ -15,11 +16,12 @@ const filterSources = [
   { name: 'roomId', source: { url: '/rooms', label: (r) => r.name } },
 ]
 
-// The Roster tab: shared filters, a Schedule/Table toggle (remembered) and the replace flow used by both views.
-export default function RosterView({ versionId, canReplace, onChanged, initialStaffId }) {
+// The Roster tab: shared filters, a Schedule/Table toggle (remembered), the room side panel and the replace flow.
+export default function RosterView({ versionId, canReplace, onChanged, onGenerate, initialStaffId }) {
   const [filter, setFilter] = useState({ ...noFilter, staffId: initialStaffId })
   const [view, setView] = useStoredState('edas.rosterView', 'schedule')
   const [replacing, setReplacing] = useState(null)
+  const [openSlot, setOpenSlot] = useState(null)
   const { staffId: faculty = [], roomId: rooms = [] } = useLookups(filterSources)
   const replace = (row, staffId) => setReplacing({ row, staffId })
   const toggle = (name, label, icon) => (
@@ -36,8 +38,12 @@ export default function RosterView({ versionId, canReplace, onChanged, initialSt
         </ButtonGroup>
       </div>
       {view === 'schedule'
-        ? <ScheduleView versionId={versionId} filter={filter} faculty={faculty} rooms={rooms} canReplace={canReplace} onReplace={replace} />
+        ? <ScheduleView versionId={versionId} filter={filter} faculty={faculty} rooms={rooms} canReplace={canReplace} onReplace={replace} onOpen={setOpenSlot} />
         : <RosterTable versionId={versionId} filter={filter} canReplace={canReplace} onReplace={replace} />}
+      {openSlot && (
+        <RoomDrawer slot={openSlot} canReplace={canReplace} onClose={() => setOpenSlot(null)}
+          onReplace={(row) => { setOpenSlot(null); replace(row) }} onGenerate={() => { setOpenSlot(null); onGenerate() }} />
+      )}
       {replacing && (
         <ReplaceModal versionId={versionId} row={replacing.row} initialStaffId={replacing.staffId} faculty={faculty}
           onClose={() => setReplacing(null)} onDone={(result) => { setReplacing(null); onChanged(result) }} />

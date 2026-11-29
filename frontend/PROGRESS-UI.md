@@ -49,3 +49,9 @@
 | 13 | Login: demo buttons, help line and trust labels removed; pointer spotlight + board tilt, seat tooltips, replay, card tilt + glare, live name greeting, email check, Enter hint, success state; fits all tested sizes incl. phone | done |
 | 14 | Login: dark-glass glowing chips and live-activity card (gradient border, countdown), drifting particles, glowing seats, Forgot password button (placeholder message until the back end exists) | done |
 | 15 | Login floating cards redesigned as one consistent stat-card style (solid navy, hairline border, tinted icon tile, value + label, slim accent line); live activity card matches | done |
+| 16 | Interactivity: Ctrl+K command palette, notification centre with unread badge, clickable dashboard stat cards, decluttered phone top bar, tour + IQ updated | done |
+| 17 | Upcoming-exams timeline on the dashboard, clickable workload bars, roster day navigator with collapsible days, press feedback on buttons, tour updated | done |
+| 18 | Simpler login: no particles, floating cards or activity feed; static background glows; one interactive board + feature row; fixed theme-button position and card glow | done |
+| 19 | Login: coloured allocation table removed; interactive feature list (auto-advancing, hover/click/focus to open, timer line); rotating word spacing fixed | done |
+| 20 | Roster schedule redesign: summary bar, day headers with date tile and totals, sessions on a timeline (course shown once), compact room cards with seat dots, People panel with duty counts | done |
+| 21 | Roster room side panel: click a room for seats, editable invigilators required (stepper + save + generate prompt), why seats are empty, people with Replace; tour and IQ updated | done |

@@ -57,7 +57,7 @@ export default function RosterPage() {
           <VersionBar versions={versions} current={current} canReplace={canReplace} onSelect={setSelectedId} />
           <Tabs defaultActiveKey="roster" mountOnEnter unmountOnExit className="mb-3" key={`${current.id}-${revision}`}>
             <Tab eventKey="roster" title={tabTitle(LayoutGrid, 'Roster')}>
-              <RosterView versionId={current.id} canReplace={canReplace} onChanged={replaced} initialStaffId={params.get('staffId') ?? ''} />
+              <RosterView versionId={current.id} canReplace={canReplace} onChanged={replaced} onGenerate={() => setDialog('generate')} initialStaffId={params.get('staffId') ?? ''} />
             </Tab>
             <Tab eventKey="workload" title={tabTitle(BarChart3, 'Workload')}><Workload versionId={current.id} /></Tab>
             <Tab eventKey="vacancies" title={tabTitle(TriangleAlert, 'Vacancies')}><Vacancies versionId={current.id} /></Tab>

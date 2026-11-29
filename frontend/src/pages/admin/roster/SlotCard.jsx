@@ -1,30 +1,26 @@
-import { DoorOpen, TriangleAlert } from 'lucide-react'
+import { DoorOpen, PanelRightOpen } from 'lucide-react'
 import PersonChip from './PersonChip'
 
-export default function SlotCard({ slot, canReplace, onReplace }) {
+// One room in an exam session: a dot per seat (filled = assigned, hollow = missing) and the assigned people.
+// Clicking the card (anywhere except a person chip) or its details button opens the room panel.
+export default function SlotCard({ slot, canReplace, onReplace, onOpen }) {
   const required = slot.people.length + slot.missing
-  const percent = required ? Math.round((slot.people.length / required) * 100) : 100
   return (
-    <article className={`slot-card ${slot.missing ? 'is-short' : ''}`} data-testid="slot-card" data-tour="slot">
-      <header className="d-flex justify-content-between gap-2 align-items-start">
-        <div className="min-w-0">
-          <div className="slot-code">{slot.courseCode}</div>
-          <div className="small text-muted text-truncate">{slot.courseName ?? 'Course'}</div>
-        </div>
-        <span className="app-badge tone-neutral"><DoorOpen size={12} aria-hidden />{slot.room}</span>
+    <article className={`room-card ${slot.missing ? 'is-short' : ''}`} data-testid="slot-card" data-tour="slot"
+      onClick={(e) => { if (!e.target.closest('.person-chip, button')) onOpen(slot) }}>
+      <header className="room-head">
+        <span className="room-name"><DoorOpen size={15} aria-hidden />{slot.room}</span>
+        <span className={`room-count ${slot.missing ? 'is-short' : ''}`}>{slot.people.length}/{required}</span>
+        <button type="button" className="room-open" onClick={() => onOpen(slot)} aria-label={`Room details for ${slot.room}`} title="Room details"><PanelRightOpen size={15} /></button>
       </header>
-      <div className="ticket-tear" aria-hidden />
-      <div className="d-flex justify-content-between small mb-1">
-        <span className="text-muted">Invigilators</span>
-        <span className="fw-semibold">{slot.people.length} / {required}</span>
+      <div className="seat-dots" role="img" aria-label={`${slot.people.length} of ${required} invigilators assigned`}>
+        {slot.people.map((p) => <i key={p.assignmentId} className="seat is-filled" />)}
+        {Array.from({ length: slot.missing }, (_, i) => <i key={`m${i}`} className="seat is-missing" />)}
       </div>
-      <div className="progress" role="progressbar" aria-label={`${slot.people.length} of ${required} invigilators assigned`} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-        <div className={`progress-bar ${slot.missing ? 'bg-danger' : 'bg-success'}`} style={{ width: `${percent}%` }} />
-      </div>
-      <div className="d-flex flex-wrap gap-1 mt-3">
+      <div className="room-people">
         {slot.people.map((p) => <PersonChip key={p.assignmentId} row={p} canReplace={canReplace} onReplace={onReplace} />)}
-        {slot.missing > 0 && <span className="person-chip is-missing"><TriangleAlert size={14} aria-hidden />{slot.missing} missing</span>}
       </div>
+      {slot.missing > 0 && <div className="room-missing">{slot.missing} invigilator{slot.missing === 1 ? '' : 's'} still needed</div>}
     </article>
   )
 }

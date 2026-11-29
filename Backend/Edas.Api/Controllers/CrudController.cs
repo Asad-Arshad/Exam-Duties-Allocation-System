@@ -20,10 +20,10 @@ public abstract class CrudController<TEntity, TDto, TInput>(CrudService<TEntity,
     public async Task<ObjectResult> Create(TInput input) => StatusCode(StatusCodes.Status201Created, await service.Create(input));
 
     [HttpPut("{id:int}")]
-    public Task<TDto> Update(int id, TInput input) => service.Update(id, input);
+    public virtual Task<TDto> Update(int id, TInput input) => service.Update(id, input);
 
     [HttpDelete("{id:int}")]
-    public async Task<NoContentResult> Delete(int id)
+    public virtual async Task<NoContentResult> Delete(int id)
     {
         await service.Delete(id);
         return NoContent();

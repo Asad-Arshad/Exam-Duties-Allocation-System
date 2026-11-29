@@ -15,19 +15,24 @@ export function buildSlots(rows, vacancies) {
     return slots.get(key)
   }
   rows.forEach((r) => slotFor(r).people.push(r))
-  vacancies.forEach((v) => { slotFor(v).missing = v.missing })
+  // Vacancies also say why seats stayed empty: people unavailable, busy elsewhere, or at their duty limit.
+  vacancies.forEach((v) => Object.assign(slotFor(v), { missing: v.missing, reasons: { unavailable: v.unavailableCount, busy: v.busyCount, atLimit: v.atLimitCount } }))
   return [...slots.values()]
 }
 
+// Day -> exam session (same time and course) -> its room slots, all in time order.
 export function groupSlots(slots) {
-  const dates = new Map()
+  const days = new Map()
   ;[...slots].sort((a, b) => byText(slotKey(a), slotKey(b))).forEach((s) => {
-    const times = dates.get(s.date) ?? new Map()
-    const time = `${s.startTime.slice(0, 5)} - ${s.endTime.slice(0, 5)}`
-    times.set(time, [...(times.get(time) ?? []), s])
-    dates.set(s.date, times)
+    const sessions = days.get(s.date) ?? new Map()
+    const key = `${s.startTime}|${s.endTime}|${s.courseCode}`
+    const session = sessions.get(key) ?? { key, startTime: s.startTime, endTime: s.endTime, courseCode: s.courseCode, courseName: s.courseName, slots: [] }
+    session.slots.push(s)
+    sessions.set(key, session)
+    days.set(s.date, sessions)
   })
-  return [...dates].map(([date, times]) => ({ date, times: [...times].map(([time, list]) => ({ time, slots: list })) }))
+  return [...days].map(([date, sessions]) => ({ date, sessions: [...sessions.values()] }))
 }
 
-export const prettyDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+// Seats assigned and required across a list of slots.
+export const seatTotals = (slots) => slots.reduce((t, s) => ({ filled: t.filled + s.people.length, required: t.required + s.people.length + s.missing }), { filled: 0, required: 0 })

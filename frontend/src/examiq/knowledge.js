@@ -274,7 +274,7 @@ export const topics = [
     keywords: ['add faculty', 'add teacher', 'new faculty', 'new user', 'add user', 'add staff', 'create user', 'register', 'new teacher', 'password'],
     answer: [
       '1. Open **Faculty** and click **Add User**.',
-      '2. Enter full name, email and a password, choose the role (**Faculty** or **Admin**) and the **maximum duties**.',
+      '2. Enter full name, email and a password (at least **10 characters with letters and numbers**), choose the role (**Faculty** or **Admin**) and the **maximum duties**.',
       '3. Click **Save**.',
       'To change a password later, edit the user and type a new one; leave it blank to keep the current password.',
     ],
@@ -303,6 +303,19 @@ export const topics = [
     ],
     links: [{ label: 'Exam Sessions', to: '/admin/sessions' }],
     followups: ['How do I generate the roster?', 'What happens if I edit a session after generating?'],
+  },
+  {
+    id: 'change-required', roles: ADMIN, question: 'How do I change the number of invigilators in a room?',
+    keywords: ['number of invigilators', 'change invigilators', 'invigilators in a room', 'more invigilators', 'fewer invigilators', 'seats in a room', 'room needs', 'required invigilators', 'invigilators required', 'change seats'],
+    answer: [
+      'Quickest way, from the roster:',
+      '1. Open **Roster** (Schedule view) and click the room.',
+      '2. In the side panel, use **Invigilators required** (− / +) and click **Save**.',
+      '3. Click **Generate draft** in the panel so the roster uses the new number, then publish when ready.',
+      'You can also do it on **Exam Sessions**: click **Rooms** on the session, then **Edit** on the room.',
+    ],
+    links: [roster, { label: 'Exam Sessions', to: '/admin/sessions' }],
+    followups: ['What happens if I generate again?', 'How do I fix vacancies?'],
   },
   {
     id: 'edit-session', roles: ADMIN, question: 'What happens if I edit a session after generating?',
@@ -505,6 +518,8 @@ export const topics = [
     id: 'tips', roles: BOTH, question: 'How do I use the page tours and shortcuts?',
     keywords: ['tour', 'tips', 'guide', 'tutorial', 'shortcut', 'keyboard', 'help button', 'question mark', 'search'],
     answer: [
+      '- Press **Ctrl+K** (Cmd+K on a Mac) to search pages and actions from anywhere.',
+      '- The **bell** in the top bar keeps every notification of this session.',
       '- Press **?** in the top bar to replay the current page’s tour.',
       '- On table pages press **"/"** to jump to the search box; click column titles to sort.',
       '- Hover the left rail to open the menu.',
@@ -512,6 +527,18 @@ export const topics = [
     ],
     links: [],
     followups: ['What is the complete flow?'],
+  },
+  {
+    id: 'locked', roles: BOTH, question: 'Why is my account locked?',
+    keywords: ['locked', 'lockout', 'too many attempts', 'too many failed', 'cannot sign in', "can't sign in", 'cant login', 'blocked', 'try again in'],
+    answer: [
+      'For security, **5 wrong passwords in a row lock the account for 15 minutes**. Wait and try again with the correct password.',
+      '- Too many sign-in attempts from one computer are also paused for a minute.',
+      '- Forgot your password? Ask your exam office admin to set a new one (at least 10 characters with letters and numbers).',
+      '- Changing a password signs that person out everywhere.',
+    ],
+    links: [],
+    followups: ['How do I log out or change the theme?'],
   },
   {
     id: 'account', roles: BOTH, question: 'How do I log out or change the theme?',
