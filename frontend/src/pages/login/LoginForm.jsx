@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Alert, Form } from 'react-bootstrap'
 import { ArrowRight, CircleAlert, Mail } from 'lucide-react'
 import { homeFor, useAuth } from '../../auth/useAuth'
@@ -8,9 +8,9 @@ import { BrandMark } from '../../components/shell/Brand'
 import Button from '../../components/ui/Button'
 import Field from '../../components/ui/Field'
 import PasswordField from './PasswordField'
+import { emailProblem } from './validation'
 
 const REMEMBER_KEY = 'edas.rememberedEmail'
-const emailProblem = (v) => (!v ? 'Enter your email address.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Enter a valid email, like name@university.edu.')
 const passwordProblem = (v) => (v ? '' : 'Enter your password.')
 const problems = (values) => ({ email: emailProblem(values.email), password: passwordProblem(values.password) })
 const failureText = (err) => {
@@ -79,7 +79,10 @@ export default function LoginForm() {
               </div>
             </Field>
             <PasswordField error={errors.password} placeholder="Your password" {...field('password')} />
-            <Form.Check id="remember" className="signin-remember" label="Remember me" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            <div className="signin-row">
+              <Form.Check id="remember" className="signin-remember" label="Remember me" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+              <Link to="/forgot-password" className="signin-link">Forgot password?</Link>
+            </div>
             <div className={`signin-alert-slot ${failure ? 'is-open' : ''}`}>
               <Alert variant="danger" className="signin-alert" aria-live="assertive">{failure && <><CircleAlert size={17} aria-hidden />{failure}</>}</Alert>
             </div>

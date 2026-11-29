@@ -9,9 +9,10 @@ cd Backend/Edas.Api
 dotnet user-secrets set "ConnectionStrings:Edas" "Server=localhost;Port=3307;Database=edas;User=<user>;Password=<password>"
 dotnet user-secrets set "Jwt:Key" "<at least 32 random characters>"
 ```
+Optional SMTP settings for password-reset emails are listed in `Backend/README.md` (`Email:Password` is a secret too).
 Generate a key, for example: `python -c "import secrets,base64;print(base64.b64encode(secrets.token_bytes(64)).decode())"`
 
-**Production:** set the environment variables `ConnectionStrings__Edas` and `Jwt__Key`, and set `AllowedHosts` to the real host name.
+**Production:** set the environment variables `ConnectionStrings__Edas`, `Jwt__Key` and (for email) `Email__Host`, `Email__User`, `Email__Password`, `Email__From`, `Frontend__BaseUrl`, and set `AllowedHosts` to the real host name.
 
 > The values previously committed in `appsettings.json` must be treated as compromised: change the MySQL password and never reuse the old JWT key. Use a dedicated MySQL user with rights only on the `edas` database instead of `root`.
 
@@ -23,6 +24,7 @@ Generate a key, for example: `python -c "import secrets,base64;print(base64.b64e
 | User enumeration | Same message and the same hashing work for unknown emails and wrong passwords |
 | Access tokens | JWT, 15 minutes, HMAC-SHA256, issuer, audience and lifetime validated with no clock skew |
 | Refresh tokens | Random 64 bytes, stored only as SHA-256 hashes, single use (rotated on every refresh), 7-day limit. The web app receives them in an HttpOnly, SameSite=Strict cookie limited to `/api/auth`, so page scripts can never read them |
+| Password reset | Link token of 32 random bytes, stored only as a SHA-256 hash, single use, expires after 30 minutes; a new request invalidates older links; a reset ends all sessions; the same response for every email (emails are queued, not sent on the request path); 3 requests per email and 20 per IP per 15 minutes |
 | Token theft | Presenting an already-rotated refresh token ends all of that user's sessions |
 | Credential changes | Changing a password or role ends that person's sessions; deleting a person deletes them |
 | Authorization | Every endpoint requires a signed-in user by default; admin endpoints require the Admin role; faculty endpoints only ever use the caller's own id |

@@ -8,6 +8,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 {
     public DbSet<Staff> Staff => Set<Staff>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<Unavailability> Unavailabilities => Set<Unavailability>();
     public DbSet<Course> Courses => Set<Course>();
     public DbSet<Room> Rooms => Set<Room>();
@@ -29,6 +30,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     {
         b.Entity<Staff>(ConfigureStaff);
         b.Entity<RefreshToken>(ConfigureRefreshToken);
+        b.Entity<PasswordResetToken>(ConfigurePasswordResetToken);
         b.Entity<Unavailability>(ConfigureUnavailability);
         b.Entity<Course>(e => { e.Property(x => x.Code).HasMaxLength(20); e.Property(x => x.Title).HasMaxLength(200); e.HasIndex(x => x.Code).IsUnique(); });
         b.Entity<Room>(e => { e.Property(x => x.Name).HasMaxLength(100); e.HasIndex(x => x.Name).IsUnique(); });
@@ -82,6 +84,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         e.Property(x => x.TokenHash).HasMaxLength(64);
         e.HasIndex(x => x.TokenHash).IsUnique();
         e.HasIndex(x => x.StaffId);
+    }
+
+    private static void ConfigurePasswordResetToken(EntityTypeBuilder<PasswordResetToken> e)
+    {
+        e.Property(x => x.TokenHash).HasMaxLength(64);
+        e.HasIndex(x => x.TokenHash).IsUnique();
+        e.HasIndex(x => x.StaffId);
+        e.ToTable(t => t.HasCheckConstraint("CK_PasswordResetTokens_Expiry", "`ExpiresAt` > `CreatedAt`"));
     }
 
     private static void ConfigureUnavailability(EntityTypeBuilder<Unavailability> e)

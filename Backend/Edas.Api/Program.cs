@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Edas.Api.Data;
 using Edas.Api.Dtos;
+using Edas.Api.Email;
 using Edas.Api.Hubs;
 using Edas.Api.Middleware;
 using Edas.Api.Models;
@@ -49,6 +50,9 @@ builder.Services.AddSingleton(jwt);
 builder.Services.AddSingleton<IPasswordHasher<Staff>, PasswordHasher<Staff>>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddEdasEmail(builder.Configuration, builder.Environment);
+builder.Services.AddSingleton(PasswordResetOptions.From(builder.Configuration));
+builder.Services.AddScoped<PasswordResetService>();
 builder.Services.AddScoped<RosterService>();
 builder.Services.AddScoped<AllocationService>();
 builder.Services.AddScoped<RosterQueryService>();
