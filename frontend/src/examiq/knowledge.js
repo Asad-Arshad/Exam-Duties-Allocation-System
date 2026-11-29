@@ -505,6 +505,8 @@ export const topics = [
     id: 'tips', roles: BOTH, question: 'How do I use the page tours and shortcuts?',
     keywords: ['tour', 'tips', 'guide', 'tutorial', 'shortcut', 'keyboard', 'help button', 'question mark', 'search'],
     answer: [
+      '- Press **Ctrl+K** (Cmd+K on a Mac) to search pages and actions from anywhere.',
+      '- The **bell** in the top bar keeps every notification of this session.',
       '- Press **?** in the top bar to replay the current page’s tour.',
       '- On table pages press **"/"** to jump to the search box; click column titles to sort.',
       '- Hover the left rail to open the menu.',

@@ -1,23 +1,23 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Toast } from 'react-bootstrap'
-import { AlertTriangle, BellRing, CheckCircle2, Info, X, XCircle } from 'lucide-react'
+import { X } from 'lucide-react'
+import { tones } from './toastTones'
 import { ToastContext } from './useToast'
 
-const tones = {
-  success: [CheckCircle2, 'var(--app-success)', 'Done'],
-  error: [XCircle, 'var(--app-danger)', 'Something went wrong'],
-  warning: [AlertTriangle, 'var(--app-warning)', 'Heads up'],
-  info: [Info, 'var(--app-info)', 'Info'],
-  live: [BellRing, 'var(--app-accent-text)', 'Live update'],
-}
-
 // One toast stack for the whole app: action results and live SignalR events look the same.
+// Every toast is also kept (last 30, this session only) for the notification centre in the top bar.
 export default function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
-  const toast = useCallback(({ tone = 'success', title, text }) =>
-    setToasts((list) => [...list, { id: crypto.randomUUID(), tone, title, text }]), [])
+  const [history, setHistory] = useState([])
+  const toast = useCallback(({ tone = 'success', title, text }) => {
+    const item = { id: crypto.randomUUID(), tone, title, text, at: new Date(), read: false }
+    setToasts((list) => [...list, item])
+    setHistory((list) => [item, ...list].slice(0, 30))
+  }, [])
   const dismiss = (id) => setToasts((list) => list.filter((t) => t.id !== id))
-  const value = useMemo(() => ({ toast }), [toast])
+  const markAllRead = useCallback(() => setHistory((list) => list.map((n) => (n.read ? n : { ...n, read: true }))), [])
+  const clearHistory = useCallback(() => setHistory([]), [])
+  const value = useMemo(() => ({ toast, history, markAllRead, clearHistory }), [toast, history, markAllRead, clearHistory])
 
   return (
     <ToastContext.Provider value={value}>

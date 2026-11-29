@@ -1,6 +1,8 @@
 // Coach marks per route. A step targets data-tour names (first visible wins) or a CSS selector; no target = centred card.
 const shell = [
   { target: ['nav', 'menu'], title: 'Find your way around', body: 'Every section of EDAS lives here. On a phone, open it with the menu button.' },
+  { target: ['search-all'], title: 'Search anything', body: 'Jump to any page or run an action from the keyboard: press Ctrl+K (Cmd+K on a Mac) anywhere.' },
+  { target: ['bell'], title: 'Notification centre', body: 'Every result and live update of this session is kept here, so you never miss one. The red badge counts the unread ones.' },
   { target: ['help'], title: 'Tips whenever you need them', body: 'Press this button on any page to replay its tips.' },
   { target: ['live'], title: 'Live connection', body: 'Green means changes from other people (new leave, roster updates) reach you instantly as notifications.' },
   { target: ['theme'], title: 'Light or dark', body: 'Switch the theme here. EDAS remembers your choice.' },
