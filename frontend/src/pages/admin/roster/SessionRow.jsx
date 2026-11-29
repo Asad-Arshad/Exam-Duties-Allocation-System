@@ -10,7 +10,7 @@ const hours = (start, end) => {
 }
 
 // One exam session on the day's timeline: time on the left, then the course (shown once) and its rooms.
-export default function SessionRow({ session, canReplace, onReplace }) {
+export default function SessionRow({ session, canReplace, onReplace, onOpen }) {
   const { filled, required } = seatTotals(session.slots)
   const short = filled < required
   return (
@@ -30,7 +30,7 @@ export default function SessionRow({ session, canReplace, onReplace }) {
           </span>
         </div>
         <div className="room-grid reveal">
-          {session.slots.map((s) => <SlotCard key={s.key} slot={s} canReplace={canReplace} onReplace={onReplace} />)}
+          {session.slots.map((s) => <SlotCard key={s.key} slot={s} canReplace={canReplace} onReplace={onReplace} onOpen={onOpen} />)}
         </div>
       </div>
     </div>

@@ -73,7 +73,7 @@ const tours = {
       { target: ['roster-filters'], title: 'Filter', body: 'Narrow down by person, date or room. Active filters appear as chips you can remove.' },
       { target: ['view-toggle'], title: 'Two ways to look', body: 'Schedule shows rooms as cards by date and time; Table is a compact list.' },
       { target: ['day-nav'], title: 'Jump between days', body: 'Click a day to scroll to it; a red dot marks days with gaps. Click a day’s heading to collapse or expand it.' },
-      { target: ['slot'], title: 'A room', body: 'Each dot is a seat: green means assigned, a dashed red square means still needed. Click a person to replace them.' },
+      { target: ['slot'], title: 'A room', body: 'Each dot is a seat: green means assigned, a dashed red square means still needed. Click a person to replace them, or click the room to open its panel and change how many invigilators it needs.' },
       { target: ['people'], title: 'Drag and drop', body: 'Drag a person onto someone in a room to swap them. The number next to each name is their duties in this version. EDAS checks every rule and explains if a swap is not allowed.' },
       { selector: '.nav-tabs', title: 'Reports', body: 'Workload per person, the full vacancy list and an audit trail of every change.' },
     ],

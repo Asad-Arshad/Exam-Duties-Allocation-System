@@ -15,7 +15,8 @@ export function buildSlots(rows, vacancies) {
     return slots.get(key)
   }
   rows.forEach((r) => slotFor(r).people.push(r))
-  vacancies.forEach((v) => { slotFor(v).missing = v.missing })
+  // Vacancies also say why seats stayed empty: people unavailable, busy elsewhere, or at their duty limit.
+  vacancies.forEach((v) => Object.assign(slotFor(v), { missing: v.missing, reasons: { unavailable: v.unavailableCount, busy: v.busyCount, atLimit: v.atLimitCount } }))
   return [...slots.values()]
 }
 
