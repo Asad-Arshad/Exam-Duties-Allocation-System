@@ -534,7 +534,7 @@ export const topics = [
     answer: [
       'For security, **5 wrong passwords in a row lock the account for 15 minutes**. Wait and try again with the correct password.',
       '- Too many sign-in attempts from one computer are also paused for a minute.',
-      '- Forgot your password? Ask your exam office admin to set a new one (at least 10 characters with letters and numbers).',
+      '- Forgot your password? Use **Forgot password?** on the sign-in page; a reset link valid for 30 minutes is emailed to you.',
       '- Changing a password signs that person out everywhere.',
     ],
     links: [],
@@ -546,7 +546,7 @@ export const topics = [
     answer: [
       '- **Log out**: the arrow button at the top right.',
       '- **Dark or light theme**: the moon or sun button in the top bar; EDAS remembers it.',
-      '- **Passwords** are set by an admin on the Faculty page; ask an admin to reset yours.',
+      '- **Forgot your password?** Use the **Forgot password?** link on the sign-in page to get a reset link by email.',
     ],
     links: [],
     followups: [],

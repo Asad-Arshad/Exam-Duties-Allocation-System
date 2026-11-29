@@ -8,6 +8,8 @@ import ToastProvider from './components/ui/ToastProvider'
 import NotFound from './pages/NotFound'
 import TourProvider from './tour/TourProvider'
 import Login from './pages/Login'
+import ForgotPassword from './pages/reset/ForgotPassword'
+import ResetPassword from './pages/reset/ResetPassword'
 import Dashboard from './pages/admin/Dashboard'
 import { CoursesPage, FacultyPage, RoomsPage } from './pages/admin/ResourcePages'
 import SessionsPage from './pages/admin/SessionsPage'
@@ -31,6 +33,8 @@ export default function App() {
             <TourProvider>
               <Routes>
                 <Route path="/login" element={<Login />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
                 <Route element={<ProtectedRoute />}>
                   <Route element={<Layout />}>
                     <Route path="/" element={<Home />} />

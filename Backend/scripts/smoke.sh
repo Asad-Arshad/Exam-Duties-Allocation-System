@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# End-to-end checks. Needs the API at $BASE_URL and MySQL in the edas-mysql container.
+# End-to-end checks. Needs the API at $BASE_URL and MySQL in the edas-mysql container (database $DB).
 set -u
 BASE_URL="${BASE_URL:-http://localhost:5080}"
+DB="${DB:-edas}"
 RUN=$(date +%s)
 FAILS=0
 CODE=""
 BODY=""
 
 check() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1 (code=$CODE body=${BODY:0:200})"; FAILS=$((FAILS + 1)); fi; }
-sql() { docker exec edas-mysql mysql -uroot -proot edas -N -e "$1" 2>/dev/null; }
+sql() { docker exec edas-mysql mysql -uroot -proot "$DB" -N -e "$1" 2>/dev/null; }
 # Use python3 where it runs (Linux/macOS), otherwise python (Windows); a Windows "python3" stub exists but fails.
 PY=$(python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
 json() { "$PY" -c "import json,sys; d=json.loads(sys.argv[1]); print($1)" "$BODY"; }
@@ -24,12 +25,12 @@ call() {
 }
 
 echo "== Phase 1: schema"
-TABLES="SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='edas' AND TABLE_NAME<>'__EFMigrationsHistory'"
-constraints() { sql "SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='edas' AND CONSTRAINT_TYPE='$1'"; }
-CASCADES="SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA='edas' AND DELETE_RULE='CASCADE'"
-check "all 12 schema tables exist" '[ "$(sql "$TABLES")" = 12 ]'
-check "13 CHECK constraints exist" '[ "$(constraints CHECK)" = 13 ]'
-check "10 UNIQUE constraints exist" '[ "$(constraints UNIQUE)" = 10 ]'
+TABLES="SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='$DB' AND TABLE_NAME<>'__EFMigrationsHistory'"
+constraints() { sql "SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='$DB' AND CONSTRAINT_TYPE='$1'"; }
+CASCADES="SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA='$DB' AND DELETE_RULE='CASCADE'"
+check "all 13 schema tables exist" '[ "$(sql "$TABLES")" = 13 ]'
+check "14 CHECK constraints exist" '[ "$(constraints CHECK)" = 14 ]'
+check "11 UNIQUE constraints exist" '[ "$(constraints UNIQUE)" = 11 ]'
 check "DraftKey generated column exists" 'sql "SHOW CREATE TABLE RosterVersions" | grep -q "DraftKey.*GENERATED ALWAYS.*STORED"'
 check "cascade only on owned rows (3 FKs)" '[ "$(sql "$CASCADES")" = 3 ]'
 

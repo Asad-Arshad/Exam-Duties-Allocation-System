@@ -21,6 +21,7 @@
 | BR-05 balancing is an objective | `AllocationService.Fill` ranks only staff whose Check is None |
 | BR-06 same rules for replacement | `RosterService.Validate` calls `EligibilityService.Check` |
 | Extension: leave requests | `LeaveService.Create`, `Cancel`, `Approve` (adds unavailability, returns affected duties), `Reject`; `LeaveRequestsController` |
+| Extension: forgot / reset password | `PasswordResetController` -> `PasswordResetService.RequestReset`, `EnsureUsable`, `Reset`; `ResetToken.Create`, `IsUsable`; `EmailQueue` -> `IEmailSender` |
 
 **Allocation algorithm.** Load staff, slots and unavailabilities once. Sort slots by how many staff are eligible when nobody has a duty (fewest first), then date, start, id.
 For each slot, run `Check` for every Faculty user against the running duties; keep those with `Block.None`.
@@ -45,8 +46,15 @@ Only the SHA-256 hash of the refresh token is stored. Each refresh marks the old
 A revoked, expired or unknown token returns 401, so a stolen token works at most once. Logout revokes the supplied token.
 Clock skew is zero, so access tokens expire exactly on time; SignalR reads the JWT from `access_token` on `/hubs` requests.
 
+**Forgot / reset password.** `POST /api/auth/forgot-password` creates 32 random bytes (`RandomNumberGenerator`), sends them as URL-safe Base64 in a link and stores only their SHA-256 hash in `PasswordResetTokens` (13th table: FK to Staff with restrict, unique hash, index on StaffId, CHECK `ExpiresAt > CreatedAt`).
+A new request marks the user's older unused tokens as used. `ResetToken.IsUsable` (not used, not expired, 30 minutes by default) is pure and unit tested.
+`POST /api/auth/reset-password` runs in one transaction: find the token by hash, check `IsUsable`, claim it with a conditional update (`UsedAt IS NULL`, so two parallel requests cannot both win), mark the user's other unused tokens used, hash the new password with `IPasswordHasher`, save.
+Because `PasswordHash` changed, `AppDbContext.RevokeSessionsOnCredentialChange` revokes all of that user's refresh tokens in the same save, so every session ends.
+Security properties: hashed, single-use, expiring token; no account enumeration (same 200 body for every email, and emails are queued on a `Channel` and sent by a hosted service, so SMTP time never shows in the response); rate limits (3 requests per email and 20 per IP per 15 minutes, 429 problem details); invalid, used and expired tokens all get the same 400 message; secrets (SMTP password, JWT key, connection string) live only in user-secrets or environment variables.
+Email: `SmtpEmailSender` (MailKit, STARTTLS) when `Email:Host` is set; otherwise `DevOutboxEmailSender` in Development (writes `Edas.Api/outbox/*.txt`); with neither, an error is logged and the API keeps running.
+
 **Assumptions**
-- The schema lists 11 tables; the prompt's "10 tables" is a miscount.
+- The schema has 13 tables: the original 11 (the first prompt's "10 tables" was a miscount), plus `LeaveRequests` and `PasswordResetTokens`.
 - Password hashing lives in `StaffMap` (service layer), so `StaffController` needs no overrides; on update a missing password keeps the old one.
 - Generate reuses the existing draft row (clears its rows) because audit rows reference it with a restricting FK.
 - Publishing gives the draft the next VersionNo so the newest published roster always has the highest number.
@@ -55,4 +63,9 @@ Clock skew is zero, so access tokens expire exactly on time; SignalR reads the J
 - Pomelo created the `DraftKey` generated column, so no service-level fallback was needed.
 - Dev MySQL runs in container `edas-mysql` on port 3307; `Jwt:Key` in appsettings is a development placeholder.
 - Large dataset: 60 staff, 10 days x 3 sessions x 4 rooms = 120 slots needing 2 each.
+- Password reset reuses the existing `StrongPassword` rule (10+ characters, letters and digits, not a common password), so the fallback rule (8 characters, not equal to the email) does not apply.
+- Session revocation on reset reuses the existing `AppDbContext` hook instead of a second revocation query; a successful reset also clears the login lockout.
+- The per-email limit lives in `PasswordResetService` (a `PartitionedRateLimiter` keyed by the lower-cased email) because the email is in the request body; the per-IP limit is an endpoint policy.
+- A staff member with reset tokens cannot be deleted (restrict FK, 409), exactly like one with refresh tokens.
+- The repository-root README and .gitignore are outside the allowed folders, so email setup is in `Backend/README.md` and `outbox/` is ignored by `Edas.Api/.gitignore`.
 - Leave: "today" is the server's local date; approving adds a 00:00-23:59:59 unavailability per leave day (skipping days that already have one), so allocation and replacement respect it through the same `Check`.

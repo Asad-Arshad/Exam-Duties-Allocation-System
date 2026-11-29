@@ -672,7 +672,7 @@ h1, .display-font { font-family: var(--font-display); font-weight: 700; letter-s
 .signin-title { font-size: 1.85rem; margin: 0 0 0.25rem; }
 
 @media (max-width: 1023.98px) {
-  .signin { grid-template-columns: 1fr; }
+  .signin { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .brand-panel { gap: 0.6rem; padding: 1.25rem 1.25rem 1.4rem; }
   .brand-tagline { display: block; }
   .brand-foot { display: none; }
@@ -721,3 +721,29 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .signin-card.is-shaking { animation: signin-shake 380ms ease-in-out; }
 @keyframes signin-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 @media (prefers-reduced-motion: reduce) { .signin-card.is-shaking { animation: none; } .signin-alert-slot { transition: none; } }
+/* Forgot / reset password (shares the sign-in frame and card). */
+.signin-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.1rem 0 0.75rem; }
+.signin-row .signin-remember { margin: 0; }
+.signin-link { color: var(--app-accent-text); font-size: 0.88rem; font-weight: 600; text-decoration: none; border-radius: 0.25rem; }
+.signin-link:hover { color: var(--app-accent-text); text-decoration: underline; }
+.signin-link:focus-visible { outline: 2px solid var(--app-accent-text); outline-offset: 2px; }
+.signin-back { display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--app-border); border-radius: 0; }
+.reset-state { text-align: center; }
+.reset-state .signin-sub { margin-bottom: 1.25rem; }
+.reset-state .signin-alert.alert { text-align: left; }
+.reset-state-icon { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
+.reset-state-icon.tone-success { color: var(--app-success); background: var(--app-success-soft); }
+.reset-state-icon.tone-danger { color: var(--app-danger); background: var(--app-danger-soft); }
+.reset-state-icon.tone-warning { color: var(--app-warning); background: var(--app-warning-soft); }
+.reset-strength { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.5rem; min-height: 1.25rem; }
+.reset-strength-bars { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }
+.reset-strength-bars span { height: 0.3rem; border-radius: 1rem; background: var(--app-border); transition: background-color var(--app-ease); }
+.reset-strength[data-score='1'] .is-on { background: var(--app-danger); }
+.reset-strength[data-score='2'] .is-on { background: var(--app-warning); }
+.reset-strength[data-score='3'] .is-on { background: var(--app-info); }
+.reset-strength[data-score='4'] .is-on { background: var(--app-success); }
+.reset-strength-label { min-width: 6.5rem; font-size: 0.8rem; color: var(--app-muted); text-align: right; }
+.reset-rules { list-style: none; padding: 0; margin: 0 0 0.9rem; display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--app-muted); }
+.reset-rules li { display: flex; align-items: center; gap: 0.45rem; transition: color var(--app-ease); }
+.reset-rules li.is-met { color: var(--app-success); }
+.reset-skeleton { display: grid; gap: 0.9rem; }

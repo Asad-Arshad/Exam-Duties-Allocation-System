@@ -215,6 +215,44 @@ namespace Edas.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Edas.Api.Models.PasswordResetToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("StaffId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StaffId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("PasswordResetTokens", t =>
+                        {
+                            t.HasCheckConstraint("CK_PasswordResetTokens_Expiry", "`ExpiresAt` > `CreatedAt`");
+                        });
+                });
+
             modelBuilder.Entity("Edas.Api.Models.RefreshToken", b =>
                 {
                     b.Property<int>("Id")
@@ -547,6 +585,17 @@ namespace Edas.Api.Migrations
                         .HasForeignKey("DecidedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Edas.Api.Models.Staff", "Staff")
+                        .WithMany()
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("Edas.Api.Models.PasswordResetToken", b =>
+                {
                     b.HasOne("Edas.Api.Models.Staff", "Staff")
                         .WithMany()
                         .HasForeignKey("StaffId")
