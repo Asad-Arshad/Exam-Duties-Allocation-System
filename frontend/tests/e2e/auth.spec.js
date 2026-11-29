@@ -6,12 +6,12 @@ test('a visitor is sent to the login page', async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/)
 })
 
-test('a wrong password shows the API error', async ({ page }) => {
+test('a wrong password shows a friendly error', async ({ page }) => {
   await page.goto('/login')
   await page.getByLabel('Email').fill(ADMIN.email)
   await page.getByLabel('Password').fill('wrong')
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByText('Invalid email or password.')).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText('Incorrect email or password.')
 })
 
 test('admin lands on the dashboard with live counts', async ({ page }) => {

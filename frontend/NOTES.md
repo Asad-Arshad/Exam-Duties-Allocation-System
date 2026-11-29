@@ -41,3 +41,14 @@
 ## Back end changes that would help (not made; ./Backend is read-only for this work)
 - No "current user" endpoint and no name claim in the JWT. Faculty get 403 on `/api/staff/{id}`, so the top bar shows the user's name only for admins (looked up in `/api/staff`); faculty see "Faculty member".
 - Roster rows carry no slot id or required count, so the Schedule view joins rows and vacancies by date, start time, course code and room. A `slotId` and `required` on `RosterRowDto` would make this direct.
+
+## Login redesign (choices made without asking)
+- Removed the "Forgot password?" button: the brief forbids features without back-end support.
+- Demo chips were removed from the login page at the user's request; the seeded accounts remain in `tests/e2e/helpers.js`.
+- After a successful sign-in the app redirects immediately, as the original login did (the short "Welcome!" success state was dropped).
+- 401 shows "Incorrect email or password."; 5xx shows a friendly "server is not responding" line; other errors use the existing `errorMessage()` text. The e2e auth test now expects the new 401 wording.
+- "Remember me" stores only the email (`edas.rememberedEmail` in localStorage) after a successful sign-in; unticking it removes it.
+- The login CSS lives in `src/index.css` like the rest of the app (no new files or dependencies).
+
+- Login theme toggle uses `outline-secondary btn-icon` (the topbar uses ghost) because on mobile it floats over the navy brand panel and needs a surface fill.
+- Added `--app-on-dark: #fff` so brand-panel text uses a token; the remember-me checkbox keeps a scoped token override because Bootstrap compiles its checked colour.

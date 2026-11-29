@@ -1,26 +1,33 @@
-import { GraduationCap } from 'lucide-react'
-import usePointerVars from '../../hooks/usePointerVars'
-import FeatureList from './FeatureList'
-import RotatingWord from './RotatingWord'
+import { BellRing, History, ShieldCheck } from 'lucide-react'
+import Brand from '../../components/shell/Brand'
+import RosterPreview from './RosterPreview'
 
-// Left half of the login page: calm background with a pointer-following glow, a headline and an interactive feature list.
+const features = [
+  [ShieldCheck, 'Smart conflict-free allocation'],
+  [BellRing, 'Instant live notifications'],
+  [History, 'Versioned rosters with a full audit trail'],
+]
+
+// Left half on desktop (a compact header on smaller screens), styled like the app sidebar.
 export default function BrandPanel() {
-  const ref = usePointerVars()
   return (
-    <section className="login-brand" ref={ref}>
-      <span className="aurora a1" aria-hidden />
-      <span className="aurora a2" aria-hidden />
-      <span className="brand-spotlight" aria-hidden />
-      <div className="d-flex align-items-center gap-2 login-reveal">
-        <span className="brand-mark"><GraduationCap size={20} aria-hidden /></span>
-        <span><span className="brand-word">EDAS</span><span className="brand-tag">Exam duties</span></span>
+    <section className="brand-panel">
+      <span className="brand-glow" aria-hidden />
+      <header className="enter"><Brand className="brand-top" tag="Exam Duties Allocation System" /></header>
+      <p className="brand-tagline">Fair, conflict-free exam duties.</p>
+      <div className="brand-body">
+        <h2 className="brand-headline enter" style={{ '--d': '80ms' }}>Fair, conflict-free exam duties, planned in seconds.</h2>
+        <p className="brand-lede enter" style={{ '--d': '150ms' }}>Build the invigilation roster for a whole exam week, publish it, and keep every faculty member up to date.</p>
+        <RosterPreview />
+        <ul className="brand-features">
+          {features.map(([Icon, label], i) => (
+            <li key={label} className="enter" style={{ '--d': `${300 + i * 50}ms` }}>
+              <span className="brand-feature-icon"><Icon size={16} aria-hidden /></span>{label}
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="login-hero">
-        <h2 className="login-headline login-reveal">Every exam hall,<br /><RotatingWord words={['covered.', 'staffed.', 'on time.']} /></h2>
-        <p className="login-brand-muted login-lede login-reveal">Invigilation planned fairly in seconds, with everyone kept in the loop.</p>
-        <FeatureList />
-      </div>
-      <div className="login-brand-muted small login-reveal">© EDAS · Exam Duties Allocation System</div>
+      <footer className="brand-foot">© 2026 EDAS</footer>
     </section>
   )
 }
