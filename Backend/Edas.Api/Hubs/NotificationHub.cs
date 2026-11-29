@@ -6,10 +6,13 @@ namespace Edas.Api.Hubs;
 
 public sealed record DutiesRevised(int VersionNo, int SlotId, string Message);
 
+public sealed record DutyReminderNotice(string Course, string Room, int MinutesLeft, DateTime Start);
+
 [Authorize]
 public sealed class NotificationHub : Hub
 {
     public const string AdminsGroup = "admins";
+    public const string DutyReminder = "DutyReminder";
 
     public static string Group(int staffId) => $"staff-{staffId}";
 

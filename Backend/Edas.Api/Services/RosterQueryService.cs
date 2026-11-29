@@ -19,8 +19,7 @@ public sealed class RosterQueryService(AppDbContext db)
 
     public async Task<List<RosterRowDto>> MyDuties(int staffId)
     {
-        var latest = await db.RosterVersions.AsNoTracking().Where(v => v.Status == RosterStatus.Published)
-            .OrderByDescending(v => v.VersionNo).Select(v => (int?)v.Id).FirstOrDefaultAsync();
+        var latest = await db.RosterVersions.LatestPublishedId();
         return latest is null ? [] : await Rows(latest.Value, new RosterFilter(staffId, null, null));
     }
 
@@ -83,4 +82,11 @@ public sealed class RosterQueryService(AppDbContext db)
     {
         if (!await db.RosterVersions.AnyAsync(v => v.Id == versionId)) throw new NotFoundException($"Roster {versionId} was not found.");
     }
+}
+
+public static class RosterVersionQueries
+{
+    public static Task<int?> LatestPublishedId(this IQueryable<RosterVersion> versions, CancellationToken ct = default) =>
+        versions.AsNoTracking().Where(v => v.Status == RosterStatus.Published)
+            .OrderByDescending(v => v.VersionNo).Select(v => (int?)v.Id).FirstOrDefaultAsync(ct);
 }

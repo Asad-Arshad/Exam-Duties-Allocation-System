@@ -16,6 +16,7 @@ import SessionsPage from './pages/admin/SessionsPage'
 import UnavailabilityPage from './pages/admin/UnavailabilityPage'
 import RosterPage from './pages/admin/roster/RosterPage'
 import LeaveRequestsPage from './pages/admin/leave/LeaveRequestsPage'
+import RemindersPage from './pages/admin/reminders/RemindersPage'
 import MyDuties from './pages/faculty/MyDuties'
 import LeavePage from './pages/faculty/LeavePage'
 
@@ -47,6 +48,7 @@ export default function App() {
                       <Route path="/admin/unavailability" element={<UnavailabilityPage />} />
                       <Route path="/admin/roster" element={<RosterPage />} />
                       <Route path="/admin/leave" element={<LeaveRequestsPage />} />
+                      <Route path="/admin/reminders" element={<RemindersPage />} />
                     </Route>
                     <Route element={<ProtectedRoute role="Faculty" />}>
                       <Route path="/my-duties" element={<MyDuties />} />

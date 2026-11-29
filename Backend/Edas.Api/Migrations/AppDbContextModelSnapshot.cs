@@ -128,6 +128,70 @@ namespace Edas.Api.Migrations
                     b.ToTable("Courses");
                 });
 
+            modelBuilder.Entity("Edas.Api.Models.DutyReminder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttemptCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("DueAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("LastAttemptAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("OffsetMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("SlotId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StaffId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StaffId");
+
+                    b.HasIndex("Status", "DueAt");
+
+                    b.HasIndex("SlotId", "StaffId", "OffsetMinutes")
+                        .IsUnique();
+
+                    b.ToTable("DutyReminders", t =>
+                        {
+                            t.HasCheckConstraint("CK_DutyReminders_Attempts", "`AttemptCount` BETWEEN 0 AND 10");
+
+                            t.HasCheckConstraint("CK_DutyReminders_Offset", "`OffsetMinutes` > 0");
+
+                            t.HasCheckConstraint("CK_DutyReminders_SentAt", "(`Status` = 'Sent') = (`SentAt` IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_DutyReminders_Status", "`Status` IN ('Pending','Sent','Failed','Skipped')");
+                        });
+                });
+
             modelBuilder.Entity("Edas.Api.Models.ExamSession", b =>
                 {
                     b.Property<int>("Id")
@@ -565,6 +629,25 @@ namespace Edas.Api.Migrations
                     b.Navigation("NewStaff");
 
                     b.Navigation("OldStaff");
+                });
+
+            modelBuilder.Entity("Edas.Api.Models.DutyReminder", b =>
+                {
+                    b.HasOne("Edas.Api.Models.Slot", "Slot")
+                        .WithMany()
+                        .HasForeignKey("SlotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Edas.Api.Models.Staff", "Staff")
+                        .WithMany()
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Slot");
+
+                    b.Navigation("Staff");
                 });
 
             modelBuilder.Entity("Edas.Api.Models.ExamSession", b =>

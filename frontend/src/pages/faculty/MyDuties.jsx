@@ -1,5 +1,5 @@
 import { ButtonGroup, Col, Row } from 'react-bootstrap'
-import { ClipboardCheck, Clock, DoorOpen, Hourglass } from 'lucide-react'
+import { BellRing, ClipboardCheck, Clock, DoorOpen, Hourglass } from 'lucide-react'
 import useGet from '../../api/useGet'
 import Async from '../../components/ui/Async'
 import Button from '../../components/ui/Button'
@@ -41,6 +41,7 @@ export default function MyDuties() {
   return (
     <>
       <PageHeader title="My Duties" subtitle="Your invigilation duties from the latest published roster." />
+      <p className="callout tone-info small mb-4"><BellRing size={16} aria-hidden />You will receive an email 45 and 30 minutes before each duty.</p>
       <Async state={state} empty={<EmptyState icon={ClipboardCheck} title="No published duties yet" text="When the roster is published, your duties appear here." />}>
         {(duties) => {
           const now = new Date()

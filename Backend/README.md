@@ -33,7 +33,24 @@ Production: use the environment variables `Email__Host`, `Email__Port`, `Email__
 
 To go back to the outbox after configuring Gmail: `dotnet user-secrets remove "Email:Host"`.
 
+## Email duty reminders
+
+A background worker emails every teacher 45 and 30 minutes before each duty in the latest published roster (through the same email sender as password reset).
+
+| Key | Default | Notes |
+|---|---|---|
+| `Reminders:Enabled` | `true` | Turns the worker off when `false` |
+| `Reminders:OffsetsMinutes` | `[45, 30]` | Minutes before the duty; the smallest is the "final reminder" |
+| `Reminders:TickSeconds` | `60` | How often the worker checks |
+| `Reminders:MinLeadMinutes` | `5` | Duties starting sooner than this get no email |
+| `Reminders:MaxAttempts` / `Reminders:RetryAfterMinutes` | `3` / `1` | Retries for failed sends |
+| `Reminders:TimeZoneId` | `Asia/Karachi` | Zone of the exam dates and times (falls back to `Pakistan Standard Time`) |
+| `RateLimit:ReminderTestPerMinute` | `3` | "Send test email to me" per user per minute |
+
+**Test with the Development outbox:** leave `Email:Host` empty (or override it with an empty environment variable `Email__Host=`), generate and publish a roster, then open Admin > Reminders and use "Simulate time" (Development only), for example 08:15 on the day of a 09:00 duty. Each reminder appears as a `.txt` file in `Edas.Api/outbox/`. `scripts/smoke-reminders.sh` automates this against a test instance.
+
 ## Tests
 - `dotnet test`: unit tests.
 - `scripts/smoke.sh`: end-to-end checks (`BASE_URL`, `DB`).
 - `scripts/smoke-reset.sh`: forgot/reset password checks (`BASE_URL`, `DB`, `OUTBOX`, `API_LOG`); needs Development without `Email:Host`.
+- `scripts/smoke-reminders.sh`: duty reminder checks (`BASE_URL`, `DB`, `OUTBOX`); needs Development with an empty `Email:Host` and a fresh database.

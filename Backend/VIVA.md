@@ -22,6 +22,7 @@
 | BR-06 same rules for replacement | `RosterService.Validate` calls `EligibilityService.Check` |
 | Extension: leave requests | `LeaveService.Create`, `Cancel`, `Approve` (adds unavailability, returns affected duties), `Reject`; `LeaveRequestsController` |
 | Extension: forgot / reset password | `PasswordResetController` -> `PasswordResetService.RequestReset`, `EnsureUsable`, `Reset`; `ResetToken.Create`, `IsUsable`; `EmailQueue` -> `IEmailSender` |
+| Extension: email duty reminders | `ReminderWorker.Tick` -> `ReminderService.RunOnce` -> `ReminderPlanner.Plan` -> `ReminderEmail.Compose` -> `IEmailSender`; `RemindersController` (list, summary, retry, test, simulate) |
 
 **Allocation algorithm.** Load staff, slots and unavailabilities once. Sort slots by how many staff are eligible when nobody has a duty (fewest first), then date, start, id.
 For each slot, run `Check` for every Faculty user against the running duties; keep those with `Block.None`.
@@ -53,8 +54,29 @@ Because `PasswordHash` changed, `AppDbContext.RevokeSessionsOnCredentialChange` 
 Security properties: hashed, single-use, expiring token; no account enumeration (same 200 body for every email, and emails are queued on a `Channel` and sent by a hosted service, so SMTP time never shows in the response); rate limits (3 requests per email and 20 per IP per 15 minutes, 429 problem details); invalid, used and expired tokens all get the same 400 message; secrets (SMTP password, JWT key, connection string) live only in user-secrets or environment variables.
 Email: `SmtpEmailSender` (MailKit, STARTTLS) when `Email:Host` is set; otherwise `DevOutboxEmailSender` in Development (writes `Edas.Api/outbox/*.txt`); with neither, an error is logged and the API keeps running.
 
+**Email duty reminders.** Every teacher gets an email 45 and 30 minutes before each duty (`Reminders:OffsetsMinutes`), naming the paper, room, date, times, duty length and the other teachers in that room.
+```
+ReminderWorker (BackgroundService, PeriodicTimer every TickSeconds, new DI scope per tick, try/catch: never crashes the API)
+  -> ReminderService.RunOnce(nowUtc)
+       1. Duties: ONE projected query over the latest PUBLISHED version's assignments starting in (now, now + 45 min]
+          (slot, session, course, room, staff, plus the other staff names in the same slot)
+       2. Existing DutyReminders rows for those slots
+       3. ReminderPlanner.Plan(duties, rows, now, options)   pure, no database, unit tested
+            -> SendReminder(duty, offset, minutesLeft) | SkipReminder(duty, offset, "superseded")
+       4. Send: insert/reuse row as Pending (UNIQUE key = claim) -> IEmailSender.SendAsync(ReminderEmail.Compose(...))
+                -> Sent + SentAt, or Failed + AttemptCount + short LastError -> SignalR "DutyReminder" to staff-{id}
+          Skip: row saved as Skipped with the reason
+```
+- Keyed by slot and person, not by assignment: a replacement copies every assignment into a new version with new ids, but the duty (slot) and the person stay the same, so a sent reminder is never repeated after an unrelated change.
+- Computed from the latest published roster at send time: drafts and older versions never send; after a replacement the new teacher gets the next reminders and the old teacher gets none, with no clean-up code.
+- Catch-up rule: if several offsets are due at once (the API was down), only the smallest is sent and the larger ones are saved as Skipped "superseded", so nobody gets two emails together; the email states the real minutes left.
+- Time zones: exam dates and times are stored without a zone; `ReminderOptions.ToUtc` converts them from `Reminders:TimeZoneId` (Asia/Karachi, falling back to the Windows id "Pakistan Standard Time"). All clocks come from `TimeProvider`, so tests use a fake clock.
+- Idempotency: UNIQUE(SlotId, StaffId, OffsetMinutes) means a second run (or a second process) cannot insert the same reminder; the duplicate-key error is treated as "already claimed". Sent and Skipped rows are final; Failed rows retry after `RetryAfterMinutes` up to `MaxAttempts`; a Pending row older than 5 minutes (crash mid-send) is retried.
+- Security: Admin-only endpoints (Faculty 403); the test email goes only to the caller and is rate limited (3 per minute per user); simulate exists only in Development (404 elsewhere); every dynamic value in the HTML is encoded and line breaks are removed from header values; emails list colleagues' names, never their addresses; `LastError` is at most 200 characters with addresses masked.
+- Limitations: reminders are sent only while the API is running (a duty whose window passed during downtime gets at most the smallest still-due reminder); delivery depends on SMTP and can land in spam; one API process is assumed (the UNIQUE key prevents duplicates, but a second process could retry the same stale row).
+
 **Assumptions**
-- The schema has 13 tables: the original 11 (the first prompt's "10 tables" was a miscount), plus `LeaveRequests` and `PasswordResetTokens`.
+- The schema has 14 tables: the original 11 (the first prompt's "10 tables" was a miscount), plus `LeaveRequests`, `PasswordResetTokens` and `DutyReminders`.
 - Password hashing lives in `StaffMap` (service layer), so `StaffController` needs no overrides; on update a missing password keeps the old one.
 - Generate reuses the existing draft row (clears its rows) because audit rows reference it with a restricting FK.
 - Publishing gives the draft the next VersionNo so the newest published roster always has the highest number.
@@ -69,3 +91,8 @@ Email: `SmtpEmailSender` (MailKit, STARTTLS) when `Email:Host` is set; otherwise
 - A staff member with reset tokens cannot be deleted (restrict FK, 409), exactly like one with refresh tokens.
 - The repository-root README and .gitignore are outside the allowed folders, so email setup is in `Backend/README.md` and `outbox/` is ignored by `Edas.Api/.gitignore`.
 - Leave: "today" is the server's local date; approving adds a 00:00-23:59:59 unavailability per leave day (skipping days that already have one), so allocation and replacement respect it through the same `Check`.
+- "Coordinator" in the reminders spec is the existing Admin role (role strings unchanged).
+- A slot or person with reminder rows cannot be deleted (restrict FKs, 409), as the spec asked for restrict.
+- "Sent/Failed/Skipped today" counts rows whose last attempt (or creation) is at or after local midnight; "due in the next 24 hours" counts unsent (duty, offset) pairs whose send time falls in that window.
+- Retry resets a Failed row's attempts to 0 (it stays Failed) so the next tick sends it; it returns 204.
+- `GET /api/reminders` takes `page` (default 1) and `pageSize` (default 25, at most 100) and sorts newest first by id.

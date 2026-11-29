@@ -19,6 +19,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Vacancy> Vacancies => Set<Vacancy>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<LeaveRequest> LeaveRequests => Set<LeaveRequest>();
+    public DbSet<DutyReminder> DutyReminders => Set<DutyReminder>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder b)
     {
@@ -41,6 +42,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         b.Entity<Vacancy>(ConfigureVacancy);
         b.Entity<AuditLog>(ConfigureAuditLog);
         b.Entity<LeaveRequest>(ConfigureLeaveRequest);
+        b.Entity<DutyReminder>(ConfigureDutyReminder);
         RestrictDeletesExceptOwnedRows(b);
     }
 
@@ -155,6 +157,22 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             t.HasCheckConstraint("CK_LeaveRequests_Dates", "`EndDate` >= `StartDate`");
             t.HasCheckConstraint("CK_LeaveRequests_Status", "`Status` IN ('Pending','Approved','Rejected')");
             t.HasCheckConstraint("CK_LeaveRequests_Decided", "(`Status` = 'Pending') = (`DecidedAt` IS NULL)");
+        });
+    }
+
+    private static void ConfigureDutyReminder(EntityTypeBuilder<DutyReminder> e)
+    {
+        e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+        e.Property(x => x.AttemptCount).HasDefaultValue(0);
+        e.Property(x => x.LastError).HasMaxLength(200);
+        e.HasIndex(x => new { x.SlotId, x.StaffId, x.OffsetMinutes }).IsUnique();
+        e.HasIndex(x => new { x.Status, x.DueAt });
+        e.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_DutyReminders_Offset", "`OffsetMinutes` > 0");
+            t.HasCheckConstraint("CK_DutyReminders_Status", "`Status` IN ('Pending','Sent','Failed','Skipped')");
+            t.HasCheckConstraint("CK_DutyReminders_Attempts", "`AttemptCount` BETWEEN 0 AND 10");
+            t.HasCheckConstraint("CK_DutyReminders_SentAt", "(`Status` = 'Sent') = (`SentAt` IS NOT NULL)");
         });
     }
 

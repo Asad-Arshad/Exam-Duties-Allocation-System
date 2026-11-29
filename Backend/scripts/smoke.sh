@@ -28,9 +28,9 @@ echo "== Phase 1: schema"
 TABLES="SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='$DB' AND TABLE_NAME<>'__EFMigrationsHistory'"
 constraints() { sql "SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='$DB' AND CONSTRAINT_TYPE='$1'"; }
 CASCADES="SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA='$DB' AND DELETE_RULE='CASCADE'"
-check "all 13 schema tables exist" '[ "$(sql "$TABLES")" = 13 ]'
-check "14 CHECK constraints exist" '[ "$(constraints CHECK)" = 14 ]'
-check "11 UNIQUE constraints exist" '[ "$(constraints UNIQUE)" = 11 ]'
+check "all 14 schema tables exist" '[ "$(sql "$TABLES")" = 14 ]'
+check "18 CHECK constraints exist" '[ "$(constraints CHECK)" = 18 ]'
+check "12 UNIQUE constraints exist" '[ "$(constraints UNIQUE)" = 12 ]'
 check "DraftKey generated column exists" 'sql "SHOW CREATE TABLE RosterVersions" | grep -q "DraftKey.*GENERATED ALWAYS.*STORED"'
 check "cascade only on owned rows (3 FKs)" '[ "$(sql "$CASCADES")" = 3 ]'
 

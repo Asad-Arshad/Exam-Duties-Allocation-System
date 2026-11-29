@@ -1354,6 +1354,132 @@
           }
         }
       ]
+    },
+    {
+      "name": "Reminders",
+      "item": [
+        {
+          "name": "List reminders (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders?status=Sent&date=2030-03-04&staffId=2&page=1&pageSize=25",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Sent"
+                },
+                {
+                  "key": "date",
+                  "value": "2030-03-04"
+                },
+                {
+                  "key": "staffId",
+                  "value": "2"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "25"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reminder summary (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders",
+                "summary"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Retry a failed reminder (admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders/1/retry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders",
+                "1",
+                "retry"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send a test reminder to me (admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders",
+                "test"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Simulate a reminder check (admin, Development only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders/simulate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reminders",
+                "simulate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nowLocal\": \"2030-03-04T08:15:00\"\n}"
+            }
+          }
+        }
+      ]
     }
   ]
 }

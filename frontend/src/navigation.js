@@ -1,4 +1,4 @@
-import { BookOpen, CalendarClock, CalendarOff, CalendarX2, ClipboardCheck, DoorOpen, LayoutDashboard, Plane, Table2, Users } from 'lucide-react'
+import { Bell, BookOpen, CalendarClock, CalendarOff, CalendarX2, ClipboardCheck, DoorOpen, LayoutDashboard, Plane, Table2, Users } from 'lucide-react'
 
 export const adminLinks = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, section: 'Overview' },
@@ -9,6 +9,7 @@ export const adminLinks = [
   { to: '/admin/unavailability', label: 'Unavailability', icon: CalendarX2 },
   { to: '/admin/roster', label: 'Roster', icon: Table2, section: 'Allocation' },
   { to: '/admin/leave', label: 'Leave requests', icon: Plane },
+  { to: '/admin/reminders', label: 'Reminders', icon: Bell },
 ]
 
 export const facultyLinks = [

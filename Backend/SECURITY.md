@@ -25,6 +25,7 @@ Generate a key, for example: `python -c "import secrets,base64;print(base64.b64e
 | Access tokens | JWT, 15 minutes, HMAC-SHA256, issuer, audience and lifetime validated with no clock skew |
 | Refresh tokens | Random 64 bytes, stored only as SHA-256 hashes, single use (rotated on every refresh), 7-day limit. The web app receives them in an HttpOnly, SameSite=Strict cookie limited to `/api/auth`, so page scripts can never read them |
 | Password reset | Link token of 32 random bytes, stored only as a SHA-256 hash, single use, expires after 30 minutes; a new request invalidates older links; a reset ends all sessions; the same response for every email (emails are queued, not sent on the request path); 3 requests per email and 20 per IP per 15 minutes |
+| Duty reminders | Admin-only endpoints; the test email goes only to the caller (3 per minute per user); the simulate endpoint exists only in Development; HTML-encoded email bodies, no line breaks in header values, colleagues' names but never their addresses; stored errors are short with addresses masked |
 | Token theft | Presenting an already-rotated refresh token ends all of that user's sessions |
 | Credential changes | Changing a password or role ends that person's sessions; deleting a person deletes them |
 | Authorization | Every endpoint requires a signed-in user by default; admin endpoints require the Admin role; faculty endpoints only ever use the caller's own id |

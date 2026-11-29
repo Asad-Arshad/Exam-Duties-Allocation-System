@@ -43,3 +43,15 @@
 
 - Builds and tests use `-c Release` while the demo API on port 5080 runs from `bin/Debug`, so its files are never locked and it never has to be stopped (a restart would migrate `edas`).
 - Schema is now 13 tables.
+
+## Extension: email duty reminders
+| Phase | Scope | Gate |
+|---|---|---|
+| 1 | Table `DutyReminders` (migration `AddDutyReminders`, 4 CHECK, UNIQUE(SlotId, StaffId, OffsetMinutes), INDEX(Status, DueAt)) applied to `edas_test` only; `ReminderOptions` (offsets, time zone with fallback); pure `ReminderPlanner`; 18 planner tests (43 total) | PASS |
+| 2 | `ReminderEmail` composer, `ReminderService` (one projected candidate query, claim via UNIQUE key, send, Sent/Failed, SignalR `DutyReminder`), `ReminderWorker` (PeriodicTimer + TimeProvider, scope per tick, never throws); 7 composer/worker tests (50 total); on 5081 the worker logged "DutyReminders table does not exist yet" once per tick while the table was renamed and the API kept responding | PASS |
+| 3 | `RemindersController` (Admin only): list, summary, retry, test (rate limit `reminder-test`, 3 per minute per user), simulate (Development only, 404 elsewhere); responds on 5081, Faculty 403 | PASS |
+| 4 | `scripts/smoke-reminders.sh` on a fresh `edas_test` (port 5081, empty `Email__Host`, outbox only); `smoke.sh` (14 tables, 18 CHECK, 12 UNIQUE) and `smoke-reset.sh` still pass; `dotnet test` passes | PASS |
+| 5 | Front end (see `frontend/PROGRESS-REMINDERS.md`) | PASS |
+| 6 | VIVA (feature, flow diagram, design reasons, limitations, assumptions), README (config keys, outbox testing), SECURITY row, Postman "Reminders" folder (58 requests) | PASS |
+
+- Schema is now 14 tables. The planner is pure (no database), so every timing rule is unit tested with fixed clocks.

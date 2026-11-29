@@ -755,3 +755,12 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .reset-rules li { display: flex; align-items: center; gap: 0.45rem; transition: color var(--app-ease); }
 .reset-rules li.is-met { color: var(--app-success); }
 .reset-skeleton { display: grid; gap: 0.9rem; }
+
+/* Reminders page */
+.reminder-note { display: inline-block; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.reminder-sim { border-style: dashed; }
+.reminder-sim-result { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 1rem 0 0; }
+.reminder-sim-result div { padding: 0.5rem 0.75rem; border-radius: 0.6rem; background: var(--app-surface-2); }
+.reminder-sim-result dt { font-size: 0.75rem; font-weight: 500; color: var(--app-muted); }
+.reminder-sim-result dd { margin: 0; font-size: 1.25rem; font-weight: 700; }
+@media (max-width: 575.98px) { .reminder-sim-result { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
