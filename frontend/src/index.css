@@ -166,10 +166,11 @@ h1, .display-font { font-family: var(--font-display); font-weight: 700; letter-s
 
 /* App shell */
 .shell { display: flex; min-height: 100vh; }
-/* Desktop sidebar: a 72px rail holds the space; the panel opens over the page on hover or keyboard focus and closes on leave. */
-.sidebar-rail { width: var(--app-sidebar-collapsed); flex-shrink: 0; }
-.sidebar { position: fixed; top: 0; left: 0; z-index: 1040; width: var(--app-sidebar-collapsed); height: 100vh; background: radial-gradient(120% 60% at 0% 0%, rgba(233, 162, 59, 0.12), transparent 60%), linear-gradient(180deg, var(--app-sidebar), #0c1126); color: var(--app-sidebar-text); display: flex; flex-direction: column; overflow: hidden; transition: width 220ms cubic-bezier(0.3, 0.7, 0.2, 1), box-shadow 220ms ease; }
-.sidebar:hover, .sidebar:has(:focus-visible) { width: var(--app-sidebar-w); box-shadow: 18px 0 48px -16px rgba(5, 8, 20, 0.55); }
+/* Desktop sidebar: a 72px rail that opens on hover or keyboard focus. The rail widens with it, so the page moves aside instead of being covered. */
+.sidebar-rail { width: var(--app-sidebar-collapsed); flex-shrink: 0; transition: width 220ms cubic-bezier(0.3, 0.7, 0.2, 1); }
+.shell:has(.sidebar:hover, .sidebar :focus-visible) .sidebar-rail { width: var(--app-sidebar-w); }
+.sidebar { position: fixed; top: 0; left: 0; z-index: 1040; width: var(--app-sidebar-collapsed); height: 100vh; background: radial-gradient(120% 60% at 0% 0%, rgba(233, 162, 59, 0.12), transparent 60%), linear-gradient(180deg, var(--app-sidebar), #0c1126); color: var(--app-sidebar-text); display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.15) transparent; transition: width 220ms cubic-bezier(0.3, 0.7, 0.2, 1); }
+.sidebar:hover, .sidebar:has(:focus-visible) { width: var(--app-sidebar-w); }
 .sidebar-brand { display: flex; align-items: center; gap: 0.65rem; padding: 1.2rem 1.1rem; color: #fff; white-space: nowrap; }
 .brand-word { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1; letter-spacing: 0.02em; }
 .brand-tag { display: block; font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--app-marigold); margin-top: 0.2rem; }
@@ -181,17 +182,19 @@ h1, .display-font { font-family: var(--font-display); font-weight: 700; letter-s
 .side-link.active { background: linear-gradient(90deg, rgba(233, 162, 59, 0.16), rgba(255, 255, 255, 0.03)); color: #fff; box-shadow: inset 3px 0 0 var(--app-marigold); }
 .side-link.active > svg { color: var(--app-marigold); }
 .side-section { font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase; color: #7d84a3; padding: 0.9rem 0.75rem 0.35rem; white-space: nowrap; }
-.side-link .side-badge { margin-left: auto; background: #f5c058; color: #3d2600; border-radius: 999px; font-size: 0.7rem; font-weight: 700; padding: 0.05rem 0.45rem; }
-/* Collapsed rail: text fades out but stays in the accessibility tree (links keep their names); no scrollbar. */
-.sidebar .side-label, .sidebar .brand-text, .sidebar .side-section, .sidebar .onboard-card { transition: opacity 160ms ease; }
-.sidebar:not(:hover):not(:has(:focus-visible)) :is(.side-label, .brand-text, .side-section) { opacity: 0; }
-.sidebar:not(:hover):not(:has(:focus-visible)) .side-nav { overflow: hidden; }
+.sidebar > * { flex-shrink: 0; }
+.sidebar .side-nav { flex: none; overflow: visible; }
+/* Collapsed rail: text fades out but stays in the accessibility tree (links keep their names); the avatar stays centred. */
+.sidebar .side-label, .sidebar .brand-text, .sidebar .side-section, .sidebar .side-account-text, .sidebar .side-account-logout { transition: opacity 160ms ease; }
+.sidebar:not(:hover):not(:has(:focus-visible)) { overflow-y: hidden; }
+.sidebar:not(:hover):not(:has(:focus-visible)) .side-nav { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.sidebar:not(:hover):not(:has(:focus-visible)) :is(.side-label, .brand-text, .side-section, .side-account-text, .side-account-logout) { opacity: 0; }
 .sidebar:not(:hover):not(:has(:focus-visible)) .onboard-card { display: none; }
 .sidebar:not(:hover):not(:has(:focus-visible)) .side-badge { position: absolute; top: 0.15rem; left: 1.9rem; margin: 0; }
 .sidebar:not(:hover):not(:has(:focus-visible)) .side-section { position: relative; }
 .sidebar:not(:hover):not(:has(:focus-visible)) .side-section::after { content: ''; position: absolute; left: 0.9rem; right: 0.9rem; top: 55%; height: 1px; background: rgba(255, 255, 255, 0.1); }
-.sidebar:hover .side-section::after, .sidebar:has(:focus-visible) .side-section::after { display: none; }
-/* Signed-in account at the bottom of the sidebar; collapsed, only the avatar shows (centred in the 72px rail). */
+.side-link .side-badge { margin-left: auto; background: #f5c058; color: #3d2600; border-radius: 999px; font-size: 0.7rem; font-weight: 700; padding: 0.05rem 0.45rem; }
+/* Signed-in account at the bottom of the sidebar. */
 .side-account { display: flex; align-items: center; gap: 0.7rem; margin-top: auto; padding: 0.85rem 1.19rem; border-top: 1px solid rgba(255, 255, 255, 0.08); white-space: nowrap; }
 .side-account .avatar { flex-shrink: 0; }
 .side-account-text { flex: 1; min-width: 0; line-height: 1.2; }
@@ -200,8 +203,6 @@ h1, .display-font { font-family: var(--font-display); font-weight: 700; letter-s
 .side-account-logout { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border: 0; border-radius: 0.55rem; background: transparent; color: var(--app-sidebar-text); transition: background-color var(--app-ease), color var(--app-ease); }
 .side-account-logout:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .side-account-logout:focus-visible { outline: 2px solid var(--app-marigold); outline-offset: 1px; }
-.sidebar .side-account-text, .sidebar .side-account-logout { transition: opacity 160ms ease; }
-.sidebar:not(:hover):not(:has(:focus-visible)) :is(.side-account-text, .side-account-logout) { opacity: 0; }
 .mobile-nav .side-account { padding-inline: 1rem; }
 .offcanvas.mobile-nav { --bs-offcanvas-width: 270px; background: linear-gradient(180deg, var(--app-sidebar), #0c1126); }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }

@@ -4,7 +4,7 @@ import NavLinks from './NavLinks'
 import OnboardingCard from './OnboardingCard'
 import SidebarAccount from './SidebarAccount'
 
-// Desktop: a slim icon rail that opens over the page while hovered or focused (pure CSS), so content never shifts.
+// Desktop: a slim icon rail that opens on hover or focus (pure CSS); the rail widens too, so the page moves aside instead of being covered.
 export function Sidebar({ links, pending, account }) {
   return (
     <div className="sidebar-rail">
