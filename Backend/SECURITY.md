@@ -6,7 +6,7 @@
 **Development** (stored in your user profile, outside the repository):
 ```bash
 cd Backend/Edas.Api
-dotnet user-secrets set "ConnectionStrings:Edas" "Server=localhost;Port=3307;Database=edas;User=<user>;Password=<password>"
+dotnet user-secrets set "ConnectionStrings:Edas" "Server=localhost\SQLEXPRESS;Database=edas;Trusted_Connection=True;TrustServerCertificate=True"
 dotnet user-secrets set "Jwt:Key" "<at least 32 random characters>"
 ```
 Optional SMTP settings for password-reset emails are listed in `Backend/README.md` (`Email:Password` is a secret too).
@@ -14,7 +14,7 @@ Generate a key, for example: `python -c "import secrets,base64;print(base64.b64e
 
 **Production:** set the environment variables `ConnectionStrings__Edas`, `Jwt__Key` and (for email) `Email__Host`, `Email__User`, `Email__Password`, `Email__From`, `Frontend__BaseUrl`, and set `AllowedHosts` to the real host name.
 
-> The values previously committed in `appsettings.json` must be treated as compromised: change the MySQL password and never reuse the old JWT key. Use a dedicated MySQL user with rights only on the `edas` database instead of `root`.
+> The values previously committed in `appsettings.json` must be treated as compromised: never reuse the old JWT key. Development uses Windows authentication (no database password); in production use a dedicated SQL login with rights only on the `edas` database.
 
 ## What protects the API
 | Area | Protection |

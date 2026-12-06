@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
-# End-to-end checks. Needs the API at $BASE_URL and MySQL in the edas-mysql container (database $DB).
+# End-to-end checks. Needs the API at $BASE_URL and SQL Server at $SQL_SERVER (database $DB, Windows login, sqlcmd on PATH).
 set -u
 BASE_URL="${BASE_URL:-http://localhost:5080}"
 DB="${DB:-edas}"
+SQL_SERVER="${SQL_SERVER:-localhost\SQLEXPRESS}"
 RUN=$(date +%s)
 FAILS=0
 CODE=""
 BODY=""
 
 check() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1 (code=$CODE body=${BODY:0:200})"; FAILS=$((FAILS + 1)); fi; }
-sql() { docker exec edas-mysql mysql -uroot -proot "$DB" -N -e "$1" 2>/dev/null; }
+# The query goes through a file (Windows mangles quotes in arguments); QUOTED_IDENTIFIER OFF makes "..." a string, as in MySQL.
+sql() {
+  local f; f=$(mktemp); printf 'SET NOCOUNT ON; SET QUOTED_IDENTIFIER OFF;\n%s\n' "$1" > "$f"
+  sqlcmd -S "$SQL_SERVER" -E -d "$DB" -h -1 -W -s $'\t' -i "$(cygpath -w "$f" 2>/dev/null || echo "$f")" 2>/dev/null | tr -d '\r'; rm -f "$f"
+}
 # Use python3 where it runs (Linux/macOS), otherwise python (Windows); a Windows "python3" stub exists but fails.
 PY=$(python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
 json() { "$PY" -c "import json,sys; d=json.loads(sys.argv[1]); print($1)" "$BODY"; }
@@ -25,13 +30,14 @@ call() {
 }
 
 echo "== Phase 1: schema"
-TABLES="SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='$DB' AND TABLE_NAME<>'__EFMigrationsHistory'"
-constraints() { sql "SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='$DB' AND CONSTRAINT_TYPE='$1'"; }
-CASCADES="SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA='$DB' AND DELETE_RULE='CASCADE'"
+TABLES="SELECT COUNT(*) FROM sys.tables WHERE name<>'__EFMigrationsHistory'"
+CHECKS="SELECT COUNT(*) FROM sys.check_constraints"
+UNIQUES="SELECT COUNT(*) FROM sys.indexes i JOIN sys.tables t ON t.object_id=i.object_id WHERE i.is_unique=1 AND i.is_primary_key=0 AND t.name<>'__EFMigrationsHistory'"
+CASCADES="SELECT COUNT(*) FROM sys.foreign_keys WHERE delete_referential_action=1"
 check "all 14 schema tables exist" '[ "$(sql "$TABLES")" = 14 ]'
-check "18 CHECK constraints exist" '[ "$(constraints CHECK)" = 18 ]'
-check "12 UNIQUE constraints exist" '[ "$(constraints UNIQUE)" = 12 ]'
-check "DraftKey generated column exists" 'sql "SHOW CREATE TABLE RosterVersions" | grep -q "DraftKey.*GENERATED ALWAYS.*STORED"'
+check "18 CHECK constraints exist" '[ "$(sql "$CHECKS")" = 18 ]'
+check "12 UNIQUE indexes exist" '[ "$(sql "$UNIQUES")" = 12 ]'
+check "one-draft filtered unique index exists" 'sql "SELECT filter_definition FROM sys.indexes WHERE name=\"IX_RosterVersions_OneDraft\"" | grep -q "Draft"'
 check "cascade only on owned rows (3 FKs)" '[ "$(sql "$CASCADES")" = 3 ]'
 
 echo "== Phase 2: auth"
@@ -126,8 +132,8 @@ check "staff are never double-booked" '[ "$(sql "SELECT COUNT(*) FROM Assignment
 
 echo "== Phase 6: roster changes"
 snapshot() { sql "SELECT CONCAT((SELECT CONCAT_WS('|',VersionNo,Status,CreatedById,CreatedAt,PublishedAt) FROM RosterVersions WHERE Id=$1),'#',
-  (SELECT IFNULL(GROUP_CONCAT(CONCAT_WS(':',Id,SlotId,StaffId) ORDER BY Id),'') FROM Assignments WHERE RosterVersionId=$1),'#',
-  (SELECT IFNULL(GROUP_CONCAT(CONCAT_WS(':',Id,SlotId,Missing,UnavailableCount,BusyCount,AtLimitCount) ORDER BY Id),'') FROM Vacancies WHERE RosterVersionId=$1))"; }
+  (SELECT ISNULL(STRING_AGG(CONCAT_WS(':',Id,SlotId,StaffId),',') WITHIN GROUP (ORDER BY Id),'') FROM Assignments WHERE RosterVersionId=$1),'#',
+  (SELECT ISNULL(STRING_AGG(CONCAT_WS(':',Id,SlotId,Missing,UnavailableCount,BusyCount,AtLimitCount),',') WITHIN GROUP (ORDER BY Id),'') FROM Vacancies WHERE RosterVersionId=$1))"; }
 # Test staff are kept away from the seeded Main Hall day so repeated runs cannot fill the scenario-4 vacancy.
 new_staff() {
   call POST /api/staff "$COORD" "{\"name\":\"$1\",\"email\":\"$1-$RUN@edas.test\",\"password\":\"Fresh@12345\",\"role\":\"Faculty\",\"maxDuties\":5}"
@@ -136,7 +142,7 @@ new_staff() {
   echo "$id"
 }
 DRAFT=$(sql "SELECT Id FROM RosterVersions WHERE Status='Draft'")
-A=$(sql "SELECT a.Id FROM Assignments a JOIN Slots s ON s.Id=a.SlotId JOIN ExamSessions e ON e.Id=s.ExamSessionId WHERE a.RosterVersionId=$DRAFT AND e.Date<>'2030-03-06' ORDER BY a.Id LIMIT 1")
+A=$(sql "SELECT TOP 1 a.Id FROM Assignments a JOIN Slots s ON s.Id=a.SlotId JOIN ExamSessions e ON e.Id=s.ExamSessionId WHERE a.RosterVersionId=$DRAFT AND e.Date<>'2030-03-06' ORDER BY a.Id")
 FRESH=$(new_staff fresh1); FRESH2=$(new_staff fresh2)
 call PUT "/api/rosters/$DRAFT/assignments/$A" "$COORD" "{\"newStaffId\":$SMOKE_STAFF}"
 check "conflicting replacement returns 422 with a reason" '[ "$CODE" = 422 ] && [ -n "$(json "d[\"reason\"]")" ]'
@@ -167,15 +173,15 @@ check "notification hub accepts a JWT in the query string" '[ "$CODE" = 200 ]'
 echo "== Phase 7: views"
 call GET "/api/rosters/$NEXT?staffId=$FRESH2" "$COORD"
 check "staff filter returns only that staff" '[ "$(json "len(d)==1 and all(r[\"staffId\"]==$FRESH2 for r in d)")" = True ]'
-DAY=$(sql "SELECT e.Date FROM Assignments a JOIN Slots s ON s.Id=a.SlotId JOIN ExamSessions e ON e.Id=s.ExamSessionId WHERE a.RosterVersionId=$NEXT LIMIT 1")
+DAY=$(sql "SELECT TOP 1 e.Date FROM Assignments a JOIN Slots s ON s.Id=a.SlotId JOIN ExamSessions e ON e.Id=s.ExamSessionId WHERE a.RosterVersionId=$NEXT")
 call GET "/api/rosters/$NEXT?date=$DAY" "$COORD"
 check "date filter returns the right rows" '[ "$(json "len(d)")" = "$(sql "SELECT COUNT(*) FROM Assignments a JOIN Slots s ON s.Id=a.SlotId JOIN ExamSessions e ON e.Id=s.ExamSessionId WHERE a.RosterVersionId=$NEXT AND e.Date=\"$DAY\"")" ] && [ "$(json "all(r[\"date\"]==\"$DAY\" for r in d)")" = True ]'
-RM=$(sql "SELECT s.RoomId FROM Assignments a JOIN Slots s ON s.Id=a.SlotId WHERE a.RosterVersionId=$NEXT LIMIT 1")
+RM=$(sql "SELECT TOP 1 s.RoomId FROM Assignments a JOIN Slots s ON s.Id=a.SlotId WHERE a.RosterVersionId=$NEXT")
 call GET "/api/rosters/$NEXT?roomId=$RM" "$COORD"
 check "room filter returns the right rows" '[ "$(json "len(d)")" = "$(sql "SELECT COUNT(*) FROM Assignments a JOIN Slots s ON s.Id=a.SlotId WHERE a.RosterVersionId=$NEXT AND s.RoomId=$RM")" ]'
 call GET "/api/rosters/$NEXT/workload" "$COORD"
 check "workload includes zero-duty staff" '[ "$(json "[(r[\"duties\"],r[\"totalHours\"]) for r in d if r[\"staffId\"]==$SMOKE_STAFF]==[(0,0)]")" = True ]'
-HOURS=$(sql "SELECT ROUND(IFNULL(SUM(TIME_TO_SEC(TIMEDIFF(e.EndTime,e.StartTime)))/3600,0),2) FROM Assignments a JOIN Slots s ON s.Id=a.SlotId JOIN ExamSessions e ON e.Id=s.ExamSessionId WHERE a.RosterVersionId=$NEXT AND a.StaffId=$FRESH2")
+HOURS=$(sql "SELECT CAST(ISNULL(SUM(DATEDIFF(second, e.StartTime, e.EndTime)), 0) / 3600.0 AS decimal(10,2)) FROM Assignments a JOIN Slots s ON s.Id=a.SlotId JOIN ExamSessions e ON e.Id=s.ExamSessionId WHERE a.RosterVersionId=$NEXT AND a.StaffId=$FRESH2")
 check "workload hours are correct" '[ "$(json "[r[\"totalHours\"] for r in d if r[\"staffId\"]==$FRESH2][0]==float(\"$HOURS\")")" = True ]'
 call GET "/api/rosters/$NEXT/vacancies" "$COORD"
 check "vacancies match the database" '[ "$(json "len(d)")" = "$(sql "SELECT COUNT(*) FROM Vacancies WHERE RosterVersionId=$NEXT")" ]'
@@ -209,14 +215,14 @@ check "S4 Main Hall shortage shows a vacancy with reasons" '[ "$(json "[(v[\"mis
 check "S5 staff with MaxDuties=1 gets exactly one duty" '[ "$(duties_of hina@edas.test)" = 1 ]'
 call GET "/api/rosters/$V/workload" "$COORD"
 check "S6 workload spreads hours across staff" '[ "$(json "len([r for r in d if r[\"totalHours\"]>0])>=10 and len({r[\"totalHours\"] for r in d})>1")" = True ]'
-CLASH=$(sql "SELECT a.Id FROM Assignments a JOIN Slots sl ON sl.Id=a.SlotId JOIN ExamSessions e ON e.Id=sl.ExamSessionId JOIN Courses c ON c.Id=e.CourseId WHERE a.RosterVersionId=$V AND c.Code='CS102' LIMIT 1")
+CLASH=$(sql "SELECT TOP 1 a.Id FROM Assignments a JOIN Slots sl ON sl.Id=a.SlotId JOIN ExamSessions e ON e.Id=sl.ExamSessionId JOIN Courses c ON c.Id=e.CourseId WHERE a.RosterVersionId=$V AND c.Code='CS102'")
 BUSY=$(slot_staff CS101 | head -1)
 call PUT "/api/rosters/$V/assignments/$CLASH" "$COORD" "{\"newStaffId\":$BUSY}"
 check "S7 a replacement that would clash is rejected with 422" '[ "$CODE" = 422 ] && json "d[\"reason\"]" | grep -q overlapping'
 
 echo "== Phase 9: leave requests"
 # A seeded faculty member with a duty on 2030-03-07 in draft $V and no leave yet on that day.
-LEAVER=$(sql "SELECT s.Email FROM Assignments a JOIN Staff s ON s.Id=a.StaffId JOIN Slots sl ON sl.Id=a.SlotId JOIN ExamSessions e ON e.Id=sl.ExamSessionId WHERE a.RosterVersionId=$V AND e.Date='2030-03-07' AND s.Email NOT LIKE '%-%' AND NOT EXISTS (SELECT 1 FROM LeaveRequests l WHERE l.StaffId=s.Id AND l.Status<>'Rejected' AND l.StartDate<='2030-03-07' AND l.EndDate>='2030-03-07') LIMIT 1")
+LEAVER=$(sql "SELECT TOP 1 s.Email FROM Assignments a JOIN Staff s ON s.Id=a.StaffId JOIN Slots sl ON sl.Id=a.SlotId JOIN ExamSessions e ON e.Id=sl.ExamSessionId WHERE a.RosterVersionId=$V AND e.Date='2030-03-07' AND s.Email NOT LIKE '%-%' AND NOT EXISTS (SELECT 1 FROM LeaveRequests l WHERE l.StaffId=s.Id AND l.Status<>'Rejected' AND l.StartDate<='2030-03-07' AND l.EndDate>='2030-03-07')")
 LEAVER_ID=$(sql "SELECT Id FROM Staff WHERE Email='$LEAVER'")
 call POST /api/auth/login "" "{\"email\":\"$LEAVER\",\"password\":\"Faculty@123\"}"; LT=$(json 'd["accessToken"]')
 leave() { call POST /api/leave-requests "$LT" "{\"startDate\":\"$1\",\"endDate\":\"$2\",\"reason\":\"${3:-}\"}"; }
@@ -250,13 +256,35 @@ check "approve returns the request and the affected duties" '[ "$CODE" = 200 ] &
 check "approval marks the leave day unavailable" '[ "$(sql "SELECT COUNT(*) FROM Unavailabilities WHERE StaffId=$LEAVER_ID AND Date=\"2030-03-07\" AND StartTime=\"00:00:00\"")" = 1 ]'
 call POST "/api/leave-requests/$L/approve" "$COORD"
 check "approving twice returns 422" '[ "$CODE" = 422 ]'
-OTHER=$(sql "SELECT a.Id FROM Assignments a JOIN Slots sl ON sl.Id=a.SlotId JOIN ExamSessions e ON e.Id=sl.ExamSessionId WHERE a.RosterVersionId=$V AND e.Date='2030-03-07' AND a.StaffId<>$LEAVER_ID AND sl.Id NOT IN (SELECT SlotId FROM Assignments WHERE RosterVersionId=$V AND StaffId=$LEAVER_ID) LIMIT 1")
+OTHER=$(sql "SELECT TOP 1 a.Id FROM Assignments a JOIN Slots sl ON sl.Id=a.SlotId JOIN ExamSessions e ON e.Id=sl.ExamSessionId WHERE a.RosterVersionId=$V AND e.Date='2030-03-07' AND a.StaffId<>$LEAVER_ID AND sl.Id NOT IN (SELECT SlotId FROM Assignments WHERE RosterVersionId=$V AND StaffId=$LEAVER_ID)")
 call PUT "/api/rosters/$V/assignments/$OTHER" "$COORD" "{\"newStaffId\":$LEAVER_ID}"
 check "staff on approved leave cannot be given a duty that day (422)" '[ "$CODE" = 422 ] && json "d[\"reason\"]" | grep -q unavailable'
 # Remove the leave day again so later runs and the browser tests see the seeded data.
 LEAVE_DAY=$(sql "SELECT Id FROM Unavailabilities WHERE StaffId=$LEAVER_ID AND Date='2030-03-07' AND StartTime='00:00:00'")
 call DELETE "/api/unavailabilities/$LEAVE_DAY" "$COORD"
 check "cleanup: leave day removed" '[ "$CODE" = 204 ]'
+
+echo "== Phase 10: deleting exam sessions (soft delete)"
+SD_COURSE=$(sql "SELECT TOP 1 Id FROM Courses ORDER BY Id"); SD_ROOM=$(sql "SELECT TOP 1 Id FROM Rooms ORDER BY Id")
+call POST /api/sessions "$COORD" "{\"courseId\":$SD_COURSE,\"date\":\"2031-06-01\",\"startTime\":\"09:00:00\",\"endTime\":\"10:00:00\"}"; UNUSED=$(json 'd["id"]')
+call DELETE "/api/sessions/$UNUSED" "$COORD"
+check "an unused session is removed for real (204, row gone)" '[ "$CODE" = 204 ] && [ "$(sql "SELECT COUNT(*) FROM ExamSessions WHERE Id=$UNUSED")" = 0 ]'
+call POST /api/sessions "$COORD" "{\"courseId\":$SD_COURSE,\"date\":\"2031-06-02\",\"startTime\":\"09:00:00\",\"endTime\":\"10:00:00\"}"; USED=$(json 'd["id"]')
+call POST /api/slots "$COORD" "{\"examSessionId\":$USED,\"roomId\":$SD_ROOM,\"required\":1}"; USED_SLOT=$(json 'd["id"]')
+call POST /api/rosters/generate "$COORD"; SD_DRAFT=$(json 'd["draftId"]')
+check "the new session is in the generated roster" '[ "$(sql "SELECT COUNT(*) FROM Assignments WHERE RosterVersionId=$SD_DRAFT AND SlotId=$USED_SLOT")" = 1 ]'
+call DELETE "/api/sessions/$USED" "$COORD"
+check "a session used by a roster can be deleted (204) and is only flagged IsDeleted" '[ "$CODE" = 204 ] && [ "$(sql "SELECT IsDeleted FROM ExamSessions WHERE Id=$USED")" = 1 ]'
+call GET "/api/sessions/$USED" "$COORD"
+check "a deleted session returns 404" '[ "$CODE" = 404 ]'
+call GET /api/sessions "$COORD"
+check "a deleted session is not listed" '[ "$(json "any(x[\"id\"]==$USED for x in d)")" = False ]'
+call GET "/api/rosters/$SD_DRAFT?date=2031-06-02" "$COORD"
+check "its duties disappear from the roster view" '[ "$CODE" = 200 ] && [ "$(json "len(d)")" = 0 ]'
+call POST /api/rosters/generate "$COORD"
+check "a new roster skips the deleted session" '[ "$(sql "SELECT COUNT(*) FROM Assignments WHERE RosterVersionId=$(json "d[\"draftId\"]") AND SlotId=$USED_SLOT")" = 0 ]'
+call DELETE "/api/sessions/$USED" "$COORD"
+check "deleting it again returns 404" '[ "$CODE" = 404 ]'
 
 echo
 if [ "$FAILS" -eq 0 ]; then echo "ALL CHECKS PASSED"; else echo "$FAILS CHECK(S) FAILED"; exit 1; fi

@@ -55,3 +55,12 @@
 | 6 | VIVA (feature, flow diagram, design reasons, limitations, assumptions), README (config keys, outbox testing), SECURITY row, Postman "Reminders" folder (58 requests) | PASS |
 
 - Schema is now 14 tables. The planner is pure (no database), so every timing rule is unit tested with fixed clocks.
+
+## Change: MySQL to Microsoft SQL Server
+- Provider: `Pomelo.EntityFrameworkCore.MySql` replaced by `Microsoft.EntityFrameworkCore.SqlServer` 8.0.11 (Design 8.0.11); `UseSqlServer` in `Program.cs`.
+- Schema: the 7 MySQL migrations were replaced by one `InitialSqlServer` migration (still in Git history). CHECK constraints use `[name]` quoting; "(a) = (b)" checks became AND/OR; the one-draft rule is a filtered unique index (`IX_RosterVersions_OneDraft`) instead of the MySQL generated `DraftKey` column. Same counts: 14 tables, 18 CHECK, 12 unique, 3 cascades.
+- Error codes: duplicate key 2601/2627 and missing table 208 (`SqlException`) instead of MySQL's.
+- Data: every row of the MySQL `edas` database was copied into SQL Server `edas` with the same ids (row counts identical for all 14 tables). The MySQL container `edas-mysql` and its data were only read, never changed.
+- Scripts: `smoke.sh`, `smoke-reset.sh`, `smoke-reminders.sh` use `sqlcmd` (variable `SQL_SERVER`, default `localhost\SQLEXPRESS`).
+- Results on a SQL Server `edas_test`: `dotnet test` 50/50, `smoke.sh` 111/111, `smoke-reset.sh` 20/20, `smoke-reminders.sh` 27/27; `dotnet build` 0 warnings.
+

@@ -1,4 +1,4 @@
-using MySqlConnector;
+using Microsoft.Data.SqlClient;
 
 namespace Edas.Api.Services;
 
@@ -31,7 +31,7 @@ public sealed class ReminderWorker(IServiceScopeFactory scopes, ReminderOptions 
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
-            if (ex.GetBaseException() is MySqlException { ErrorCode: MySqlErrorCode.NoSuchTable })
+            if (ex.GetBaseException() is SqlException { Number: 208 })
                 logger.LogWarning("Duty reminders skipped: the DutyReminders table does not exist yet. Apply the AddDutyReminders migration.");
             else
                 logger.LogError(ex, "The duty reminder check failed; it runs again on the next tick.");

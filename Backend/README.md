@@ -2,6 +2,8 @@
 
 Run: `dotnet run --project Edas.Api --launch-profile http` (http://localhost:5080). Required secrets are described in `SECURITY.md`.
 
+Database: Microsoft SQL Server Express (`localhost\SQLEXPRESS`, Windows login, database `edas`). In Development the API applies the migration and seeds an empty database on startup. Open it in SSMS with server name `localhost\SQLEXPRESS` and Windows Authentication.
+
 ## Email (password reset)
 
 Reset links and "password changed" notices are sent by a background queue, so a slow or failing mail server never delays a response.
@@ -51,6 +53,6 @@ A background worker emails every teacher 45 and 30 minutes before each duty in t
 
 ## Tests
 - `dotnet test`: unit tests.
-- `scripts/smoke.sh`: end-to-end checks (`BASE_URL`, `DB`).
+- `scripts/smoke.sh`: end-to-end checks (`BASE_URL`, `DB`, `SQL_SERVER`; needs `sqlcmd`).
 - `scripts/smoke-reset.sh`: forgot/reset password checks (`BASE_URL`, `DB`, `OUTBOX`, `API_LOG`); needs Development without `Email:Host`.
 - `scripts/smoke-reminders.sh`: duty reminder checks (`BASE_URL`, `DB`, `OUTBOX`); needs Development with an empty `Email:Host` and a fresh database.

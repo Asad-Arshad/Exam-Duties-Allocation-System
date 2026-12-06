@@ -76,8 +76,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         e.HasIndex(x => x.Email).IsUnique();
         e.ToTable(t =>
         {
-            t.HasCheckConstraint("CK_Staff_Role", "`Role` IN ('Admin','Faculty')");
-            t.HasCheckConstraint("CK_Staff_MaxDuties", "`MaxDuties` >= 0");
+            t.HasCheckConstraint("CK_Staff_Role", "[Role] IN ('Admin','Faculty')");
+            t.HasCheckConstraint("CK_Staff_MaxDuties", "[MaxDuties] >= 0");
         });
     }
 
@@ -93,26 +93,28 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         e.Property(x => x.TokenHash).HasMaxLength(64);
         e.HasIndex(x => x.TokenHash).IsUnique();
         e.HasIndex(x => x.StaffId);
-        e.ToTable(t => t.HasCheckConstraint("CK_PasswordResetTokens_Expiry", "`ExpiresAt` > `CreatedAt`"));
+        e.ToTable(t => t.HasCheckConstraint("CK_PasswordResetTokens_Expiry", "[ExpiresAt] > [CreatedAt]"));
     }
 
     private static void ConfigureUnavailability(EntityTypeBuilder<Unavailability> e)
     {
         e.HasOne<Staff>().WithMany().HasForeignKey(x => x.StaffId);
         e.HasIndex(x => new { x.StaffId, x.Date, x.StartTime }).IsUnique();
-        e.ToTable(t => t.HasCheckConstraint("CK_Unavailabilities_Time", "`StartTime` < `EndTime`"));
+        e.ToTable(t => t.HasCheckConstraint("CK_Unavailabilities_Time", "[StartTime] < [EndTime]"));
     }
 
     private static void ConfigureExamSession(EntityTypeBuilder<ExamSession> e)
     {
         e.HasIndex(x => new { x.Date, x.StartTime });
-        e.ToTable(t => t.HasCheckConstraint("CK_ExamSessions_Time", "`StartTime` < `EndTime`"));
+        e.ToTable(t => t.HasCheckConstraint("CK_ExamSessions_Time", "[StartTime] < [EndTime]"));
+        // Soft delete: every query skips flagged sessions, and through Slot.ExamSession also their slots and duties.
+        e.HasQueryFilter(x => !x.IsDeleted);
     }
 
     private static void ConfigureSlot(EntityTypeBuilder<Slot> e)
     {
         e.HasIndex(x => new { x.ExamSessionId, x.RoomId }).IsUnique();
-        e.ToTable(t => t.HasCheckConstraint("CK_Slots_Required", "`Required` > 0"));
+        e.ToTable(t => t.HasCheckConstraint("CK_Slots_Required", "[Required] > 0"));
     }
 
     private static void ConfigureRosterVersion(EntityTypeBuilder<RosterVersion> e)
@@ -120,13 +122,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
         e.HasIndex(x => x.VersionNo).IsUnique();
         e.HasOne<Staff>().WithMany().HasForeignKey(x => x.CreatedById);
-        // Unique index over a column that is NULL for published rows allows at most one draft.
-        e.Property<int?>("DraftKey").HasComputedColumnSql("IF(`Status` = 'Draft', 1, NULL)", stored: true);
-        e.HasIndex("DraftKey").IsUnique();
+        // A unique index filtered to draft rows allows at most one draft.
+        e.HasIndex(x => x.Status).IsUnique().HasFilter("[Status] = 'Draft'").HasDatabaseName("IX_RosterVersions_OneDraft");
         e.ToTable(t =>
         {
-            t.HasCheckConstraint("CK_RosterVersions_Status", "`Status` IN ('Draft','Published')");
-            t.HasCheckConstraint("CK_RosterVersions_PublishedAt", "(`Status` = 'Published') = (`PublishedAt` IS NOT NULL)");
+            t.HasCheckConstraint("CK_RosterVersions_Status", "[Status] IN ('Draft','Published')");
+            t.HasCheckConstraint("CK_RosterVersions_PublishedAt", "([Status] = 'Published' AND [PublishedAt] IS NOT NULL) OR ([Status] <> 'Published' AND [PublishedAt] IS NULL)");
         });
     }
 
@@ -142,7 +143,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     {
         e.HasOne<RosterVersion>().WithMany().HasForeignKey(x => x.RosterVersionId);
         e.HasIndex(x => new { x.RosterVersionId, x.SlotId }).IsUnique();
-        e.ToTable(t => t.HasCheckConstraint("CK_Vacancies_Missing", "`Missing` > 0"));
+        e.ToTable(t => t.HasCheckConstraint("CK_Vacancies_Missing", "[Missing] > 0"));
     }
 
     private static void ConfigureLeaveRequest(EntityTypeBuilder<LeaveRequest> e)
@@ -154,9 +155,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         e.HasIndex(x => new { x.StaffId, x.StartDate });
         e.ToTable(t =>
         {
-            t.HasCheckConstraint("CK_LeaveRequests_Dates", "`EndDate` >= `StartDate`");
-            t.HasCheckConstraint("CK_LeaveRequests_Status", "`Status` IN ('Pending','Approved','Rejected')");
-            t.HasCheckConstraint("CK_LeaveRequests_Decided", "(`Status` = 'Pending') = (`DecidedAt` IS NULL)");
+            t.HasCheckConstraint("CK_LeaveRequests_Dates", "[EndDate] >= [StartDate]");
+            t.HasCheckConstraint("CK_LeaveRequests_Status", "[Status] IN ('Pending','Approved','Rejected')");
+            t.HasCheckConstraint("CK_LeaveRequests_Decided", "([Status] = 'Pending' AND [DecidedAt] IS NULL) OR ([Status] <> 'Pending' AND [DecidedAt] IS NOT NULL)");
         });
     }
 
@@ -169,10 +170,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         e.HasIndex(x => new { x.Status, x.DueAt });
         e.ToTable(t =>
         {
-            t.HasCheckConstraint("CK_DutyReminders_Offset", "`OffsetMinutes` > 0");
-            t.HasCheckConstraint("CK_DutyReminders_Status", "`Status` IN ('Pending','Sent','Failed','Skipped')");
-            t.HasCheckConstraint("CK_DutyReminders_Attempts", "`AttemptCount` BETWEEN 0 AND 10");
-            t.HasCheckConstraint("CK_DutyReminders_SentAt", "(`Status` = 'Sent') = (`SentAt` IS NOT NULL)");
+            t.HasCheckConstraint("CK_DutyReminders_Offset", "[OffsetMinutes] > 0");
+            t.HasCheckConstraint("CK_DutyReminders_Status", "[Status] IN ('Pending','Sent','Failed','Skipped')");
+            t.HasCheckConstraint("CK_DutyReminders_Attempts", "[AttemptCount] BETWEEN 0 AND 10");
+            t.HasCheckConstraint("CK_DutyReminders_SentAt", "([Status] = 'Sent' AND [SentAt] IS NOT NULL) OR ([Status] <> 'Sent' AND [SentAt] IS NULL)");
         });
     }
 
@@ -186,9 +187,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         e.HasOne(x => x.NewStaff).WithMany().HasForeignKey(x => x.NewStaffId);
         e.ToTable(t =>
         {
-            t.HasCheckConstraint("CK_AuditLogs_Action", "`Action` IN ('Replace','Publish')");
+            t.HasCheckConstraint("CK_AuditLogs_Action", "[Action] IN ('Replace','Publish')");
             t.HasCheckConstraint("CK_AuditLogs_Replace",
-                "`Action` <> 'Replace' OR (`SlotId` IS NOT NULL AND `OldStaffId` IS NOT NULL AND `NewStaffId` IS NOT NULL AND `OldStaffId` <> `NewStaffId`)");
+                "[Action] <> 'Replace' OR ([SlotId] IS NOT NULL AND [OldStaffId] IS NOT NULL AND [NewStaffId] IS NOT NULL AND [OldStaffId] <> [NewStaffId])");
         });
     }
 

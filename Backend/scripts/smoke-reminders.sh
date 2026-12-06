@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Email duty reminder checks. Needs the API at $BASE_URL in Development with an EMPTY Email:Host (emails go to $OUTBOX),
-# and MySQL in the edas-mysql container (database $DB). Uses POST /api/reminders/simulate as a time machine.
+# and SQL Server at $SQL_SERVER (database $DB, Windows login, sqlcmd on PATH). Uses POST /api/reminders/simulate as a time machine.
 set -u
 BASE_URL="${BASE_URL:-http://localhost:5081}"
 DB="${DB:-edas_test}"
+SQL_SERVER="${SQL_SERVER:-localhost\SQLEXPRESS}"
 OUTBOX="${OUTBOX:-$(dirname "$0")/../Edas.Api/outbox}"
 CONTROLLER="$(dirname "$0")/../Edas.Api/Controllers/RemindersController.cs"
 RUN=$(date +%s)
@@ -13,7 +14,11 @@ BODY=""
 ALL_BODIES=""
 
 check() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1 (code=$CODE body=${BODY:0:200})"; FAILS=$((FAILS + 1)); fi; }
-sql() { docker exec edas-mysql mysql -uroot -proot "$DB" -N -e "$1" 2>/dev/null; }
+# The query goes through a file (Windows mangles quotes in arguments); QUOTED_IDENTIFIER OFF makes "..." a string, as in MySQL.
+sql() {
+  local f; f=$(mktemp); printf 'SET NOCOUNT ON; SET QUOTED_IDENTIFIER OFF;\n%s\n' "$1" > "$f"
+  sqlcmd -S "$SQL_SERVER" -E -d "$DB" -h -1 -W -s $'\t' -i "$(cygpath -w "$f" 2>/dev/null || echo "$f")" 2>/dev/null | tr -d '\r'; rm -f "$f"
+}
 PY=$(python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
 json() { "$PY" -c "import json,sys; d=json.loads(sys.argv[1]); print($1)" "$BODY"; }
 
@@ -50,9 +55,9 @@ print(s.strftime('%Y-%m-%d %H:%M'), (s + t.timedelta(minutes=30)).strftime('%H:%
 PAST_DAY="2020-01-$(printf '%02d' $((RUN % 28 + 1)))"
 
 echo "== Setup: day $DAY, five new sessions (09-12, 14-16, 17-18, one about 3 hours from now, one in the past)"
-COURSE=$(sql "SELECT Id FROM Courses ORDER BY Id LIMIT 1")
+COURSE=$(sql "SELECT TOP 1 Id FROM Courses ORDER BY Id")
 COURSE_CODE=$(sql "SELECT Code FROM Courses WHERE Id=$COURSE"); COURSE_TITLE=$(sql "SELECT Title FROM Courses WHERE Id=$COURSE")
-ROOM=$(sql "SELECT Id FROM Rooms ORDER BY Id LIMIT 1"); ROOM_NAME=$(sql "SELECT Name FROM Rooms WHERE Id=$ROOM")
+ROOM=$(sql "SELECT TOP 1 Id FROM Rooms ORDER BY Id"); ROOM_NAME=$(sql "SELECT Name FROM Rooms WHERE Id=$ROOM")
 session() {
   call POST /api/sessions "$ADMIN" "{\"courseId\":$COURSE,\"date\":\"$1\",\"startTime\":\"$2:00\",\"endTime\":\"$3:00\"}"; local id; id=$(json 'd["id"]')
   call POST /api/slots "$ADMIN" "{\"examSessionId\":$id,\"roomId\":$ROOM,\"required\":$4}"; json 'd["id"]'
@@ -126,21 +131,21 @@ call GET "/api/reminders?pageSize=5" "$ADMIN"
 check "GET /reminders pages newest first with the full total" '[ "$(json "d[\"total\"]")" = "$TOTAL" ] && [ "$(json "len(d[\"items\"])")" = $((TOTAL < 5 ? TOTAL : 5)) ] && [ "$(json "d[\"items\"][0][\"id\"]")" = "$(sql "SELECT MAX(Id) FROM DutyReminders")" ]'
 call GET "/api/reminders?status=Skipped&date=$DAY" "$ADMIN"
 check "filters by status and date (the superseded 45-minute rows of the 14:00 and 17:00 duties)" '[ "$(json "d[\"total\"]")" = 2 ] && [ "$(json "sorted({i[\"offsetMinutes\"] for i in d[\"items\"]})")" = "[45]" ]'
-TODAY="COALESCE(LastAttemptAt, CreatedAt) >= TIMESTAMP(DATE(UTC_TIMESTAMP() + INTERVAL 5 HOUR)) - INTERVAL 5 HOUR"
+TODAY="COALESCE(LastAttemptAt, CreatedAt) >= DATEADD(hour, -5, CAST(CAST(DATEADD(hour, 5, SYSUTCDATETIME()) AS date) AS datetime2))"
 call GET /api/reminders/summary "$ADMIN"
 check "summary counts match the table" '[ "$(json "d[\"sentToday\"]")" = "$(sql "SELECT COUNT(*) FROM DutyReminders WHERE Status=\"Sent\" AND $TODAY")" ] && [ "$(json "d[\"skippedToday\"]")" = "$(sql "SELECT COUNT(*) FROM DutyReminders WHERE Status=\"Skipped\" AND $TODAY")" ] && [ "$(json "d[\"failedToday\"]")" = "$(sql "SELECT COUNT(*) FROM DutyReminders WHERE Status=\"Failed\" AND $TODAY")" ]'
 check "the duty in about 3 hours counts as two reminders due in the next 24 hours" '[ "$(json "d[\"dueNext24Hours\"]")" -ge 2 ]'
 
 echo "== Retry"
 ROW=$(sql "SELECT Id FROM DutyReminders WHERE SlotId=$SLOT1 AND StaffId=$T1 AND OffsetMinutes=45")
-sql "UPDATE DutyReminders SET Status='Failed', SentAt=NULL, AttemptCount=3, LastAttemptAt=UTC_TIMESTAMP(), LastError='SmtpCommandException: simulated' WHERE Id=$ROW"
+sql "UPDATE DutyReminders SET Status='Failed', SentAt=NULL, AttemptCount=3, LastAttemptAt=SYSUTCDATETIME(), LastError='SmtpCommandException: simulated' WHERE Id=$ROW"
 call POST "/api/reminders/$ROW/retry" "$ADMIN"
 check "retry of a Failed row resets it (204)" '[ "$CODE" = 204 ] && [ "$(sql "SELECT AttemptCount FROM DutyReminders WHERE Id=$ROW")" = 0 ]'
 BEFORE=$(files); simulate 08:20
 check "the next run sends the retried reminder" '[ "$(result)" = 1/0/0 ] && [ "$(sql "SELECT CONCAT(Status, AttemptCount) FROM DutyReminders WHERE Id=$ROW")" = Sent1 ] && [ -n "$(mail_to "$T1" "$(new_files "$BEFORE")")" ]'
 call POST "/api/reminders/$ROW/retry" "$ADMIN"
 check "retry of a row that is not Failed returns 422" '[ "$CODE" = 422 ]'
-sql "INSERT INTO DutyReminders (SlotId, StaffId, OffsetMinutes, Status, AttemptCount, DueAt, CreatedAt, LastAttemptAt, LastError) VALUES ($SLOT5, $T1, 30, 'Failed', 3, '$PAST_DAY 03:30', UTC_TIMESTAMP(), UTC_TIMESTAMP(), 'simulated')"
+sql "INSERT INTO DutyReminders (SlotId, StaffId, OffsetMinutes, Status, AttemptCount, DueAt, CreatedAt, LastAttemptAt, LastError) VALUES ($SLOT5, $T1, 30, 'Failed', 3, '$PAST_DAY 03:30', SYSUTCDATETIME(), SYSUTCDATETIME(), 'simulated')"
 call POST "/api/reminders/$(sql "SELECT Id FROM DutyReminders WHERE SlotId=$SLOT5")/retry" "$ADMIN"
 check "retry on a duty that already started returns 422 with a reason" '[ "$CODE" = 422 ] && json "d[\"reason\"]" | grep -q "already started"'
 
