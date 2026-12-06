@@ -25,7 +25,7 @@ function toForm(fields, item) {
 }
 
 // One generic list/add/edit/delete screen, configured per resource (mirrors the back end's CrudController).
-export default function CrudPage({ title, subtitle, singular, endpoint, columns, fields, query = {}, fixed = {}, heading = true, actions, toolbar }) {
+export default function CrudPage({ title, subtitle, singular, endpoint, columns, fields, query = {}, fixed = {}, heading = true, actions, toolbar, deleteNote, onDeleted }) {
   const [editing, setEditing] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const toast = useToast()
@@ -48,6 +48,7 @@ export default function CrudPage({ title, subtitle, singular, endpoint, columns,
   async function remove() {
     await api.delete(`${endpoint}/${deleting.id}`)
     toast({ text: `${singular} deleted.` })
+    onDeleted?.(deleting)
     setDeleting(null)
     state.reload()
   }
@@ -83,7 +84,7 @@ export default function CrudPage({ title, subtitle, singular, endpoint, columns,
       )}
       {deleting && (
         <ConfirmDialog title={`Delete ${noun}?`} confirmLabel="Delete" variant="danger" onConfirm={remove} onClose={() => setDeleting(null)}>
-          This permanently removes the {noun}. This cannot be undone.
+          {deleteNote ?? `This permanently removes the ${noun}. This cannot be undone.`}
         </ConfirmDialog>
       )}
     </>

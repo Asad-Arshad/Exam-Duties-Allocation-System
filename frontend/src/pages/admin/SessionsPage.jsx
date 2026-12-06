@@ -42,7 +42,9 @@ export default function SessionsPage() {
   return (
     <>
       <CrudPage title="Exam Sessions" subtitle="Each session is one paper at a date and time. Open Rooms to set its slots." singular="Session"
-        endpoint="/sessions" fields={sessionFields} columns={sessionColumns} actions={roomsButton} />
+        endpoint="/sessions" fields={sessionFields} columns={sessionColumns} actions={roomsButton}
+        deleteNote="The session disappears from the list, from every roster and from My Duties, and no reminders are sent for it. If a roster already used it, it is kept in the database (marked deleted) so the history stays valid."
+        onDeleted={(session) => selected?.id === session.id && setSelected(null)} />
       {selected && (
         <Card body className="mt-4">
           <CrudPage
