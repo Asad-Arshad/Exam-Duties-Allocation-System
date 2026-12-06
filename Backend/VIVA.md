@@ -36,7 +36,7 @@ Both paths therefore apply the same order: unavailable, overlapping duty, duty l
 Replacement only adds checks that do not exist in allocation (role must be Faculty, not already in the slot).
 Unit tests cover `Check`; smoke scenario 7 proves a clashing replacement gets 422.
 
-**Mutable draft vs immutable published snapshot.** Only one draft can exist (unique index on the generated `DraftKey` column).
+**Mutable draft vs immutable published snapshot.** Only one draft can exist (unique index `IX_RosterVersions_OneDraft` filtered to `[Status] = 'Draft'`).
 Draft rows are edited only after `EnsureDraft` confirms the status; publishing sets `Status` and `PublishedAt` (DB CHECK ties them).
 A published version is never updated or deleted: a change copies all its assignments and vacancies into version N+1 with the swap applied.
 Copy, swap and audit row are one transaction; only the latest published version may be changed.
@@ -75,6 +75,9 @@ ReminderWorker (BackgroundService, PeriodicTimer every TickSeconds, new DI scope
 - Security: Admin-only endpoints (Faculty 403); the test email goes only to the caller and is rate limited (3 per minute per user); simulate exists only in Development (404 elsewhere); every dynamic value in the HTML is encoded and line breaks are removed from header values; emails list colleagues' names, never their addresses; `LastError` is at most 200 characters with addresses masked.
 - Limitations: reminders are sent only while the API is running (a duty whose window passed during downtime gets at most the smallest still-due reminder); delivery depends on SMTP and can land in spam; one API process is assumed (the UNIQUE key prevents duplicates, but a second process could retry the same stale row).
 
+**Deleting exam sessions (soft delete).** `DELETE /api/sessions/{id}` goes to `SessionService.Delete`. A session that no roster, vacancy, change log or reminder refers to is removed for real. A used one is kept and flagged `ExamSessions.IsDeleted = true` (migration `AddSessionSoftDelete`), because published rosters are permanent history and restrict FKs would otherwise block the delete (409).
+`AppDbContext` adds a global query filter `!IsDeleted` on `ExamSession`; every query that reaches a session through `Slot.ExamSession` (session list, roster views, workload, vacancies, My Duties, allocation, replacement checks, reminders) therefore skips it automatically, so its duties disappear and no reminders are sent. EF's warning about filtering the required end of a relationship is ignored on purpose in `Program.cs`.
+
 **Assumptions**
 - The schema has 14 tables: the original 11 (the first prompt's "10 tables" was a miscount), plus `LeaveRequests`, `PasswordResetTokens` and `DutyReminders`.
 - Password hashing lives in `StaffMap` (service layer), so `StaffController` needs no overrides; on update a missing password keeps the old one.
@@ -82,8 +85,8 @@ ReminderWorker (BackgroundService, PeriodicTimer every TickSeconds, new DI scope
 - Publishing gives the draft the next VersionNo so the newest published roster always has the highest number.
 - An unknown or non-Staff `newStaffId` is a business-rule rejection (422).
 - Logout with an unknown token returns 204; refresh tokens travel in the JSON body as the spec states.
-- Pomelo created the `DraftKey` generated column, so no service-level fallback was needed.
-- Dev MySQL runs in container `edas-mysql` on port 3307; `Jwt:Key` in appsettings is a development placeholder.
+- The database is Microsoft SQL Server (Express, `localhost\SQLEXPRESS`, Windows login) through `Microsoft.EntityFrameworkCore.SqlServer`; it replaced MySQL so the data can be viewed in SSMS. The schema is one migration, `InitialSqlServer` (14 tables, 18 CHECK, 12 unique indexes, 3 cascades); the old MySQL migrations remain in Git history.
+- `Jwt:Key` in appsettings is a development placeholder.
 - Large dataset: 60 staff, 10 days x 3 sessions x 4 rooms = 120 slots needing 2 each.
 - Password reset reuses the existing `StrongPassword` rule (10+ characters, letters and digits, not a common password), so the fallback rule (8 characters, not equal to the email) does not apply.
 - Session revocation on reset reuses the existing `AppDbContext` hook instead of a second revocation query; a successful reset also clears the login lockout.
@@ -96,3 +99,4 @@ ReminderWorker (BackgroundService, PeriodicTimer every TickSeconds, new DI scope
 - "Sent/Failed/Skipped today" counts rows whose last attempt (or creation) is at or after local midnight; "due in the next 24 hours" counts unsent (duty, offset) pairs whose send time falls in that window.
 - Retry resets a Failed row's attempts to 0 (it stays Failed) so the next tick sends it; it returns 204.
 - `GET /api/reminders` takes `page` (default 1) and `pageSize` (default 25, at most 100) and sorts newest first by id.
+- A soft-deleted session cannot be restored from the UI (it can be un-flagged in the database: `UPDATE ExamSessions SET IsDeleted = 0 WHERE Id = ...`).

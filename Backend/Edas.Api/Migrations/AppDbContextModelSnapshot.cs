@@ -17,10 +17,10 @@ namespace Edas.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.2")
-                .HasAnnotation("Relational:MaxIdentifierLength", 64);
+                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("Edas.Api.Models.Assignment", b =>
                 {
@@ -28,7 +28,7 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("RosterVersionId")
                         .HasColumnType("int");
@@ -57,18 +57,18 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Action")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)");
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<int>("ActorId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("At")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("NewStaffId")
                         .HasColumnType("int");
@@ -96,9 +96,9 @@ namespace Edas.Api.Migrations
 
                     b.ToTable("AuditLogs", t =>
                         {
-                            t.HasCheckConstraint("CK_AuditLogs_Action", "`Action` IN ('Replace','Publish')");
+                            t.HasCheckConstraint("CK_AuditLogs_Action", "[Action] IN ('Replace','Publish')");
 
-                            t.HasCheckConstraint("CK_AuditLogs_Replace", "`Action` <> 'Replace' OR (`SlotId` IS NOT NULL AND `OldStaffId` IS NOT NULL AND `NewStaffId` IS NOT NULL AND `OldStaffId` <> `NewStaffId`)");
+                            t.HasCheckConstraint("CK_AuditLogs_Replace", "[Action] <> 'Replace' OR ([SlotId] IS NOT NULL AND [OldStaffId] IS NOT NULL AND [NewStaffId] IS NOT NULL AND [OldStaffId] <> [NewStaffId])");
                         });
                 });
 
@@ -108,17 +108,17 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)");
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                        .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
 
@@ -134,7 +134,7 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("AttemptCount")
                         .ValueGeneratedOnAdd()
@@ -142,23 +142,23 @@ namespace Edas.Api.Migrations
                         .HasDefaultValue(0);
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("DueAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("LastAttemptAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("LastError")
                         .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("OffsetMinutes")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("SentAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("SlotId")
                         .HasColumnType("int");
@@ -169,7 +169,7 @@ namespace Edas.Api.Migrations
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)");
+                        .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
 
@@ -182,13 +182,13 @@ namespace Edas.Api.Migrations
 
                     b.ToTable("DutyReminders", t =>
                         {
-                            t.HasCheckConstraint("CK_DutyReminders_Attempts", "`AttemptCount` BETWEEN 0 AND 10");
+                            t.HasCheckConstraint("CK_DutyReminders_Attempts", "[AttemptCount] BETWEEN 0 AND 10");
 
-                            t.HasCheckConstraint("CK_DutyReminders_Offset", "`OffsetMinutes` > 0");
+                            t.HasCheckConstraint("CK_DutyReminders_Offset", "[OffsetMinutes] > 0");
 
-                            t.HasCheckConstraint("CK_DutyReminders_SentAt", "(`Status` = 'Sent') = (`SentAt` IS NOT NULL)");
+                            t.HasCheckConstraint("CK_DutyReminders_SentAt", "([Status] = 'Sent' AND [SentAt] IS NOT NULL) OR ([Status] <> 'Sent' AND [SentAt] IS NULL)");
 
-                            t.HasCheckConstraint("CK_DutyReminders_Status", "`Status` IN ('Pending','Sent','Failed','Skipped')");
+                            t.HasCheckConstraint("CK_DutyReminders_Status", "[Status] IN ('Pending','Sent','Failed','Skipped')");
                         });
                 });
 
@@ -198,7 +198,7 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("CourseId")
                         .HasColumnType("int");
@@ -207,10 +207,13 @@ namespace Edas.Api.Migrations
                         .HasColumnType("date");
 
                     b.Property<TimeOnly>("EndTime")
-                        .HasColumnType("time(6)");
+                        .HasColumnType("time");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<TimeOnly>("StartTime")
-                        .HasColumnType("time(6)");
+                        .HasColumnType("time");
 
                     b.HasKey("Id");
 
@@ -220,7 +223,7 @@ namespace Edas.Api.Migrations
 
                     b.ToTable("ExamSessions", t =>
                         {
-                            t.HasCheckConstraint("CK_ExamSessions_Time", "`StartTime` < `EndTime`");
+                            t.HasCheckConstraint("CK_ExamSessions_Time", "[StartTime] < [EndTime]");
                         });
                 });
 
@@ -230,27 +233,27 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("DecidedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("DecidedById")
                         .HasColumnType("int");
 
                     b.Property<string>("DecisionNote")
                         .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateOnly>("EndDate")
                         .HasColumnType("date");
 
                     b.Property<string>("Reason")
                         .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<int>("StaffId")
                         .HasColumnType("int");
@@ -261,7 +264,7 @@ namespace Edas.Api.Migrations
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)");
+                        .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
 
@@ -271,11 +274,11 @@ namespace Edas.Api.Migrations
 
                     b.ToTable("LeaveRequests", t =>
                         {
-                            t.HasCheckConstraint("CK_LeaveRequests_Dates", "`EndDate` >= `StartDate`");
+                            t.HasCheckConstraint("CK_LeaveRequests_Dates", "[EndDate] >= [StartDate]");
 
-                            t.HasCheckConstraint("CK_LeaveRequests_Decided", "(`Status` = 'Pending') = (`DecidedAt` IS NULL)");
+                            t.HasCheckConstraint("CK_LeaveRequests_Decided", "([Status] = 'Pending' AND [DecidedAt] IS NULL) OR ([Status] <> 'Pending' AND [DecidedAt] IS NOT NULL)");
 
-                            t.HasCheckConstraint("CK_LeaveRequests_Status", "`Status` IN ('Pending','Approved','Rejected')");
+                            t.HasCheckConstraint("CK_LeaveRequests_Status", "[Status] IN ('Pending','Approved','Rejected')");
                         });
                 });
 
@@ -285,13 +288,13 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("StaffId")
                         .HasColumnType("int");
@@ -299,10 +302,10 @@ namespace Edas.Api.Migrations
                     b.Property<string>("TokenHash")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("varchar(64)");
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<DateTime?>("UsedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -313,7 +316,7 @@ namespace Edas.Api.Migrations
 
                     b.ToTable("PasswordResetTokens", t =>
                         {
-                            t.HasCheckConstraint("CK_PasswordResetTokens_Expiry", "`ExpiresAt` > `CreatedAt`");
+                            t.HasCheckConstraint("CK_PasswordResetTokens_Expiry", "[ExpiresAt] > [CreatedAt]");
                         });
                 });
 
@@ -323,13 +326,13 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("RevokedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("StaffId")
                         .HasColumnType("int");
@@ -337,7 +340,7 @@ namespace Edas.Api.Migrations
                     b.Property<string>("TokenHash")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("varchar(64)");
+                        .HasColumnType("nvarchar(64)");
 
                     b.HasKey("Id");
 
@@ -355,12 +358,12 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -376,26 +379,21 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
-                    b.Property<int?>("DraftKey")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("int")
-                        .HasComputedColumnSql("IF(`Status` = 'Draft', 1, NULL)", true);
-
                     b.Property<DateTime?>("PublishedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)");
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<int>("VersionNo")
                         .HasColumnType("int");
@@ -404,17 +402,19 @@ namespace Edas.Api.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.HasIndex("DraftKey")
-                        .IsUnique();
+                    b.HasIndex("Status")
+                        .IsUnique()
+                        .HasDatabaseName("IX_RosterVersions_OneDraft")
+                        .HasFilter("[Status] = 'Draft'");
 
                     b.HasIndex("VersionNo")
                         .IsUnique();
 
                     b.ToTable("RosterVersions", t =>
                         {
-                            t.HasCheckConstraint("CK_RosterVersions_PublishedAt", "(`Status` = 'Published') = (`PublishedAt` IS NOT NULL)");
+                            t.HasCheckConstraint("CK_RosterVersions_PublishedAt", "([Status] = 'Published' AND [PublishedAt] IS NOT NULL) OR ([Status] <> 'Published' AND [PublishedAt] IS NULL)");
 
-                            t.HasCheckConstraint("CK_RosterVersions_Status", "`Status` IN ('Draft','Published')");
+                            t.HasCheckConstraint("CK_RosterVersions_Status", "[Status] IN ('Draft','Published')");
                         });
                 });
 
@@ -424,7 +424,7 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("ExamSessionId")
                         .HasColumnType("int");
@@ -444,7 +444,7 @@ namespace Edas.Api.Migrations
 
                     b.ToTable("Slots", t =>
                         {
-                            t.HasCheckConstraint("CK_Slots_Required", "`Required` > 0");
+                            t.HasCheckConstraint("CK_Slots_Required", "[Required] > 0");
                         });
                 });
 
@@ -454,12 +454,12 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("FailedLogins")
                         .ValueGeneratedOnAdd()
@@ -467,7 +467,7 @@ namespace Edas.Api.Migrations
                         .HasDefaultValue(0);
 
                     b.Property<DateTime?>("LockoutEnd")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("MaxDuties")
                         .HasColumnType("int");
@@ -475,17 +475,17 @@ namespace Edas.Api.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)");
+                        .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
 
@@ -494,9 +494,9 @@ namespace Edas.Api.Migrations
 
                     b.ToTable("Staff", t =>
                         {
-                            t.HasCheckConstraint("CK_Staff_MaxDuties", "`MaxDuties` >= 0");
+                            t.HasCheckConstraint("CK_Staff_MaxDuties", "[MaxDuties] >= 0");
 
-                            t.HasCheckConstraint("CK_Staff_Role", "`Role` IN ('Admin','Faculty')");
+                            t.HasCheckConstraint("CK_Staff_Role", "[Role] IN ('Admin','Faculty')");
                         });
                 });
 
@@ -506,19 +506,19 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
                     b.Property<TimeOnly>("EndTime")
-                        .HasColumnType("time(6)");
+                        .HasColumnType("time");
 
                     b.Property<int>("StaffId")
                         .HasColumnType("int");
 
                     b.Property<TimeOnly>("StartTime")
-                        .HasColumnType("time(6)");
+                        .HasColumnType("time");
 
                     b.HasKey("Id");
 
@@ -527,7 +527,7 @@ namespace Edas.Api.Migrations
 
                     b.ToTable("Unavailabilities", t =>
                         {
-                            t.HasCheckConstraint("CK_Unavailabilities_Time", "`StartTime` < `EndTime`");
+                            t.HasCheckConstraint("CK_Unavailabilities_Time", "[StartTime] < [EndTime]");
                         });
                 });
 
@@ -537,7 +537,7 @@ namespace Edas.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("AtLimitCount")
                         .HasColumnType("int");
@@ -566,7 +566,7 @@ namespace Edas.Api.Migrations
 
                     b.ToTable("Vacancies", t =>
                         {
-                            t.HasCheckConstraint("CK_Vacancies_Missing", "`Missing` > 0");
+                            t.HasCheckConstraint("CK_Vacancies_Missing", "[Missing] > 0");
                         });
                 });
 

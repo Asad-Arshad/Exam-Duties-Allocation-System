@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Forgot/reset password checks. Needs the API at $BASE_URL in Development with no SMTP host (emails go to $OUTBOX),
-# MySQL in the edas-mysql container (database $DB), and optionally the API console output saved in $API_LOG.
+# SQL Server at $SQL_SERVER (database $DB, Windows login, sqlcmd on PATH), and optionally the API console output saved in $API_LOG.
 set -u
 BASE_URL="${BASE_URL:-http://localhost:5081}"
 DB="${DB:-edas_test}"
+SQL_SERVER="${SQL_SERVER:-localhost\SQLEXPRESS}"
 OUTBOX="${OUTBOX:-$(dirname "$0")/../Edas.Api/outbox}"
 API_LOG="${API_LOG:-}"
 RUN=$(date +%s)
@@ -15,7 +16,11 @@ BODY=""
 ALL_BODIES=""
 
 check() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1 (code=$CODE body=${BODY:0:200})"; FAILS=$((FAILS + 1)); fi; }
-sql() { docker exec edas-mysql mysql -uroot -proot "$DB" -N -e "$1" 2>/dev/null; }
+# The query goes through a file (Windows mangles quotes in arguments); QUOTED_IDENTIFIER OFF makes "..." a string, as in MySQL.
+sql() {
+  local f; f=$(mktemp); printf 'SET NOCOUNT ON; SET QUOTED_IDENTIFIER OFF;\n%s\n' "$1" > "$f"
+  sqlcmd -S "$SQL_SERVER" -E -d "$DB" -h -1 -W -s $'\t' -i "$(cygpath -w "$f" 2>/dev/null || echo "$f")" 2>/dev/null | tr -d '\r'; rm -f "$f"
+}
 PY=$(python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
 json() { "$PY" -c "import json,sys; d=json.loads(sys.argv[1]); print($1)" "$BODY"; }
 
@@ -38,7 +43,7 @@ mails() { grep -l "^To: .*<$EMAIL>" "$OUTBOX"/*.txt 2>/dev/null | xargs -r grep 
 # The background queue sends a moment after the response, so wait for the Nth email.
 wait_mails() { for _ in $(seq 1 50); do [ "$(mails "$1" | wc -l)" -ge "$2" ] && return 0; sleep 0.2; done; return 1; }
 latest_token() { grep -o 'reset-password?token=[A-Za-z0-9_-]*' "$(mails "Reset your" | tail -1)" | head -1 | cut -d= -f2; }
-stored_hash() { sql "SELECT TokenHash FROM PasswordResetTokens WHERE TokenHash = UPPER(SHA2('$1', 256))"; }
+stored_hash() { sql "SELECT TokenHash FROM PasswordResetTokens WHERE TokenHash = CONVERT(varchar(64), HASHBYTES('SHA2_256', '$1'), 2)"; }
 
 echo "== Setup: a Faculty user whose password is Admin@123 (reuses the admin's hash)"
 sql "INSERT INTO Staff (Name, Email, PasswordHash, Role, MaxDuties) SELECT 'Reset Smoke', '$EMAIL', PasswordHash, 'Faculty', 0 FROM Staff WHERE Email = 'admin@edas.test'"
@@ -86,7 +91,7 @@ echo "== Expiry and rate limit"
 forgot "$EMAIL"
 wait_mails "Reset your" 3
 T3=$(latest_token)
-sql "UPDATE PasswordResetTokens SET CreatedAt = UTC_TIMESTAMP() - INTERVAL 2 HOUR, ExpiresAt = UTC_TIMESTAMP() - INTERVAL 1 HOUR WHERE TokenHash = UPPER(SHA2('$T3', 256))"
+sql "UPDATE PasswordResetTokens SET CreatedAt = DATEADD(hour, -2, SYSUTCDATETIME()), ExpiresAt = DATEADD(hour, -1, SYSUTCDATETIME()) WHERE TokenHash = CONVERT(varchar(64), HASHBYTES('SHA2_256', '$T3'), 2)"
 validate "$T3"
 check "an expired token does not validate (400)" '[ "$CODE" = 400 ]'
 reset "$T3" "Expired$RUN"

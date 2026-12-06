@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()!;
@@ -18,7 +19,9 @@ var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()!;
 Secrets.Validate(builder.Configuration, jwt);
 
 builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseMySql(builder.Configuration.GetConnectionString("Edas"), new MySqlServerVersion(new Version(8, 0, 36))));
+    o.UseSqlServer(builder.Configuration.GetConnectionString("Edas"))
+        // Intended: hiding a soft-deleted session also hides the slots and duties that need it (AppDbContext query filter).
+        .ConfigureWarnings(w => w.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning)));
 builder.Services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
@@ -57,6 +60,7 @@ builder.Services.AddScoped<RosterService>();
 builder.Services.AddScoped<AllocationService>();
 builder.Services.AddScoped<RosterQueryService>();
 builder.Services.AddScoped<LeaveService>();
+builder.Services.AddScoped<SessionService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(ReminderOptions.From(builder.Configuration));
 builder.Services.AddScoped<ReminderService>();

@@ -24,8 +24,15 @@ public sealed class RoomsController(CrudService<Room, RoomDto, RoomInput> s) : C
 public sealed class CoursesController(CrudService<Course, CourseDto, CourseInput> s) : CrudController<Course, CourseDto, CourseInput>(s);
 
 [Route("api/sessions")]
-public sealed class SessionsController(CrudService<ExamSession, SessionDto, SessionInput> s)
-    : CrudController<ExamSession, SessionDto, SessionInput>(s);
+public sealed class SessionsController(CrudService<ExamSession, SessionDto, SessionInput> s, SessionService sessions)
+    : CrudController<ExamSession, SessionDto, SessionInput>(s)
+{
+    public override async Task<NoContentResult> Delete(int id)
+    {
+        await sessions.Delete(id);
+        return NoContent();
+    }
+}
 
 [Route("api/slots")]
 public sealed class SlotsController(CrudService<Slot, SlotDto, SlotInput> s) : CrudController<Slot, SlotDto, SlotInput>(s)

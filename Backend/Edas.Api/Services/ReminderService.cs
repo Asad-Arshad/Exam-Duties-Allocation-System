@@ -6,7 +6,7 @@ using Edas.Api.Hubs;
 using Edas.Api.Models;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
-using MySqlConnector;
+using Microsoft.Data.SqlClient;
 
 namespace Edas.Api.Services;
 
@@ -156,7 +156,7 @@ public sealed partial class ReminderService(AppDbContext db, ReminderOptions opt
             await db.SaveChangesAsync(ct);
             return row;
         }
-        catch (DbUpdateException ex) when (ex.InnerException is MySqlException { ErrorCode: MySqlErrorCode.DuplicateKeyEntry })
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         {
             db.Entry(row).State = EntityState.Detached;
             return null;
