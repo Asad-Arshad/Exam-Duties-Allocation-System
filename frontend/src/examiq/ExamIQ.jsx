@@ -41,12 +41,14 @@ export default function ExamIQ() {
     if (!open && firstTime) setTimeout(() => tour.start('exam-iq'), 450)
     setOpen(!open)
   }
-  const { pos, dragging, handlers } = useDraggable(SIZE, toggle)
+  const { pos, dragging, returning, returnMs, resetPosition, handlers } = useDraggable(SIZE, toggle)
+  // While returning to the corner, the launcher and panel glide instead of jumping.
+  const glide = returning ? `left ${returnMs}ms cubic-bezier(0.3, 0.7, 0.2, 1), top ${returnMs}ms cubic-bezier(0.3, 0.7, 0.2, 1)` : undefined
 
   return (
     <>
-      {open && <ChatPanel style={panelBox(pos)} messages={chat.messages} typing={chat.typing} onSend={chat.send} onNavigate={navigate} onReset={chat.reset} onTour={() => tour.start('exam-iq')} onClose={() => setOpen(false)} />}
-      <button type="button" className={`iq-launcher ${dragging ? 'is-dragging' : ''} ${open ? 'is-open' : ''}`} style={{ left: pos.x, top: pos.y, width: SIZE, height: SIZE }}
+      {open && <ChatPanel style={{ ...panelBox(pos), transition: glide }} messages={chat.messages} typing={chat.typing} onSend={chat.send} onNavigate={navigate} onReset={chat.reset} onTour={() => tour.start('exam-iq')} onHome={resetPosition} onClose={() => setOpen(false)} />}
+      <button type="button" className={`iq-launcher ${dragging ? 'is-dragging' : ''} ${open ? 'is-open' : ''}`} style={{ left: pos.x, top: pos.y, width: SIZE, height: SIZE, transition: glide && `${glide}, transform 180ms ease, box-shadow 180ms ease` }}
         aria-label={open ? 'Close Exam Duties IQ' : 'Open Exam Duties IQ assistant (drag or use arrow keys to move)'} aria-expanded={open} title="Exam Duties IQ - drag me anywhere"
         data-tour="iq-launcher" {...handlers}>
         <Sparkles size={26} aria-hidden />

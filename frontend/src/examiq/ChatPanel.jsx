@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleHelp, RotateCcw, SendHorizontal, Sparkles, X } from 'lucide-react'
+import { ArrowDownRight, CircleHelp, RotateCcw, SendHorizontal, Sparkles, X } from 'lucide-react'
 import Message from './Message'
 
 // The chat window: header, conversation, suggestion chips for the latest answer, and the input row.
-export default function ChatPanel({ style, messages, typing, onSend, onNavigate, onReset, onTour, onClose }) {
+export default function ChatPanel({ style, messages, typing, onSend, onNavigate, onReset, onTour, onHome, onClose }) {
   const [text, setText] = useState('')
   const listRef = useRef(null)
   const inputRef = useRef(null)
@@ -30,6 +30,7 @@ export default function ChatPanel({ style, messages, typing, onSend, onNavigate,
         </div>
         <button type="button" className="iq-icon-btn" onClick={onTour} aria-label="Exam Duties IQ tour" title="Tour" data-tour="iq-tour"><CircleHelp size={17} /></button>
         <button type="button" className="iq-icon-btn" onClick={onReset} aria-label="Start a new chat" title="New chat"><RotateCcw size={16} /></button>
+        <button type="button" className="iq-icon-btn" onClick={onHome} aria-label="Move Exam Duties IQ back to the bottom-right corner" title="Move back to corner"><ArrowDownRight size={17} /></button>
         <button type="button" className="iq-icon-btn" onClick={onClose} aria-label="Close Exam Duties IQ" title="Close"><X size={18} /></button>
       </header>
       <div className="iq-list" ref={listRef} aria-live="polite">
