@@ -1,3 +1,4 @@
+using System.Globalization;
 using Edas.Api.Data;
 using Edas.Api.Dtos;
 using Edas.Api.Models;
@@ -57,8 +58,8 @@ public sealed class RosterQueryService(AppDbContext db)
 
     public async Task<string> Csv(int versionId, RosterFilter filter)
     {
-        var lines = (await View(versionId, filter)).Select(r => string.Join(',', r.Date.ToString("yyyy-MM-dd"),
-            r.StartTime.ToString("HH:mm"), r.EndTime.ToString("HH:mm"), Quote(r.CourseCode), Quote(r.CourseName), Quote(r.Room), Quote(r.StaffName)));
+        var lines = (await View(versionId, filter)).Select(r => string.Join(',', r.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            r.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture), r.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture), Quote(r.CourseCode), Quote(r.CourseName), Quote(r.Room), Quote(r.StaffName)));
         return string.Join('\n', lines.Prepend("Date,Start,End,Course,Course name,Room,Staff"));
     }
 

@@ -1,0 +1,15 @@
+<!-- Settings shared by every project under Backend/ (Edas.Api and Edas.Tests). -->
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- .NET code-quality analyzers at the "recommended" level; style rules from .editorconfig run during build too. -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- Quality gate: a Release build (the CI build) fails on any warning. Debug builds only show them. -->
+    <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

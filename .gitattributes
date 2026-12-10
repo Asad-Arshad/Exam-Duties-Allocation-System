@@ -1,2 +1,26 @@
-* text=auto
-*.sh text eol=lf
+# Line endings: the repository always stores LF. Files are checked out with LF too, so every
+# member's editor sees the same bytes and git stops warning "LF will be replaced by CRLF".
+* text=auto eol=lf
+
+# Windows-only scripts and Visual Studio files keep CRLF on checkout.
+*.sln  text eol=crlf
+*.ps1  text eol=crlf
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+
+# Shell scripts must stay LF to run.
+*.sh   text eol=lf
+
+# Binary files: never touch their bytes or try to diff them as text.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.webp  binary
+*.woff  binary
+*.woff2 binary
+*.pdf   binary
+*.docx  binary
+*.xlsx  binary
+*.zip   binary

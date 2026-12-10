@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Edas.Api.Dtos;
 using Edas.Api.Models;
@@ -43,5 +44,5 @@ public sealed class RostersController(AllocationService allocation, RosterServic
 public static class ClaimsExtensions
 {
     // JwtBearer maps the "sub" claim to NameIdentifier.
-    public static int StaffId(this ClaimsPrincipal user) => int.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    public static int StaffId(this ClaimsPrincipal user) => int.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
 }
