@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import useStoredState from '../hooks/useStoredState'
+import useStoredState from '@/hooks/useStoredState'
 import CoachMarks from './CoachMarks'
 import tours from './tours'
 import { TourContext } from './useTour'
+import { STORAGE_KEYS } from '@/constants/storageKeys'
 
 // Starts a page's coach marks on the first visit (remembered per browser) and lets the "?" button replay them.
 // Automated browsers (navigator.webdriver, e.g. the Playwright tests) never get the automatic tour.
 export default function TourProvider({ children }) {
   const { pathname } = useLocation()
-  const [seen, setSeen] = useStoredState('edas.toursSeen', [])
+  const [seen, setSeen] = useStoredState(STORAGE_KEYS.toursSeen, [])
   const [run, setRun] = useState(null)
 
   useEffect(() => {

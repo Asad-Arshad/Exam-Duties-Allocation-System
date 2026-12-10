@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import Avatar from '../../components/ui/Avatar'
+import Avatar from '@/components/ui/Avatar'
 
 // Decorative demo of the allocator on the sign-in page: invigilators drop into rooms for a two-session day.
 // Each session has its own people, so nobody sits in two rooms at the same time; the same person may work both sessions.

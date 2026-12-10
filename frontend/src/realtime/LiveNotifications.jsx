@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
-import { useAuth } from '../auth/useAuth'
-import { useToast } from '../components/ui/useToast'
-import { leavePeriod as period } from '../components/leavePeriod'
+import { useAuth } from '@/auth/useAuth'
+import { useToast } from '@/components/ui/useToast'
+import { leavePeriod as period } from '@/components/leavePeriod'
 import { useHubEvent, useRealtime } from './useRealtime'
 
 function AdminNotifications() {

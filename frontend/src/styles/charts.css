@@ -1,0 +1,14 @@
+/* Charts: colours are set here so they follow the theme (validated for both surfaces). */
+:root, [data-bs-theme='light'] { --chart-bar: #4c5bd4; --chart-max: #d97706; }
+[data-bs-theme='dark'] { --chart-bar: #7f8cf5; --chart-max: #d97706; }
+.workload-chart .recharts-bar-rectangle path { fill: var(--chart-bar); }
+.workload-chart .max-mark { stroke: var(--chart-max); stroke-width: 3; stroke-linecap: round; }
+.recharts-cartesian-axis-tick-value { fill: var(--app-muted); }
+.recharts-cartesian-grid line { stroke: var(--app-border); }
+.chart-cursor { fill: var(--app-surface-2); }
+.chart-tip { background: var(--app-surface); border: 1px solid var(--app-border); border-radius: 0.6rem; padding: 0.5rem 0.75rem; box-shadow: var(--app-shadow); font-size: 0.8rem; }
+.chart-legend { display: flex; gap: 1rem; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.legend-bar { width: 0.75rem; height: 0.75rem; border-radius: 3px; background: var(--chart-bar); display: inline-block; }
+.legend-max { width: 1rem; height: 3px; border-radius: 2px; background: var(--chart-max); display: inline-block; }
+

@@ -1,9 +1,9 @@
 import { ArrowLeftRight } from 'lucide-react'
-import useGet from '../../../api/useGet'
-import Async from '../../../components/ui/Async'
-import Avatar from '../../../components/ui/Avatar'
-import Button from '../../../components/ui/Button'
-import EmptyState from '../../../components/ui/EmptyState'
+import useGet from '@/api/useGet'
+import Async from '@/components/ui/Async'
+import Avatar from '@/components/ui/Avatar'
+import Button from '@/components/ui/Button'
+import EmptyState from '@/components/ui/EmptyState'
 
 // The roster as a table; filters are sent to the API as query parameters.
 export default function RosterTable({ versionId, filter, canReplace, onReplace }) {

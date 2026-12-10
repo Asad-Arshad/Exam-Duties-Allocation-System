@@ -1,0 +1,21 @@
+/* Page header icon tile */
+.page-icon { width: 3.1rem; height: 3.1rem; border-radius: 0.9rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; align-self: center; color: #fff; background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.25), transparent 60%), linear-gradient(140deg, var(--app-accent), #1d2a6b); box-shadow: 0 10px 22px -10px var(--app-accent), inset 0 0 0 1px rgba(255, 255, 255, 0.12); animation: pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes pop { from { transform: scale(0.6) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Soft light that follows the pointer across cards */
+.card-hover:hover, .slot-card:not(.is-short):hover { background-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--app-marigold) 10%, transparent), transparent 70%); }
+
+/* Empty-state exam paper */
+.paper-art { position: relative; display: inline-block; margin-bottom: 0.5rem; animation: rise 420ms ease both; }
+.paper-back { fill: var(--app-surface-2); stroke: var(--app-border); stroke-width: 1.5; }
+.paper-sheet { fill: var(--app-surface); stroke: var(--app-border); stroke-width: 1.5; }
+.paper-fold { fill: none; stroke: var(--app-border); stroke-width: 1.5; }
+.paper-lines { stroke: var(--app-border); stroke-width: 3; stroke-linecap: round; }
+.paper-stamp { position: absolute; right: -4px; bottom: 6px; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--app-accent); color: #fff; box-shadow: 0 6px 14px -6px var(--app-accent); transform: rotate(-10deg); }
+
+/* "Published" rubber stamp after publishing */
+.stamp-burst { position: fixed; inset: 0; z-index: 2500; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.stamp-burst span { font-family: var(--font-display); font-size: clamp(2.5rem, 8vw, 5rem); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1f8a52; border: 6px double #1f8a52; border-radius: 1rem; padding: 0.2rem 1.5rem; background: color-mix(in srgb, var(--app-surface) 70%, transparent); animation: stamp 1.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes stamp { 0% { opacity: 0; transform: scale(2.4) rotate(-14deg); } 18% { opacity: 1; transform: scale(1) rotate(-8deg); } 75% { opacity: 1; transform: scale(1) rotate(-8deg); } 100% { opacity: 0; transform: scale(0.96) rotate(-8deg); } }
+@media (max-width: 575.98px) { .page-icon { width: 2.6rem; height: 2.6rem; } }
+

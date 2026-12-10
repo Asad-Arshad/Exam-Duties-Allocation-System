@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { api } from '../../../api/client'
-import { useToast } from '../../../components/ui/useToast'
+import { api } from '@/api/client'
+import { useToast } from '@/components/ui/useToast'
 
 // Roster actions: each shows its result summary in the page banner, toasts briefly, selects the new version and reloads.
 // Errors are rethrown so the confirm dialog that started the action shows them inline.

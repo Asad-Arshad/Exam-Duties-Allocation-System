@@ -1,7 +1,7 @@
 import { CheckCircle2, TriangleAlert } from 'lucide-react'
-import useGet from '../../../api/useGet'
-import ConfirmDialog from '../../../components/ui/ConfirmDialog'
-import Skeleton from '../../../components/ui/Skeleton'
+import useGet from '@/api/useGet'
+import ConfirmDialog from '@/components/ui/ConfirmDialog'
+import Skeleton from '@/components/ui/Skeleton'
 
 // Confirms publishing and shows up front how many slots would go out short of invigilators.
 export default function PublishDialog({ version, onConfirm, onClose }) {

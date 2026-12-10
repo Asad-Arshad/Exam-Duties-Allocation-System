@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert, Form } from 'react-bootstrap'
 import { ArrowLeft, CircleAlert, Mail, MailCheck, Send } from 'lucide-react'
-import { requestReset, resetFailureText } from '../../api/passwordReset'
-import Button from '../../components/ui/Button'
-import Field from '../../components/ui/Field'
-import usePageTitle from '../../hooks/usePageTitle'
-import AuthShell from '../login/AuthShell'
-import { emailProblem } from '../login/validation'
+import { requestReset, resetFailureText } from '@/api/passwordReset'
+import Button from '@/components/ui/Button'
+import Field from '@/components/ui/Field'
+import usePageTitle from '@/hooks/usePageTitle'
+import AuthShell from '@/pages/login/AuthShell'
+import { emailProblem } from '@/pages/login/validation'
 import ResultState from './ResultState'
+import { ROUTES } from '@/constants/routes'
 
 const COOLDOWN_SECONDS = 60
 
@@ -54,7 +55,7 @@ export default function ForgotPassword() {
       <Alert variant="danger" className="signin-alert" aria-live="assertive">{failure && <><CircleAlert size={17} aria-hidden />{failure}</>}</Alert>
     </div>
   )
-  const back = <Link to="/login" className="signin-link signin-back"><ArrowLeft size={15} aria-hidden />Back to sign in</Link>
+  const back = <Link to={ROUTES.login} className="signin-link signin-back"><ArrowLeft size={15} aria-hidden />Back to sign in</Link>
 
   return (
     <AuthShell>

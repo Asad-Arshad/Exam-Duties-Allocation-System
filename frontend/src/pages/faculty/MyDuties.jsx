@@ -1,15 +1,16 @@
 import { ButtonGroup, Col, Row } from 'react-bootstrap'
 import { BellRing, ClipboardCheck, Clock, DoorOpen, Hourglass } from 'lucide-react'
-import useGet from '../../api/useGet'
-import Async from '../../components/ui/Async'
-import Button from '../../components/ui/Button'
-import EmptyState from '../../components/ui/EmptyState'
-import PageHeader from '../../components/ui/PageHeader'
-import useStoredState from '../../hooks/useStoredState'
-import { useHubEvent } from '../../realtime/useRealtime'
-import StatCard from '../../components/ui/StatCard'
+import useGet from '@/api/useGet'
+import Async from '@/components/ui/Async'
+import Button from '@/components/ui/Button'
+import EmptyState from '@/components/ui/EmptyState'
+import PageHeader from '@/components/ui/PageHeader'
+import useStoredState from '@/hooks/useStoredState'
+import { useHubEvent } from '@/realtime/useRealtime'
+import StatCard from '@/components/ui/StatCard'
 import NextDutyHero from './duties/NextDutyHero'
 import { endOf, groupByDate, hoursOf, longDate, relativeDay, startOf, timeRange } from './duties/dutyTime'
+import { STORAGE_KEYS } from '@/constants/storageKeys'
 
 function DutyList({ duties, tab }) {
   if (duties.length === 0) return <EmptyState icon={ClipboardCheck} title={`No ${tab} duties`} />
@@ -35,7 +36,7 @@ function DutyList({ duties, tab }) {
 // A faculty member's duties from the latest published roster; reloads live when an admin changes them (the toast comes from LiveNotifications).
 export default function MyDuties() {
   const state = useGet('/my-duties')
-  const [tab, setTab] = useStoredState('edas.dutiesTab', 'upcoming')
+  const [tab, setTab] = useStoredState(STORAGE_KEYS.dutiesTab, 'upcoming')
   useHubEvent('DutiesRevised', state.reload)
 
   return (

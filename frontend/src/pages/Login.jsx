@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom'
-import { homeFor, useAuth } from '../auth/useAuth'
-import usePageTitle from '../hooks/usePageTitle'
+import { homeFor, useAuth } from '@/auth/useAuth'
+import usePageTitle from '@/hooks/usePageTitle'
 import AuthShell from './login/AuthShell'
 import LoginForm from './login/LoginForm'
 

@@ -1,6 +1,6 @@
 import { Form } from 'react-bootstrap'
 import { Lock } from 'lucide-react'
-import { StatusBadge } from '../../../components/ui/Badge'
+import { StatusBadge } from '@/components/ui/Badge'
 
 const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 

@@ -1,7 +1,7 @@
 import { Dropdown } from 'react-bootstrap'
 import { Bell, BellOff } from 'lucide-react'
-import { tones } from '../ui/toastTones'
-import { useNotifications } from '../ui/useToast'
+import { tones } from '@/components/ui/toastTones'
+import { useNotifications } from '@/components/ui/useToast'
 
 const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
 const ago = (date) => {

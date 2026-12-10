@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Card } from 'react-bootstrap'
 import { DoorOpen } from 'lucide-react'
-import CrudPage from '../../components/CrudPage'
-import Button from '../../components/ui/Button'
-import { labelOf } from '../../components/useLookups'
+import CrudPage from '@/components/CrudPage'
+import Button from '@/components/ui/Button'
+import { labelOf } from '@/components/useLookups'
 
 const timeRange = (item) => `${item.startTime.slice(0, 5)} - ${item.endTime.slice(0, 5)}`
 

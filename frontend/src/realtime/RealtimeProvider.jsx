@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { HubConnectionBuilder } from '@microsoft/signalr'
-import { getAccessToken } from '../api/client'
-import { useAuth } from '../auth/useAuth'
-import { useToast } from '../components/ui/useToast'
+import { getAccessToken } from '@/api/client'
+import { useAuth } from '@/auth/useAuth'
+import { useToast } from '@/components/ui/useToast'
 import { RealtimeContext } from './useRealtime'
 
 // One SignalR connection per logged-in user (keyed by id, so re-renders never open a second one), shared by every page.

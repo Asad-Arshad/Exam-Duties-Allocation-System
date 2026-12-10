@@ -19,6 +19,7 @@ import LeaveRequestsPage from './pages/admin/leave/LeaveRequestsPage'
 import RemindersPage from './pages/admin/reminders/RemindersPage'
 import MyDuties from './pages/faculty/MyDuties'
 import LeavePage from './pages/faculty/LeavePage'
+import { ROUTES } from '@/constants/routes'
 
 function Home() {
   const { user } = useAuth()
@@ -33,26 +34,26 @@ export default function App() {
           <BrowserRouter>
             <TourProvider>
               <Routes>
-                <Route path="/login" element={<Login />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path={ROUTES.login} element={<Login />} />
+                <Route path={ROUTES.forgotPassword} element={<ForgotPassword />} />
+                <Route path={ROUTES.resetPassword} element={<ResetPassword />} />
                 <Route element={<ProtectedRoute />}>
                   <Route element={<Layout />}>
-                    <Route path="/" element={<Home />} />
+                    <Route path={ROUTES.home} element={<Home />} />
                     <Route element={<ProtectedRoute role="Admin" />}>
-                      <Route path="/admin" element={<Dashboard />} />
-                      <Route path="/admin/faculty" element={<FacultyPage />} />
-                      <Route path="/admin/rooms" element={<RoomsPage />} />
-                      <Route path="/admin/courses" element={<CoursesPage />} />
-                      <Route path="/admin/sessions" element={<SessionsPage />} />
-                      <Route path="/admin/unavailability" element={<UnavailabilityPage />} />
-                      <Route path="/admin/roster" element={<RosterPage />} />
-                      <Route path="/admin/leave" element={<LeaveRequestsPage />} />
-                      <Route path="/admin/reminders" element={<RemindersPage />} />
+                      <Route path={ROUTES.adminDashboard} element={<Dashboard />} />
+                      <Route path={ROUTES.adminFaculty} element={<FacultyPage />} />
+                      <Route path={ROUTES.adminRooms} element={<RoomsPage />} />
+                      <Route path={ROUTES.adminCourses} element={<CoursesPage />} />
+                      <Route path={ROUTES.adminSessions} element={<SessionsPage />} />
+                      <Route path={ROUTES.adminUnavailability} element={<UnavailabilityPage />} />
+                      <Route path={ROUTES.adminRoster} element={<RosterPage />} />
+                      <Route path={ROUTES.adminLeave} element={<LeaveRequestsPage />} />
+                      <Route path={ROUTES.adminReminders} element={<RemindersPage />} />
                     </Route>
                     <Route element={<ProtectedRoute role="Faculty" />}>
-                      <Route path="/my-duties" element={<MyDuties />} />
-                      <Route path="/leave" element={<LeavePage />} />
+                      <Route path={ROUTES.myDuties} element={<MyDuties />} />
+                      <Route path={ROUTES.leave} element={<LeavePage />} />
                     </Route>
                   </Route>
                 </Route>

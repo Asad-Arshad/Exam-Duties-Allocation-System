@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Lightbulb } from 'lucide-react'
-import Button from '../components/ui/Button'
+import Button from '@/components/ui/Button'
 import { placeCard, spotlightBox } from './placement'
 import useTargetRect from './useTargetRect'
 

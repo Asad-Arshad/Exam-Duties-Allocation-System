@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api } from '../../../api/client'
-import { errorMessage } from '../../../api/errors'
+import { api } from '@/api/client'
+import { errorMessage } from '@/api/errors'
 import { upcomingExams } from './upcoming'
 
 const lists = ['/staff', '/rooms', '/courses', '/sessions', '/slots', '/rosters', '/leave-requests?status=Pending']

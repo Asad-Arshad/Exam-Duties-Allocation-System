@@ -1,6 +1,6 @@
 import { Moon, Sun } from 'lucide-react'
-import Button from '../../components/ui/Button'
-import useTheme from '../../hooks/useTheme'
+import Button from '@/components/ui/Button'
+import useTheme from '@/hooks/useTheme'
 import BrandPanel from './BrandPanel'
 
 // Shared frame of the sign-in, forgot-password and reset-password screens: brand panel, theme toggle, centred card.

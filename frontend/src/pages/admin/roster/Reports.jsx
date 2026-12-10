@@ -1,9 +1,9 @@
 import { CheckCircle2, Users } from 'lucide-react'
-import useGet from '../../../api/useGet'
-import WorkloadChart from '../../../components/charts/WorkloadChart'
-import Async from '../../../components/ui/Async'
-import EmptyState from '../../../components/ui/EmptyState'
-import Panel from '../../../components/ui/Panel'
+import useGet from '@/api/useGet'
+import WorkloadChart from '@/components/charts/WorkloadChart'
+import Async from '@/components/ui/Async'
+import EmptyState from '@/components/ui/EmptyState'
+import Panel from '@/components/ui/Panel'
 
 const time = (row) => `${row.startTime.slice(0, 5)} - ${row.endTime.slice(0, 5)}`
 

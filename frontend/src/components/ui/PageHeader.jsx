@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom'
-import usePageTitle from '../../hooks/usePageTitle'
-import { adminLinks, facultyLinks } from '../../navigation'
+import usePageTitle from '@/hooks/usePageTitle'
+import { adminLinks, facultyLinks } from '@/navigation'
 
 export default function PageHeader({ title, subtitle, children }) {
   usePageTitle(title)

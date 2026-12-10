@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { GripVertical, Search } from 'lucide-react'
-import Avatar from '../../../components/ui/Avatar'
+import Avatar from '@/components/ui/Avatar'
 import { DRAG_TYPE } from './PersonChip'
 
 // Drag source for drag-and-drop replacement, with each person's duty count in this version so swaps are informed.

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Alert, Form } from 'react-bootstrap'
 import { Save } from 'lucide-react'
-import { errorMessage } from '../api/errors'
+import { errorMessage } from '@/api/errors'
 import Button from './ui/Button'
 import Drawer from './ui/Drawer'
 import Field from './ui/Field'

@@ -1,4 +1,6 @@
 // Coach marks per route. A step targets data-tour names (first visible wins) or a CSS selector; no target = centred card.
+import { ROUTES } from '@/constants/routes'
+
 const shell = [
   { target: ['nav', 'menu'], title: 'Find your way around', body: 'Every section of EDAS lives here. On a phone, open it with the menu button.' },
   { target: ['search-all'], title: 'Search anything', body: 'Jump to any page or run an action from the keyboard: press Ctrl+K (Cmd+K on a Mac) anywhere.' },
@@ -25,14 +27,14 @@ const tours = {
       { target: ['iq-launcher'], title: 'Drag me anywhere', body: 'Hold and drag this button to any spot on the screen, or focus it and use the arrow keys. EDAS remembers where you leave it.' },
     ],
   },
-  '/login': {
+  [ROUTES.login]: {
     title: 'Welcome',
     steps: [
       { title: 'Welcome to EDAS', body: 'The Exam Duties Allocation System plans invigilation for every exam and keeps staff informed. Here is a 20-second tour.' },
       { target: ['login-form'], title: 'Sign in', body: 'Use your university email and password. Admins land on the dashboard, faculty on their duties.' },
     ],
   },
-  '/admin': {
+  [ROUTES.adminDashboard]: {
     title: 'Dashboard',
     steps: [
       { title: 'Welcome aboard', body: 'This short tour shows where everything is. Use the arrow keys or the buttons, and press Esc to skip.' },
@@ -45,10 +47,10 @@ const tours = {
       ...shell,
     ],
   },
-  '/admin/faculty': { title: 'Faculty', steps: [{ target: ['page-title'], title: 'Your people', body: 'Everyone who can sign in. Faculty invigilate; each has a maximum number of duties.' }, ...table('person')] },
-  '/admin/rooms': { title: 'Rooms', steps: [{ target: ['page-title'], title: 'Exam rooms', body: 'Rooms that exam sessions can use. A room still in use cannot be deleted; EDAS tells you why.' }, ...table('room')] },
-  '/admin/courses': { title: 'Courses', steps: [{ target: ['page-title'], title: 'Courses', body: 'Each course can have one or more exam sessions.' }, ...table('course')] },
-  '/admin/sessions': {
+  [ROUTES.adminFaculty]: { title: 'Faculty', steps: [{ target: ['page-title'], title: 'Your people', body: 'Everyone who can sign in. Faculty invigilate; each has a maximum number of duties.' }, ...table('person')] },
+  [ROUTES.adminRooms]: { title: 'Rooms', steps: [{ target: ['page-title'], title: 'Exam rooms', body: 'Rooms that exam sessions can use. A room still in use cannot be deleted; EDAS tells you why.' }, ...table('room')] },
+  [ROUTES.adminCourses]: { title: 'Courses', steps: [{ target: ['page-title'], title: 'Courses', body: 'Each course can have one or more exam sessions.' }, ...table('course')] },
+  [ROUTES.adminSessions]: {
     title: 'Exam sessions',
     steps: [
       { target: ['page-title'], title: 'Exam sessions', body: 'One session is one paper at a date and time.' },
@@ -56,7 +58,7 @@ const tours = {
       { target: ['rooms-button'], title: 'Rooms per session', body: 'Open a session’s rooms to set how many invigilators each room needs. These seats are what the roster fills.' },
     ],
   },
-  '/admin/unavailability': {
+  [ROUTES.adminUnavailability]: {
     title: 'Unavailability',
     steps: [
       { target: ['page-title'], title: 'When people can’t invigilate', body: 'The allocator never assigns someone during these times. Approved leave adds entries here automatically.' },
@@ -64,7 +66,7 @@ const tours = {
       ...table('time slot'),
     ],
   },
-  '/admin/roster': {
+  [ROUTES.adminRoster]: {
     title: 'Roster',
     steps: [
       { target: ['page-title'], title: 'The roster', body: 'Where duties are generated, checked, adjusted and published to faculty.' },
@@ -78,7 +80,7 @@ const tours = {
       { selector: '.nav-tabs', title: 'Reports', body: 'Workload per person, the full vacancy list and an audit trail of every change.' },
     ],
   },
-  '/admin/leave': {
+  [ROUTES.adminLeave]: {
     title: 'Leave requests',
     steps: [
       { target: ['page-title'], title: 'Leave requests', body: 'Faculty ask for leave here. New requests arrive live, and the sidebar shows how many are waiting.' },
@@ -86,7 +88,7 @@ const tours = {
       { target: ['leave-card'], title: 'Decide', body: 'Approve or reject (with an optional note). If an approval clashes with existing duties, EDAS lists them and takes you to the roster.' },
     ],
   },
-  '/my-duties': {
+  [ROUTES.myDuties]: {
     title: 'My duties',
     steps: [
       { title: 'Welcome to EDAS', body: 'Here you will find your invigilation duties and can request leave. A quick tour:' },
@@ -96,7 +98,7 @@ const tours = {
       ...shell,
     ],
   },
-  '/leave': {
+  [ROUTES.leave]: {
     title: 'Leave',
     steps: [
       { target: ['leave-form'], title: 'Request leave', body: 'Pick the dates and add an optional reason. Your admin is notified straight away.' },

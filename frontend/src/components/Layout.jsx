@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { api } from '../api/client'
-import { useAuth } from '../auth/useAuth'
-import useCursorGlow from '../hooks/useCursorGlow'
-import useTheme from '../hooks/useTheme'
-import { adminLinks, facultyLinks, titleFor } from '../navigation'
-import ExamIQ from '../examiq/ExamIQ'
-import LiveNotifications from '../realtime/LiveNotifications'
-import { useHubEvent } from '../realtime/useRealtime'
+import { api } from '@/api/client'
+import { useAuth } from '@/auth/useAuth'
+import useCursorGlow from '@/hooks/useCursorGlow'
+import useTheme from '@/hooks/useTheme'
+import { adminLinks, facultyLinks, titleFor } from '@/navigation'
+import ExamIQ from '@/examiq/ExamIQ'
+import LiveNotifications from '@/realtime/LiveNotifications'
+import { useHubEvent } from '@/realtime/useRealtime'
 import CommandPalette from './shell/CommandPalette'
 import { MobileNav, Sidebar } from './shell/Sidebar'
 import Topbar from './shell/Topbar'
 import useCommands from './shell/useCommands'
+import { ROUTES } from '@/constants/routes'
 
 export default function Layout() {
   const { user, logout } = useAuth()
@@ -45,7 +46,7 @@ export default function Layout() {
 
   async function signOut() {
     await logout()
-    navigate('/login', { replace: true })
+    navigate(ROUTES.login, { replace: true })
   }
   const commands = useCommands({ links, isAdmin, theme, toggleTheme, signOut })
   const account = { name, role: user.role, onLogout: signOut }
