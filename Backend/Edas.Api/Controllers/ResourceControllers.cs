@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Edas.Api.Controllers;
 
 [Route("api/staff")]
-public sealed class StaffController(CrudService<Staff, StaffDto, StaffInput> s) : CrudController<Staff, StaffDto, StaffInput>(s)
+public sealed class StaffController(ICrudService<Staff, StaffDto, StaffInput> s) : CrudController<Staff, StaffDto, StaffInput>(s)
 {
     // An admin cannot demote or delete themselves, so the system always keeps at least one admin (the one acting).
     public override Task<StaffDto> Update(int id, StaffInput input) =>
@@ -18,13 +18,13 @@ public sealed class StaffController(CrudService<Staff, StaffDto, StaffInput> s) 
 }
 
 [Route("api/rooms")]
-public sealed class RoomsController(CrudService<Room, RoomDto, RoomInput> s) : CrudController<Room, RoomDto, RoomInput>(s);
+public sealed class RoomsController(ICrudService<Room, RoomDto, RoomInput> s) : CrudController<Room, RoomDto, RoomInput>(s);
 
 [Route("api/courses")]
-public sealed class CoursesController(CrudService<Course, CourseDto, CourseInput> s) : CrudController<Course, CourseDto, CourseInput>(s);
+public sealed class CoursesController(ICrudService<Course, CourseDto, CourseInput> s) : CrudController<Course, CourseDto, CourseInput>(s);
 
 [Route("api/sessions")]
-public sealed class SessionsController(CrudService<ExamSession, SessionDto, SessionInput> s, SessionService sessions)
+public sealed class SessionsController(ICrudService<ExamSession, SessionDto, SessionInput> s, ISessionService sessions)
     : CrudController<ExamSession, SessionDto, SessionInput>(s)
 {
     public override async Task<NoContentResult> Delete(int id)
@@ -35,14 +35,14 @@ public sealed class SessionsController(CrudService<ExamSession, SessionDto, Sess
 }
 
 [Route("api/slots")]
-public sealed class SlotsController(CrudService<Slot, SlotDto, SlotInput> s) : CrudController<Slot, SlotDto, SlotInput>(s)
+public sealed class SlotsController(ICrudService<Slot, SlotDto, SlotInput> s) : CrudController<Slot, SlotDto, SlotInput>(s)
 {
     protected override Expression<Func<Slot, bool>>? Filter() =>
         int.TryParse(Request.Query["sessionId"], out var id) ? x => x.ExamSessionId == id : null;
 }
 
 [Route("api/unavailabilities")]
-public sealed class UnavailabilitiesController(CrudService<Unavailability, UnavailabilityDto, UnavailabilityInput> s)
+public sealed class UnavailabilitiesController(ICrudService<Unavailability, UnavailabilityDto, UnavailabilityInput> s)
     : CrudController<Unavailability, UnavailabilityDto, UnavailabilityInput>(s)
 {
     protected override Expression<Func<Unavailability, bool>>? Filter() =>

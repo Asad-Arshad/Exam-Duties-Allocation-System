@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Edas.Api.Services;
 
-public sealed class RosterService(AppDbContext db, IHubContext<NotificationHub> hub)
+public sealed class RosterService(AppDbContext db, IHubContext<NotificationHub> hub) : IRosterService
 {
     public async Task<ChangeResult> Replace(int versionId, int assignmentId, int newStaffId, int actorId)
     {

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Edas.Api.Controllers;
 
 [ApiController, Route("api/my-duties"), Authorize]
-public sealed class MyDutiesController(RosterQueryService queries) : ControllerBase
+public sealed class MyDutiesController(IRosterQueryService queries) : ControllerBase
 {
     [HttpGet]
     public Task<List<RosterRowDto>> Get() => queries.MyDuties(User.StaffId());

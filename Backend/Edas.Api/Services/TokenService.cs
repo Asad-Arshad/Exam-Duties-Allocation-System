@@ -7,16 +7,14 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Edas.Api.Services;
 
-public sealed class TokenService(JwtOptions jwt)
+public sealed class TokenService(JwtOptions jwt, AuthOptions options) : ITokenService
 {
-    public static readonly TimeSpan AccessLifetime = TimeSpan.FromMinutes(15);
-    public static readonly TimeSpan RefreshLifetime = TimeSpan.FromDays(7);
 
     public string CreateAccessToken(Staff staff) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
     {
         Issuer = jwt.Issuer,
         Audience = jwt.Audience,
-        Expires = DateTime.UtcNow.Add(AccessLifetime),
+        Expires = DateTime.UtcNow.Add(options.AccessTokenLifetime),
         Claims = new Dictionary<string, object> { ["sub"] = staff.Id.ToString(CultureInfo.InvariantCulture), ["role"] = staff.Role.ToString(), ["name"] = staff.Name },
         SigningCredentials = new SigningCredentials(jwt.SigningKey, SecurityAlgorithms.HmacSha256)
     });

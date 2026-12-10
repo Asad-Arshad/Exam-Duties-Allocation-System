@@ -12,7 +12,7 @@ public interface ICrudMap<TEntity, TDto, TInput>
     void Update(TEntity entity, TInput input);
 }
 
-public sealed class CrudService<TEntity, TDto, TInput>(AppDbContext db, ICrudMap<TEntity, TDto, TInput> map)
+public sealed class CrudService<TEntity, TDto, TInput>(AppDbContext db, ICrudMap<TEntity, TDto, TInput> map) : ICrudService<TEntity, TDto, TInput>
     where TEntity : class, IEntity
 {
     private DbSet<TEntity> Set => db.Set<TEntity>();
@@ -20,7 +20,7 @@ public sealed class CrudService<TEntity, TDto, TInput>(AppDbContext db, ICrudMap
     public Task<List<TDto>> List(Expression<Func<TEntity, bool>>? filter) =>
         (filter is null ? Set : Set.Where(filter)).AsNoTracking().OrderBy(e => e.Id).Select(map.ToDto).ToListAsync();
 
-    public async Task<TDto> Get(int id) =>
+    public async Task<TDto> GetById(int id) =>
         await Set.AsNoTracking().Where(e => e.Id == id).Select(map.ToDto).SingleOrDefaultAsync() ?? throw Missing(id);
 
     public async Task<TDto> Create(TInput input)
@@ -28,14 +28,14 @@ public sealed class CrudService<TEntity, TDto, TInput>(AppDbContext db, ICrudMap
         var entity = map.Create(input);
         Set.Add(entity);
         await db.SaveChangesAsync();
-        return await Get(entity.Id);
+        return await GetById(entity.Id);
     }
 
     public async Task<TDto> Update(int id, TInput input)
     {
         map.Update(await Find(id), input);
         await db.SaveChangesAsync();
-        return await Get(id);
+        return await GetById(id);
     }
 
     public async Task Delete(int id)

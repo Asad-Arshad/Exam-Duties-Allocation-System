@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Edas.Api.Services;
 
-public sealed class RosterQueryService(AppDbContext db)
+public sealed class RosterQueryService(AppDbContext db) : IRosterQueryService
 {
     public Task<List<RosterVersionDto>> List() =>
         db.RosterVersions.AsNoTracking().OrderBy(v => v.VersionNo)

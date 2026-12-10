@@ -12,7 +12,7 @@ public sealed record LeaveRequested(int Id, string StaffName, DateOnly StartDate
 
 public sealed record LeaveDecided(int Id, LeaveStatus Status, DateOnly StartDate, DateOnly EndDate, string? DecisionNote);
 
-public sealed class LeaveService(AppDbContext db, IHubContext<NotificationHub> hub)
+public sealed class LeaveService(AppDbContext db, IHubContext<NotificationHub> hub) : ILeaveService
 {
     private static readonly Expression<Func<LeaveRequest, LeaveRequestDto>> ToDto = l => new LeaveRequestDto(
         l.Id, l.StaffId, l.Staff.Name, l.StartDate, l.EndDate, l.Reason, l.Status, l.DecisionNote, l.CreatedAt, l.DecidedAt);

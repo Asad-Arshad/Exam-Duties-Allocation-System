@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Edas.Api.Controllers;
 
 [ApiController, Route("api/rosters"), Authorize(Roles = nameof(Role.Admin))]
-public sealed class RostersController(AllocationService allocation, RosterService rosters, RosterQueryService queries) : ControllerBase
+public sealed class RostersController(IAllocationService allocation, IRosterService rosters, IRosterQueryService queries) : ControllerBase
 {
     [HttpPost("generate")]
     public Task<GenerateResult> Generate() => allocation.Generate(User.StaffId());

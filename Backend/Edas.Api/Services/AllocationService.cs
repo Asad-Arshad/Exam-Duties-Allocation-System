@@ -15,7 +15,7 @@ public sealed record VacancyInfo(int SlotId, int Missing, int Unavailable, int B
 
 public sealed record AllocationResult(List<AssignmentInfo> Assignments, List<VacancyInfo> Vacancies);
 
-public sealed class AllocationService(AppDbContext db, RosterService rosters)
+public sealed class AllocationService(AppDbContext db, IRosterService rosters) : IAllocationService
 {
     public async Task<GenerateResult> Generate(int actorId)
     {

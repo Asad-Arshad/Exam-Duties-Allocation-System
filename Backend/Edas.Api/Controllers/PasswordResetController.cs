@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace Edas.Api.Controllers;
 
 [ApiController, Route("api/auth"), AllowAnonymous]
-public sealed class PasswordResetController(PasswordResetService resets) : ControllerBase
+public sealed class PasswordResetController(IPasswordResetService resets) : ControllerBase
 {
     [HttpPost("forgot-password"), EnableRateLimiting(RateLimits.ForgotPassword)]
     public async Task<MessageResponse> ForgotPassword(ForgotPasswordRequest request)

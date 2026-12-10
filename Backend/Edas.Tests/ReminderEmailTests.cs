@@ -71,7 +71,7 @@ public class ReminderEmailTests
     public async Task The_worker_survives_a_failing_tick()
     {
         var services = new ServiceCollection()
-            .AddScoped<ReminderService>(_ => throw new InvalidOperationException("Table 'edas.DutyReminders' doesn't exist"))
+            .AddScoped<IReminderService>(_ => throw new InvalidOperationException("Table 'edas.DutyReminders' doesn't exist"))
             .BuildServiceProvider();
         var worker = new ReminderWorker(services.GetRequiredService<IServiceScopeFactory>(), ReminderPlannerTests.Options,
             new FakeTime(new DateTimeOffset(2030, 3, 5, 3, 15, 0, TimeSpan.Zero)), NullLogger<ReminderWorker>.Instance);

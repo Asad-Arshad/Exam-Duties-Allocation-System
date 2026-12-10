@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Edas.Api.Services;
 
-public sealed class SessionService(AppDbContext db)
+public sealed class SessionService(AppDbContext db) : ISessionService
 {
     // A session that any roster, vacancy, change log or reminder refers to is kept for history and only flagged
     // IsDeleted (the query filter then hides it everywhere); a session nothing refers to is removed for real.

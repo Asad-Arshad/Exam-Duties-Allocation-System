@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Edas.Api.Controllers;
 
 [ApiController, Route("api/leave-requests")]
-public sealed class LeaveRequestsController(LeaveService leave) : ControllerBase
+public sealed class LeaveRequestsController(ILeaveService leave) : ControllerBase
 {
     [HttpGet("mine"), Authorize(Roles = nameof(Role.Faculty))]
     public Task<List<LeaveRequestDto>> Mine() => leave.Mine(User.StaffId());
