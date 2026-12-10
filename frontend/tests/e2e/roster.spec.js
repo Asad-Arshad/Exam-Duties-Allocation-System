@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { ADMIN, login } from './helpers'
+import { ADMIN, login, toast } from './helpers'
 
 const FATIMA = { email: 'fatima@edas.test', password: 'Faculty@123' }
 
@@ -23,9 +23,9 @@ test('full roster workflow with live notification', async ({ page, browser }) =>
     await page.getByLabel('Faculty member').selectOption({ label: 'Ali Raza' })
     await expect(rows).toHaveCount(3)
     await page.getByLabel('Faculty member').selectOption({ label: 'All faculty' })
-    await page.getByLabel('Date').fill('2030-03-04')
+    await page.getByRole('textbox', { name: 'Date', exact: true }).fill('2030-03-04')
     await expect(rows).toHaveCount(8)
-    await page.getByLabel('Date').fill('')
+    await page.getByRole('textbox', { name: 'Date', exact: true }).fill('')
     await page.getByLabel('Room').selectOption({ label: 'Main Hall' })
     await expect(rows).toHaveCount(8)
     await page.getByLabel('Room').selectOption({ label: 'All rooms' })
@@ -83,7 +83,7 @@ test('full roster workflow with live notification', async ({ page, browser }) =>
     await page.getByLabel('New faculty member').selectOption({ label: 'Fatima Noor' })
     await page.getByRole('dialog').getByRole('button', { name: 'Replace' }).click()
     await expect(alert).toContainText(/version \d+ created/)
-    await expect(faculty.locator('.toast')).toContainText('changed your duties')
+    await expect(toast(faculty, 'changed your duties')).toBeVisible()
     await expect(faculty.getByTestId('duty-card')).toHaveCount(3)
   })
 

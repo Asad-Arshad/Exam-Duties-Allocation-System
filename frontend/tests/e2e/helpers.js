@@ -23,6 +23,9 @@ export async function fill(page, values) {
 
 export const row = (page, text) => page.getByRole('row').filter({ hasText: text })
 
+// One notification by its text: earlier toasts may still be on screen.
+export const toast = (page, text) => page.locator('.toast').filter({ hasText: text })
+
 // Deletes through the confirm dialog; a refused delete leaves the dialog open with the API message.
 export async function remove(page, text) {
   await row(page, text).getByRole('button', { name: 'Delete' }).click()
