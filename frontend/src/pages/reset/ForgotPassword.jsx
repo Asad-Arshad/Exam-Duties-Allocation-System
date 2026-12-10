@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { Alert, Form } from 'react-bootstrap'
 import { ArrowLeft, CircleAlert, Mail, MailCheck, Send } from 'lucide-react'
 import { requestReset, resetFailureText } from '../../api/passwordReset'
-import { BrandMark } from '../../components/shell/Brand'
 import Button from '../../components/ui/Button'
 import Field from '../../components/ui/Field'
 import usePageTitle from '../../hooks/usePageTitle'
@@ -72,7 +71,6 @@ export default function ForgotPassword() {
             </ResultState>
           ) : (
             <>
-              <BrandMark />
               <h1 className="signin-title">Forgot password?</h1>
               <p className="signin-sub">Enter the email you sign in with and we&apos;ll send you a link to choose a new password.</p>
               <Form onSubmit={submit} noValidate>

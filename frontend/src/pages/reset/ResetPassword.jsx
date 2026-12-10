@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, CircleCheck, Link2Off, RotateCw, WifiOff } from 'lucide-react'
 import { isInvalidLink, validateResetToken } from '../../api/passwordReset'
 import { useAuth } from '../../auth/useAuth'
-import { BrandMark } from '../../components/shell/Brand'
 import Button from '../../components/ui/Button'
 import Skeleton from '../../components/ui/Skeleton'
 import { useToast } from '../../components/ui/useToast'
@@ -63,7 +62,6 @@ export default function ResetPassword() {
     ),
     ready: (
       <>
-        <BrandMark />
         <h1 className="signin-title">Choose a new password</h1>
         <p className="signin-sub">Pick a password you have not used for EDAS before.</p>
         <ResetForm token={token} onInvalid={() => setStatus('invalid')} onDone={finish} />
