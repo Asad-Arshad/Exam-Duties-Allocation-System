@@ -13,7 +13,6 @@
   --app-accent-soft: #e7e9f6;
   --app-ring: rgba(52, 66, 168, 0.32);
   --app-marigold: #e9a23b;
-  --app-grid: rgba(26, 30, 44, 0.045);
   --app-success: #157347;
   --app-success-soft: #e3f6ec;
   --app-warning: #8a5300;
@@ -40,7 +39,6 @@
   --app-accent-text: #aab4ff;
   --app-accent-soft: rgba(170, 180, 255, 0.14);
   --app-ring: rgba(170, 180, 255, 0.45);
-  --app-grid: rgba(237, 233, 223, 0.035);
   --app-success: #5fd39a;
   --app-success-soft: rgba(95, 211, 154, 0.14);
   --app-warning: #f5c058;
@@ -81,11 +79,9 @@
   --app-sidebar-collapsed: 72px;
 }
 
-/* Exam-paper ground: a faint ruled grid under everything. */
+/* Plain page ground (the ruled grid was removed). */
 body {
   background-color: var(--app-bg);
-  background-image: linear-gradient(var(--app-grid) 1px, transparent 1px), linear-gradient(90deg, var(--app-grid) 1px, transparent 1px);
-  background-size: 28px 28px;
   color: var(--app-text);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -423,7 +419,7 @@ h1, .display-font { font-family: var(--font-display); font-weight: 700; letter-s
 .iq-sub { font-size: 0.72rem; color: #b9c0e4; }
 .iq-icon-btn { border: 0; background: transparent; color: #d7dbf3; width: 2rem; height: 2rem; border-radius: 0.5rem; display: inline-flex; align-items: center; justify-content: center; transition: background-color var(--app-ease); }
 .iq-icon-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
-.iq-list { flex: 1; overflow-y: auto; padding: 1rem 0.9rem; display: flex; flex-direction: column; gap: 0.75rem; background-image: linear-gradient(var(--app-grid) 1px, transparent 1px), linear-gradient(90deg, var(--app-grid) 1px, transparent 1px); background-size: 24px 24px; }
+.iq-list { flex: 1; overflow-y: auto; padding: 1rem 0.9rem; display: flex; flex-direction: column; gap: 0.75rem; }
 .iq-msg { display: flex; gap: 0.5rem; align-items: flex-end; animation: rise 260ms ease both; }
 .iq-msg.from-me { justify-content: flex-end; }
 .iq-avatar { width: 1.7rem; height: 1.7rem; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--app-accent); color: #fff; }
@@ -660,59 +656,73 @@ h1, .display-font { font-family: var(--font-display); font-weight: 700; letter-s
 .drawer-link { display: inline-flex; align-items: center; gap: 0.35rem; padding-top: 0.5rem; font-size: 0.85rem; font-weight: 600; text-decoration: none; }
 
 /* Sign-in page: brand panel (55%) and form panel (45%); stacks below 1024px. */
-.signin { display: grid; grid-template-columns: 55fr 45fr; min-height: 100vh; min-height: 100dvh; }
-.brand-panel { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; gap: clamp(1rem, 3vh, 2rem); padding: clamp(1.75rem, 4vh, 2.75rem) clamp(1.75rem, 4vw, 3.5rem); color: var(--app-on-dark);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--app-accent) 38%, var(--app-sidebar)), var(--app-sidebar) 65%); }
-.brand-panel::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image: radial-gradient(color-mix(in srgb, var(--app-sidebar-text) 22%, transparent) 1px, transparent 1.2px); background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse 80% 70% at 30% 35%, var(--app-sidebar) 20%, transparent 75%); }
-.brand-glow { position: absolute; inset: -20%; z-index: -2; pointer-events: none;
-  background: radial-gradient(38% 34% at 22% 28%, color-mix(in srgb, var(--app-accent) 55%, transparent), transparent 70%), radial-gradient(30% 30% at 82% 18%, color-mix(in srgb, var(--app-marigold) 28%, transparent), transparent 70%);
-  animation: brand-drift 22s ease-in-out infinite alternate; }
-@keyframes brand-drift { to { transform: translate3d(4%, -3%, 0) scale(1.08); } }
+/* Sign-in frame: navy brand half with the live allocation board on the left, the app's cream ground on the right. */
+.signin { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; min-height: 100dvh; }
+.brand-panel { display: flex; flex-direction: column; gap: clamp(1rem, 3vh, 2rem); padding: clamp(1.75rem, 5vh, 2.75rem) clamp(1.75rem, 4vw, 3.5rem); color: var(--app-on-dark);
+  background: radial-gradient(60% 45% at 15% 5%, color-mix(in srgb, var(--app-accent) 45%, transparent), transparent 70%), linear-gradient(165deg, color-mix(in srgb, var(--app-accent) 22%, var(--app-sidebar)), var(--app-sidebar) 55%, #0c1126); }
 .brand-top { display: flex; align-items: center; gap: 0.65rem; white-space: nowrap; }
 .brand-tagline { display: none; margin: 0; color: var(--app-sidebar-text); font-size: 0.95rem; }
 .brand-foot { margin-top: auto; font-size: 0.8rem; color: var(--app-sidebar-text); }
-
-.signin-main { position: relative; display: flex; align-items: center; justify-content: center; padding: clamp(1.5rem, 5vh, 3rem) clamp(1rem, 4vw, 2.5rem); }
+.signin-main { position: relative; display: flex; align-items: center; justify-content: center; padding: clamp(1.5rem, 5vh, 3rem) clamp(1rem, 4vw, 2.5rem); background: var(--app-bg); }
 .btn.signin-theme { position: absolute; top: 1rem; right: 1rem; }
-.signin-card-wrap { width: 100%; max-width: 420px; }
-.signin-card { width: 100%; padding: clamp(1.5rem, 4vh, 2.25rem) clamp(1.25rem, 3vw, 2rem); border-radius: var(--app-radius); background: var(--app-surface); border: 1px solid var(--app-border); box-shadow: var(--app-shadow); }
-.signin-title { font-size: 1.85rem; margin: 0 0 0.25rem; }
+.btn.signin-theme svg { transition: transform 300ms ease; }
+.btn.signin-theme:hover svg { transform: rotate(25deg); }
+.signin-card-wrap { width: 100%; max-width: 410px; }
+.signin-card { width: 100%; }
+.signin-title { font-size: 2.1rem; margin: 0 0 0.3rem; }
 
 @media (max-width: 1023.98px) {
   .signin { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .brand-panel { gap: 0.6rem; padding: 1.25rem 1.25rem 1.4rem; }
   .brand-tagline { display: block; }
   .brand-foot { display: none; }
-  .signin-main { align-items: flex-start; padding: 1.5rem 1rem 2.5rem; }
+  .signin-main { align-items: flex-start; padding: 2rem 1.25rem 2.5rem; }
   .btn.signin-theme { position: fixed; z-index: 2; }
 }
-@media (prefers-reduced-motion: reduce) { .brand-glow { animation: none; } }
 .enter { animation: signin-enter 400ms ease-out both; animation-delay: var(--d, 0ms); }
 @keyframes signin-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.brand-body { margin: auto 0; max-width: 560px; }
-.brand-headline { font-family: var(--font-display); font-size: clamp(2rem, min(3.6vw, 5.4vh), 3.15rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 0.9rem; }
-.brand-lede { max-width: 46ch; margin: 0 0 clamp(1.25rem, 3.5vh, 2rem); font-size: 1.02rem; line-height: 1.55; color: var(--app-sidebar-text); }
-.preview { max-width: 460px; padding: 0.9rem; border-radius: var(--app-radius); background: var(--app-surface); border: 1px solid var(--app-border); box-shadow: var(--app-shadow-lg); color: var(--app-text); }
-@keyframes preview-float { 50% { transform: translateY(-4px); } }
-.preview-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; font-size: 0.78rem; font-weight: 600; color: var(--app-muted); }
-.preview-live { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--app-success); }
-.preview-live i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--app-success); box-shadow: 0 0 0 3px var(--app-success-soft); animation: pulse 1.6s ease-in-out infinite; }
-.preview-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; animation: preview-float 7s ease-in-out infinite; }
-.preview-rows li { display: grid; grid-template-columns: auto 4.2rem 1fr auto; align-items: center; gap: 0.7rem; padding: 0.45rem 0.6rem; border-radius: 0.6rem; background: var(--app-surface-2); font-size: 0.82rem; }
-.preview-rows li.is-live { animation: row-live 2.8s ease-in-out infinite; }
-@keyframes row-live { 0%, 100% { box-shadow: inset 0 0 0 1px transparent; } 50% { background: color-mix(in srgb, var(--app-marigold) 16%, var(--app-surface-2)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-marigold) 55%, transparent); } }
-.preview-course { font-family: var(--font-figures); font-weight: 600; }
-.preview-meta { color: var(--app-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brand-features { list-style: none; margin: clamp(1.25rem, 3.5vh, 2rem) 0 0; padding: 0; display: grid; gap: 0.6rem; }
-.brand-features li { display: flex; align-items: center; gap: 0.7rem; font-size: 0.92rem; }
-.brand-feature-icon { width: 2rem; height: 2rem; border-radius: 0.6rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--app-marigold); background: color-mix(in srgb, var(--app-marigold) 14%, transparent); border: 1px solid color-mix(in srgb, var(--app-marigold) 28%, transparent); }
-@media (min-width: 1024px) and (max-height: 760px) { .brand-lede { display: none; } }
-@media (min-width: 1024px) and (max-height: 660px) { .brand-features { display: none; } }
+.brand-body { margin: auto 0; max-width: 600px; }
+.brand-headline { font-family: var(--font-display); font-size: clamp(2rem, min(3.3vw, 5.4vh), 2.9rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.01em; margin: 0 0 0.8rem; }
+.brand-headline em { font-style: normal; color: var(--app-marigold); }
+.brand-lede { max-width: 46ch; margin: 0 0 clamp(1.25rem, 3.5vh, 1.9rem); font-size: 1rem; line-height: 1.6; color: var(--app-sidebar-text); }
+/* Live allocation board. */
+.alloc { padding: 1.1rem; border-radius: 1.1rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
+.alloc-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.85rem; font-size: 0.8rem; color: var(--app-sidebar-text); }
+.alloc-live { display: inline-flex; align-items: center; gap: 0.45rem; color: #5ee3a0; font-weight: 600; white-space: nowrap; }
+.alloc-live i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #5ee3a0; animation: alloc-ping 1.6s infinite; }
+@keyframes alloc-ping { 0% { box-shadow: 0 0 0 0 rgba(94, 227, 160, 0.6); } 70%, 100% { box-shadow: 0 0 0 8px rgba(94, 227, 160, 0); } }
+.alloc-grid { display: grid; grid-template-columns: 5.6rem repeat(3, 1fr); gap: 0.5rem; font-size: 0.75rem; }
+.alloc-room { text-align: center; font-weight: 600; color: var(--app-sidebar-text); padding: 0.2rem 0; }
+.alloc-session { display: flex; flex-direction: column; justify-content: center; font-weight: 600; color: var(--app-sidebar-text); }
+.alloc-session small { font-weight: 400; opacity: 0.7; font-size: 0.68rem; }
+.alloc-cell { min-height: 3.9rem; padding: 0.45rem; border: 1px dashed rgba(255, 255, 255, 0.16); border-radius: 0.75rem; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.3rem; transition: background-color 300ms ease, border-color 300ms ease; }
+.alloc-cell.is-full { border-style: solid; border-color: rgba(94, 227, 160, 0.45); background: rgba(94, 227, 160, 0.07); }
+.alloc-person { position: relative; display: inline-flex; animation: alloc-pop 450ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.alloc-person .avatar { box-shadow: 0 0 0 2px var(--app-sidebar); }
+.alloc-person:hover::after { content: attr(data-name); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 2; padding: 0.2rem 0.5rem; border-radius: 0.4rem; background: #fff; color: #111; font-size: 0.7rem; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.5); }
+@keyframes alloc-pop { from { opacity: 0; transform: scale(0) translateY(10px); } }
+.alloc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-top: 0.85rem; }
+.alloc-stats div { padding: 0.6rem 0.75rem; border-radius: 0.75rem; background: rgba(255, 255, 255, 0.05); }
+.alloc-stats b { display: block; font-family: var(--font-figures); font-size: 1.35rem; color: #fff; }
+.alloc-stats span { font-size: 0.72rem; color: var(--app-sidebar-text); }
+@media (min-width: 1024px) and (max-height: 700px) { .brand-lede, .alloc-stats { display: none; } }
 @media (max-width: 1023.98px) { .brand-body { display: none; } }
-@media (prefers-reduced-motion: reduce) { .enter, .preview-rows, .preview-rows li.is-live, .preview-live i { animation: none; } }
-.signin-card .brand-mark { margin-bottom: 1rem; }
+/* Floating labels on the sign-in screens: the label sits in the field and rises on focus or once there is a value. */
+.signin-main .form-group, .signin-main .mb-1 { position: relative; }
+.signin-main .form-label { position: absolute; left: 2.7rem; top: 1.65rem; z-index: 3; transform: translateY(-50%); margin: 0; font-size: 0.95rem; font-weight: 500; color: var(--app-muted); pointer-events: none; transition: top 180ms ease, font-size 180ms ease, color 180ms ease; }
+.signin-main :is(.form-group, .mb-1):has(.form-control:focus, .form-control:not(:placeholder-shown)) .form-label { top: 0.62rem; font-size: 0.7rem; font-weight: 650; letter-spacing: 0.02em; color: var(--app-accent-text); }
+.signin-main .input-icon .form-control { height: 3.3rem; padding-top: 1.15rem; padding-left: 2.7rem; border-width: 1.5px; border-radius: 0.8rem; }
+.signin-main .input-icon > svg { left: 1rem; transition: color var(--app-ease); }
+.signin-main .input-icon:focus-within > svg { color: var(--app-accent-text); }
+.signin-main .form-control::placeholder { opacity: 0; transition: opacity 180ms ease; }
+.signin-main .form-control:focus::placeholder { opacity: 0.55; }
+.signin-main .form-control:focus { box-shadow: 0 0 0 4px var(--app-ring); }
+/* Sign-in button: lift and a light sweep on hover. */
+.signin-main .btn-primary.w-100 { position: relative; overflow: hidden; height: 3.2rem; border-radius: 0.8rem; font-size: 1rem; }
+.signin-main .btn-primary.w-100::before { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent); transform: skewX(-20deg); transition: left 600ms ease; }
+.signin-main .btn-primary.w-100:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 28px -12px var(--app-accent); }
+.signin-main .btn-primary.w-100:hover:not(:disabled)::before { left: 120%; }
+@media (prefers-reduced-motion: reduce) { .enter, .alloc-person, .alloc-live i { animation: none; } .signin-main .btn-primary.w-100::before { display: none; } }
 .signin-sub { margin: 0 0 1.5rem; color: var(--app-muted); }
 .signin-card fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .signin-password.form-control { padding-right: 2.5rem; background-image: none; }

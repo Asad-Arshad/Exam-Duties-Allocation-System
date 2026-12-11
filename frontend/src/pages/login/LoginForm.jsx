@@ -4,7 +4,6 @@ import { Alert, Form } from 'react-bootstrap'
 import { ArrowRight, CircleAlert, Mail } from 'lucide-react'
 import { homeFor, useAuth } from '../../auth/useAuth'
 import { errorMessage } from '../../api/errors'
-import { BrandMark } from '../../components/shell/Brand'
 import Button from '../../components/ui/Button'
 import Field from '../../components/ui/Field'
 import PasswordField from './PasswordField'
@@ -66,7 +65,6 @@ export default function LoginForm() {
     // Entrance animation on the wrapper, shake on the card: removing the shake must not replay the entrance.
     <div className="signin-card-wrap enter" style={{ '--d': '120ms' }}>
       <div className={`signin-card ${shake ? 'is-shaking' : ''}`} data-tour="login-form" onAnimationEnd={() => setShake(false)}>
-        <BrandMark />
         <h1 className="signin-title">Welcome back</h1>
         <p className="signin-sub">Sign in to manage or view exam duties</p>
         <Form onSubmit={submit} noValidate>
