@@ -18,6 +18,7 @@ test('admin lands on the dashboard with live counts', async ({ page }) => {
   await login(page, ADMIN)
   await expect(page).toHaveURL(/\/admin$/)
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+  await page.getByRole('complementary').hover() // the sidebar is a rail; names show when it opens
   await expect(page.getByText('Signed in as Admin')).toBeVisible()
   await expect(page.getByTestId('stat-card').filter({ hasText: 'Faculty' }).locator('.stat-value')).not.toHaveText('0')
 })

@@ -54,7 +54,9 @@ npm run dev        # http://localhost:5173 (forwards /api and /hubs to the API o
 - Automatic:
   - `dotnet test` inside `Backend` (unit tests, no database needed)
   - `bash Backend/scripts/smoke.sh` (API running; end-to-end API checks). Run these against a separate test database, never the demo database `edas`.
-  - `npx playwright test` inside `frontend` (API and dev server running; browser tests in Microsoft Edge)
+  - `npm run test:e2e` inside `frontend` (browser tests in Microsoft Edge). Nothing needs to be running: it starts its own API on port 5081 and site on 5174
+    with a new `edas_e2e_<time>` database, sends no real email, and drops the database at the end (`E2E_KEEP_DB=1` keeps it).
+    Ports 5081 and 5174 must be free. Other SQL Server: set `E2E_SQL_SERVER`.
 
 ## API notes
 - Base URL `http://localhost:5080/api`; send `Authorization: Bearer <accessToken>`.

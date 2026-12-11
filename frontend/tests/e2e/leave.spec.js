@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { ADMIN, login } from './helpers'
+import { ADMIN, ALI, login, toast } from './helpers'
 
-const API = 'http://localhost:5080/api'
-const ALI = { email: 'ali@edas.test', password: 'Faculty@123' }
+// Relative to the test site, so set-up calls reach the same throwaway back end as the browser.
+const API = '/api'
 
 // A different far-future day on every run, so leftovers from earlier runs never overlap.
 const runDay = (offset) => new Date(Date.UTC(2032, 0, 1) + ((Date.now() / 1000 | 0) % 3000 + offset) * 86_400_000).toISOString().slice(0, 10)
@@ -66,7 +66,7 @@ test('admin rejects with a note and faculty see it live', async ({ page, browser
   await admin.getByLabel('Note for the faculty member (optional)').fill('Exam week')
   await admin.getByRole('dialog').getByRole('button', { name: 'Reject' }).click()
   await expect(admin.getByText(/Leave rejected for/)).toBeVisible()
-  await expect(page.locator('.toast')).toContainText('was rejected. Note: Exam week')
+  await expect(toast(page, 'was rejected. Note: Exam week')).toBeVisible()
   await expect(row).toContainText('Rejected')
   await expect(row).toContainText('Exam week')
 })
@@ -90,7 +90,7 @@ test('demo: request, live toast, approve, affected duties, replace, live duty ch
   })
 
   await test.step('admin gets a live toast and the pending badge', async () => {
-    await expect(admin.locator('.toast')).toContainText(`${leaver.name} requested leave for ${leaver.date}.`)
+    await expect(toast(admin, `${leaver.name} requested leave for ${leaver.date}.`)).toBeVisible()
     await expect(admin.getByTestId('pending-badge')).toBeVisible()
   })
 
@@ -100,7 +100,7 @@ test('demo: request, live toast, approve, affected duties, replace, live duty ch
     const dialog = admin.getByRole('dialog')
     await expect(dialog).toContainText('Duties affected by this leave')
     await expect(dialog).toContainText(leaver.date)
-    await expect(page.locator('.toast')).toContainText('was approved')
+    await expect(toast(page, 'was approved')).toBeVisible()
     await dialog.getByRole('button', { name: 'Go to roster' }).click()
   })
 
@@ -124,6 +124,6 @@ test('demo: request, live toast, approve, affected duties, replace, live duty ch
   })
 
   await test.step('faculty get the live duty change', async () => {
-    await expect(page.locator('.toast').filter({ hasText: 'changed your duties' })).toBeVisible()
+    await expect(toast(page, 'changed your duties')).toBeVisible()
   })
 })

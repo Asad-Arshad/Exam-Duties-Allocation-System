@@ -9,4 +9,7 @@ public sealed class EmailOptions
     public string? Password { get; init; }
     public string? From { get; init; }
     public string FromName { get; init; } = "EDAS";
+
+    // Development only: write every email to the outbox folder even when SMTP is configured (used by the e2e tests).
+    public bool UseOutbox { get; init; }
 }

@@ -23,6 +23,9 @@ const contentSecurityPolicy = {
 }
 
 // The dev server forwards API and SignalR calls to the back end, so the browser never makes a cross-origin request.
+// EDAS_API_URL points it at another back end (the e2e tests use their own on port 5081).
+const apiUrl = process.env.EDAS_API_URL ?? 'http://localhost:5080'
+
 export default defineConfig({
   plugins: [react(), contentSecurityPolicy],
   // '@/...' means 'src/...', so imports do not depend on how deep a file sits (see jsconfig.json for the editor).
@@ -46,8 +49,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:5080',
-      '/hubs': { target: 'http://localhost:5080', ws: true },
+      '/api': apiUrl,
+      '/hubs': { target: apiUrl, ws: true },
     },
   },
 })

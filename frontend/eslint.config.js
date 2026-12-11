@@ -36,4 +36,9 @@ export default [
       ],
     },
   },
+  // Config files and Playwright tests run in Node, not the browser.
+  {
+    files: ['*.config.js', 'tests/**/*.js'],
+    languageOptions: { globals: globals.node },
+  },
 ]
