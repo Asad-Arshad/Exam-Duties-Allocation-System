@@ -6,12 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Edas.Api.Services;
 
-public sealed class AuthService(AppDbContext db, TokenService tokens, IPasswordHasher<Staff> hasher)
+public sealed class AuthService(AppDbContext db, ITokenService tokens, IPasswordHasher<Staff> hasher, AuthOptions options) : IAuthService
 {
-    public const int MaxFailedLogins = 5;
-    public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
-    // A rotated token presented again this soon is treated as a race between tabs, not as theft.
-    private static readonly TimeSpan ReuseGrace = TimeSpan.FromSeconds(30);
     private static readonly Staff Nobody = new();
     private static readonly string NobodyHash = new PasswordHasher<Staff>().HashPassword(Nobody, Guid.NewGuid().ToString());
 
@@ -30,7 +26,7 @@ public sealed class AuthService(AppDbContext db, TokenService tokens, IPasswordH
         if (hasher.VerifyHashedPassword(staff, staff.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
         {
             staff.FailedLogins++;
-            if (staff.FailedLogins >= MaxFailedLogins) (staff.FailedLogins, staff.LockoutEnd) = (0, now.Add(LockoutDuration));
+            if (staff.FailedLogins >= options.MaxFailedLogins) (staff.FailedLogins, staff.LockoutEnd) = (0, now.Add(options.LockoutDuration));
             await db.SaveChangesAsync();
             throw InvalidLogin();
         }
@@ -47,7 +43,7 @@ public sealed class AuthService(AppDbContext db, TokenService tokens, IPasswordH
         if (stored.RevokedAt is not null)
         {
             // A token that was already rotated is being replayed: end every session of this user.
-            if (now - stored.RevokedAt > ReuseGrace) await RevokeAll(stored.StaffId, now);
+            if (now - stored.RevokedAt > options.RefreshReuseGrace) await RevokeAll(stored.StaffId, now);
             throw InvalidRefresh();
         }
         if (stored.ExpiresAt <= now) throw InvalidRefresh();
@@ -65,7 +61,7 @@ public sealed class AuthService(AppDbContext db, TokenService tokens, IPasswordH
         await db.SaveChangesAsync();
     }
 
-    private Task RevokeAll(int staffId, DateTime now) =>
+    private Task<int> RevokeAll(int staffId, DateTime now) =>
         db.RefreshTokens.Where(t => t.StaffId == staffId && t.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now));
 
     private async Task<TokenPair> Issue(Staff staff)
@@ -74,7 +70,7 @@ public sealed class AuthService(AppDbContext db, TokenService tokens, IPasswordH
         // Housekeeping: expired tokens, and rotated ones older than a day (kept that long for replay detection).
         await db.RefreshTokens.Where(t => t.StaffId == staff.Id && (t.ExpiresAt < now || t.RevokedAt < now.AddDays(-1))).ExecuteDeleteAsync();
         var refresh = TokenService.CreateRefreshToken();
-        db.RefreshTokens.Add(new RefreshToken { StaffId = staff.Id, TokenHash = TokenService.Hash(refresh), ExpiresAt = now.Add(TokenService.RefreshLifetime) });
+        db.RefreshTokens.Add(new RefreshToken { StaffId = staff.Id, TokenHash = TokenService.Hash(refresh), ExpiresAt = now.Add(options.RefreshTokenLifetime) });
         await db.SaveChangesAsync();
         return new TokenPair(tokens.CreateAccessToken(staff), refresh);
     }

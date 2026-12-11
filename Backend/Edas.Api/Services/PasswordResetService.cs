@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Edas.Api.Services;
 
 public sealed class PasswordResetService(
-    AppDbContext db, IPasswordHasher<Staff> hasher, EmailQueue emails, PasswordResetOptions options, PartitionedRateLimiter<string> perEmail)
+    AppDbContext db, IPasswordHasher<Staff> hasher, EmailQueue emails, PasswordResetOptions options, PartitionedRateLimiter<string> perEmail) : IPasswordResetService
 {
     // Unknown emails return normally, so the caller sends the same response either way.
     public async Task RequestReset(string email)
@@ -68,7 +68,7 @@ public sealed class PasswordResetService(
         return await db.PasswordResetTokens.Include(t => t.Staff).SingleOrDefaultAsync(t => t.TokenHash == hash);
     }
 
-    private Task InvalidateUnused(int staffId, DateTime now) =>
+    private Task<int> InvalidateUnused(int staffId, DateTime now) =>
         db.PasswordResetTokens.Where(t => t.StaffId == staffId && t.UsedAt == null).ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, now));
 
     private static ValidationException InvalidLink() => new("This link is invalid or has expired.");

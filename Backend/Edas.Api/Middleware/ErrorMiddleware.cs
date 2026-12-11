@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Edas.Api.Middleware;
 
-public sealed class ErrorMiddleware(RequestDelegate next, ILogger<ErrorMiddleware> logger)
+public sealed partial class ErrorMiddleware(RequestDelegate next, ILogger<ErrorMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context)
     {
@@ -13,7 +13,7 @@ public sealed class ErrorMiddleware(RequestDelegate next, ILogger<ErrorMiddlewar
         catch (Exception ex)
         {
             var (status, body) = Map(ex);
-            if (status == StatusCodes.Status500InternalServerError) logger.LogError(ex, "Unhandled error");
+            if (status == StatusCodes.Status500InternalServerError) LogUnhandled(logger, ex);
             context.Response.StatusCode = status;
             await context.Response.WriteAsJsonAsync(body);
         }
@@ -31,4 +31,7 @@ public sealed class ErrorMiddleware(RequestDelegate next, ILogger<ErrorMiddlewar
     };
 
     private static ProblemDetails Problem(int status, string title) => new() { Status = status, Title = title };
+
+    [LoggerMessage(EventId = 3001, Level = LogLevel.Error, Message = "Unhandled error")]
+    private static partial void LogUnhandled(ILogger logger, Exception exception);
 }

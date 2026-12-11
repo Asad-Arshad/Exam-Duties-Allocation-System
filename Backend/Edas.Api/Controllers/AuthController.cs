@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace Edas.Api.Controllers;
 
 [ApiController, Route("api/auth"), AllowAnonymous]
-public sealed class AuthController(AuthService auth, IWebHostEnvironment env) : ControllerBase
+public sealed class AuthController(IAuthService auth, IWebHostEnvironment env) : ControllerBase
 {
     public const string RefreshCookie = "edas_refresh";
 

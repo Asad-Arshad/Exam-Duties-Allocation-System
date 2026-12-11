@@ -7,14 +7,14 @@ using Microsoft.AspNetCore.Mvc;
 namespace Edas.Api.Controllers;
 
 [ApiController, Authorize(Roles = nameof(Role.Admin))]
-public abstract class CrudController<TEntity, TDto, TInput>(CrudService<TEntity, TDto, TInput> service) : ControllerBase
+public abstract class CrudController<TEntity, TDto, TInput>(ICrudService<TEntity, TDto, TInput> service) : ControllerBase
     where TEntity : class, IEntity
 {
     [HttpGet]
     public Task<List<TDto>> List() => service.List(Filter());
 
     [HttpGet("{id:int}")]
-    public Task<TDto> Get(int id) => service.Get(id);
+    public Task<TDto> Get(int id) => service.GetById(id);
 
     [HttpPost]
     public async Task<ObjectResult> Create(TInput input) => StatusCode(StatusCodes.Status201Created, await service.Create(input));

@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace Edas.Api.Controllers;
 
 [ApiController, Route("api/reminders"), Authorize(Roles = nameof(Role.Admin))]
-public sealed class RemindersController(ReminderService reminders, IWebHostEnvironment env) : ControllerBase
+public sealed class RemindersController(IReminderService reminders, IWebHostEnvironment env) : ControllerBase
 {
     [HttpGet]
     public Task<ReminderPage> List([FromQuery] ReminderQuery query, CancellationToken ct) => reminders.List(query, ct);

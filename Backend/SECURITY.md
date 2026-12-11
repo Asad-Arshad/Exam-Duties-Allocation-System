@@ -36,6 +36,9 @@ Generate a key, for example: `python -c "import secrets,base64;print(base64.b64e
 | CSV export | Cells starting with `= + - @` are prefixed so spreadsheets do not run them as formulas |
 | Web app | Access token kept in memory only; no raw HTML rendering; a Content-Security-Policy is added to production builds |
 
+## Configurable limits
+The sign-in limits above are the defaults. They live in the `Auth` section of `appsettings.json` (`MaxFailedLogins`, `LockoutMinutes`, `RefreshReuseGraceSeconds`, `AccessTokenMinutes`, `RefreshTokenDays`) and can be overridden per environment, for example `Auth__LockoutMinutes=30`. Invalid values (zero, negative, or a refresh token shorter than the access token) stop the API at startup. Rate limits are under `RateLimit`, password-reset links under `PasswordReset`.
+
 ## Deployment notes
 - Behind a reverse proxy, enable forwarded headers so rate limiting sees real client IPs.
 - Test data is seeded only in Development; never run production with `ASPNETCORE_ENVIRONMENT=Development`.

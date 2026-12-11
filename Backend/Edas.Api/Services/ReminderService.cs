@@ -11,7 +11,7 @@ using Microsoft.Data.SqlClient;
 namespace Edas.Api.Services;
 
 public sealed partial class ReminderService(AppDbContext db, ReminderOptions options, IEnumerable<IEmailSender> senders,
-    IHubContext<NotificationHub> hub, TimeProvider time, ILogger<ReminderService> logger)
+    IHubContext<NotificationHub> hub, TimeProvider time, ILogger<ReminderService> logger) : IReminderService
 {
     private readonly IEmailSender? sender = senders.SingleOrDefault();
 
@@ -83,7 +83,7 @@ public sealed partial class ReminderService(AppDbContext db, ReminderOptions opt
         try { await sender.SendAsync(ReminderEmail.Compose(sample, options.FinalOffset, false, options.MyDutiesUrl), ct); }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogWarning("Test reminder failed: {Error}", ShortError(ex));
+            LogTestFailed(logger, ShortError(ex));
             throw new RuleException("The test email could not be sent. Check the server's email settings.");
         }
     }
@@ -130,7 +130,7 @@ public sealed partial class ReminderService(AppDbContext db, ReminderOptions opt
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             (row.Status, row.LastError) = (ReminderStatus.Failed, ShortError(ex));
-            logger.LogWarning("Duty reminder {Id} failed: {Error}", row.Id, row.LastError);
+            LogReminderFailed(logger, row.Id, row.LastError);
         }
         row.AttemptCount++;
         await db.SaveChangesAsync(ct);
@@ -168,6 +168,12 @@ public sealed partial class ReminderService(AppDbContext db, ReminderOptions opt
         var text = $"{ex.GetType().Name}: {EmailAddress().Replace(ex.Message.ReplaceLineEndings(" "), "[address]")}";
         return text.Length <= 200 ? text : text[..200];
     }
+
+    [LoggerMessage(EventId = 2101, Level = LogLevel.Warning, Message = "Test reminder failed: {Error}")]
+    private static partial void LogTestFailed(ILogger logger, string error);
+
+    [LoggerMessage(EventId = 2102, Level = LogLevel.Warning, Message = "Duty reminder {Id} failed: {Error}")]
+    private static partial void LogReminderFailed(ILogger logger, int id, string? error);
 
     [GeneratedRegex(@"\S+@\S+")]
     private static partial Regex EmailAddress();
