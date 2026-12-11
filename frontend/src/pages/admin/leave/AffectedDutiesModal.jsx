@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom'
 import { Modal } from 'react-bootstrap'
 import { ArrowRight, TriangleAlert } from 'lucide-react'
-import { StatusBadge } from '../../../components/ui/Badge'
-import Button from '../../../components/ui/Button'
+import { StatusBadge } from '@/components/ui/Badge'
+import Button from '@/components/ui/Button'
+import { rosterFor } from '@/constants/routes'
 
 // Shown after an approval when the faculty member already had duties on those days.
 export default function AffectedDutiesModal({ result, onClose }) {
@@ -37,7 +38,7 @@ export default function AffectedDutiesModal({ result, onClose }) {
       </Modal.Body>
       <Modal.Footer>
         <Button variant="outline-secondary" onClick={onClose}>Later</Button>
-        <Button icon={ArrowRight} onClick={() => navigate(`/admin/roster?version=${target.rosterVersionId}&staffId=${request.staffId}`)}>Go to roster</Button>
+        <Button icon={ArrowRight} onClick={() => navigate(rosterFor(target.rosterVersionId, request.staffId))}>Go to roster</Button>
       </Modal.Footer>
     </Modal>
   )

@@ -1,7 +1,7 @@
 import { ArrowRight, History } from 'lucide-react'
-import useGet from '../../../api/useGet'
-import Async from '../../../components/ui/Async'
-import EmptyState from '../../../components/ui/EmptyState'
+import useGet from '@/api/useGet'
+import Async from '@/components/ui/Async'
+import EmptyState from '@/components/ui/EmptyState'
 
 // The version's change history as a vertical timeline, newest first.
 export default function AuditTimeline({ versionId }) {

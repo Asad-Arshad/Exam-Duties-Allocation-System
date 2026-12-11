@@ -1,6 +1,6 @@
 import { Compass } from 'lucide-react'
-import tours from '../../tour/tours'
-import { useTour } from '../../tour/useTour'
+import tours from '@/tour/tours'
+import { useTour } from '@/tour/useTour'
 
 // "Getting started" progress: how many of this role's pages the user has toured. Hidden once all are explored.
 export default function OnboardingCard({ links }) {

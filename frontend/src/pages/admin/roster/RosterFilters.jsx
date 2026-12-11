@@ -1,6 +1,6 @@
 import { Col, Form, Row } from 'react-bootstrap'
 import { X } from 'lucide-react'
-import { labelOf } from '../../../components/useLookups'
+import { labelOf } from '@/components/useLookups'
 import { noFilter } from './scheduleGroups'
 
 // Faculty / date / room filters plus removable chips for the active ones.

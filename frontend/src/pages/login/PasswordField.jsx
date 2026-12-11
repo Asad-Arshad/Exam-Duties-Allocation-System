@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Form } from 'react-bootstrap'
 import { Eye, EyeOff, Lock } from 'lucide-react'
-import Badge from '../../components/ui/Badge'
-import Button from '../../components/ui/Button'
-import Field from '../../components/ui/Field'
+import Badge from '@/components/ui/Badge'
+import Button from '@/components/ui/Button'
+import Field from '@/components/ui/Field'
 
 // Password input with a show/hide toggle and a Caps Lock warning (read from the key event's modifier state).
 export default function PasswordField({ id = 'password', label = 'Password', autoComplete = 'current-password', error, ...input }) {

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeftRight, CalendarDays, Clock, ExternalLink, Sparkles, TriangleAlert } from 'lucide-react'
-import Avatar from '../../../components/ui/Avatar'
-import Button from '../../../components/ui/Button'
-import Drawer from '../../../components/ui/Drawer'
-import Skeleton from '../../../components/ui/Skeleton'
+import Avatar from '@/components/ui/Avatar'
+import Button from '@/components/ui/Button'
+import Drawer from '@/components/ui/Drawer'
+import Skeleton from '@/components/ui/Skeleton'
 import RequiredEditor from './RequiredEditor'
 import useSlotRecord from './useSlotRecord'
+import { ROUTES } from '@/constants/routes'
 
 const longDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -71,7 +72,7 @@ export default function RoomDrawer({ slot, canReplace, onReplace, onGenerate, on
         </ul>
       </section>
 
-      <Link to="/admin/sessions" className="drawer-link mt-auto"><ExternalLink size={14} aria-hidden />Open Exam Sessions</Link>
+      <Link to={ROUTES.adminSessions} className="drawer-link mt-auto"><ExternalLink size={14} aria-hidden />Open Exam Sessions</Link>
     </Drawer>
   )
 }

@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { ButtonGroup } from 'react-bootstrap'
 import { LayoutGrid, Rows3 } from 'lucide-react'
-import Button from '../../../components/ui/Button'
-import useLookups from '../../../components/useLookups'
-import useStoredState from '../../../hooks/useStoredState'
+import Button from '@/components/ui/Button'
+import useLookups from '@/components/useLookups'
+import useStoredState from '@/hooks/useStoredState'
 import ReplaceModal from './ReplaceModal'
 import RoomDrawer from './RoomDrawer'
 import RosterFilters from './RosterFilters'
 import RosterTable from './RosterTable'
 import ScheduleView from './ScheduleView'
 import { noFilter } from './scheduleGroups'
+import { STORAGE_KEYS } from '@/constants/storageKeys'
 
 const filterSources = [
   { name: 'staffId', source: { url: '/staff', where: (s) => s.role === 'Faculty', label: (s) => s.name } },
@@ -19,7 +20,7 @@ const filterSources = [
 // The Roster tab: shared filters, a Schedule/Table toggle (remembered), the room side panel and the replace flow.
 export default function RosterView({ versionId, canReplace, onChanged, onGenerate, initialStaffId }) {
   const [filter, setFilter] = useState({ ...noFilter, staffId: initialStaffId })
-  const [view, setView] = useStoredState('edas.rosterView', 'schedule')
+  const [view, setView] = useStoredState(STORAGE_KEYS.rosterView, 'schedule')
   const [replacing, setReplacing] = useState(null)
   const [openSlot, setOpenSlot] = useState(null)
   const { staffId: faculty = [], roomId: rooms = [] } = useLookups(filterSources)

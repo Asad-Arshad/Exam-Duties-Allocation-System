@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, CircleCheck, Link2Off, RotateCw, WifiOff } from 'lucide-react'
-import { isInvalidLink, validateResetToken } from '../../api/passwordReset'
-import { useAuth } from '../../auth/useAuth'
-import Button from '../../components/ui/Button'
-import Skeleton from '../../components/ui/Skeleton'
-import { useToast } from '../../components/ui/useToast'
-import usePageTitle from '../../hooks/usePageTitle'
-import AuthShell from '../login/AuthShell'
+import { isInvalidLink, validateResetToken } from '@/api/passwordReset'
+import { useAuth } from '@/auth/useAuth'
+import Button from '@/components/ui/Button'
+import Skeleton from '@/components/ui/Skeleton'
+import { useToast } from '@/components/ui/useToast'
+import usePageTitle from '@/hooks/usePageTitle'
+import AuthShell from '@/pages/login/AuthShell'
 import ResetForm from './ResetForm'
 import ResultState from './ResultState'
+import { ROUTES } from '@/constants/routes'
 
 const readToken = () => new URLSearchParams(window.location.search).get('token') ?? ''
 
@@ -39,7 +40,7 @@ export default function ResetPassword() {
     if (status !== 'done') return undefined
     const timer = setTimeout(() => {
       toast({ tone: 'success', title: 'Password updated. Please sign in.' })
-      navigate('/login', { replace: true })
+      navigate(ROUTES.login, { replace: true })
     }, 2000)
     return () => clearTimeout(timer)
   }, [status, navigate, toast])
@@ -47,7 +48,7 @@ export default function ResetPassword() {
   // The server has ended every session of this account; drop this tab's one too so /login shows the form.
   const finish = () => { if (user) logout(); setStatus('done') }
   const retry = () => { setStatus('checking'); setAttempt((n) => n + 1) }
-  const back = <Link to="/login" className="signin-link signin-back"><ArrowLeft size={15} aria-hidden />Back to sign in</Link>
+  const back = <Link to={ROUTES.login} className="signin-link signin-back"><ArrowLeft size={15} aria-hidden />Back to sign in</Link>
 
   const content = {
     checking: (
@@ -71,7 +72,7 @@ export default function ResetPassword() {
     invalid: (
       <ResultState icon={Link2Off} tone="danger" title="Link expired">
         <p className="signin-sub" role="alert">This link is invalid or has expired. Reset links work once and only for 30 minutes.</p>
-        <Button as={Link} to="/forgot-password" variant="primary" className="w-100">Request a new link</Button>
+        <Button as={Link} to={ROUTES.forgotPassword} variant="primary" className="w-100">Request a new link</Button>
         {back}
       </ResultState>
     ),
@@ -85,7 +86,7 @@ export default function ResetPassword() {
     done: (
       <ResultState icon={CircleCheck} tone="success" title="Password updated">
         <p className="signin-sub" role="status">Your password has been changed and you have been signed out on every device. Taking you to sign in...</p>
-        <Link to="/login" replace className="signin-link">Sign in now</Link>
+        <Link to={ROUTES.login} replace className="signin-link">Sign in now</Link>
       </ResultState>
     ),
   }[status]

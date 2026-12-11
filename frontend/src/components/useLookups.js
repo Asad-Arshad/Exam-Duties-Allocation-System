@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api/client'
+import { api } from '@/api/client'
 
 // Loads dropdown options for fields with a "source", e.g. { url: '/rooms', label: (r) => r.name }.
 // Result: { fieldName: [[id, label], ...] }. Field configs must be module constants so this runs once.

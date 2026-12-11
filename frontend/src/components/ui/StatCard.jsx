@@ -1,6 +1,6 @@
 import { Card } from 'react-bootstrap'
 import { ArrowUpRight } from 'lucide-react'
-import useCountUp from '../../hooks/useCountUp'
+import useCountUp from '@/hooks/useCountUp'
 
 // A number with its label and icon; with onOpen the whole card is a button (Enter/Space work too).
 export default function StatCard({ label, value, icon: Icon, tone = 'accent', hint, onOpen }) {

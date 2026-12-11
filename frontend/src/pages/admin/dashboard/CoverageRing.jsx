@@ -1,4 +1,4 @@
-import useCountUp from '../../../hooks/useCountUp'
+import useCountUp from '@/hooks/useCountUp'
 
 const R = 52
 const C = 2 * Math.PI * R

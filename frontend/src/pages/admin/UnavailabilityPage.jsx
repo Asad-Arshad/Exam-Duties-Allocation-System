@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Form } from 'react-bootstrap'
-import CrudPage from '../../components/CrudPage'
-import useLookups, { labelOf } from '../../components/useLookups'
+import CrudPage from '@/components/CrudPage'
+import useLookups, { labelOf } from '@/components/useLookups'
 
 const facultySource = { url: '/staff', where: (s) => s.role === 'Faculty', label: (s) => s.name }
 

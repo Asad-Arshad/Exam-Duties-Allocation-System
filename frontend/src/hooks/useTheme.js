@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import useStoredState, { readStored } from './useStoredState'
+import { STORAGE_KEYS } from '@/constants/storageKeys'
 
-const KEY = 'edas.theme'
+const KEY = STORAGE_KEYS.theme
 const systemTheme = () => (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 
 // Called before the first render so the page never flashes the wrong theme.

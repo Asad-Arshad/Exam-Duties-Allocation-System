@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Alert, Modal } from 'react-bootstrap'
-import { errorMessage } from '../../api/errors'
+import { errorMessage } from '@/api/errors'
 import Button from './Button'
 
 // Asks before an action; onConfirm may be async and its API error (e.g. a 409) is shown inside the dialog.

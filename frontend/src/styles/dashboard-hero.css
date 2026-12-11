@@ -1,0 +1,20 @@
+/* Dashboard hero: ink panel, grid lines, marigold glow, serif greeting, coverage ring. */
+.hero-panel { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.75rem 2rem; border-radius: 1.1rem; color: #fff; box-shadow: var(--app-shadow); background: radial-gradient(60% 120% at 100% 0%, rgba(233, 162, 59, 0.25), transparent 60%), radial-gradient(50% 100% at 0% 100%, rgba(76, 91, 212, 0.4), transparent 70%), linear-gradient(135deg, #172150, #0f1530); }
+.hero-panel::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(90deg, transparent, #000 60%); pointer-events: none; }
+.hero-panel > * { position: relative; }
+.hero-eyebrow { font-family: var(--bs-body-font-family); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--app-marigold); margin: 0 0 0.2rem; }
+.hero-date { font-size: 0.85rem; color: #aab2d8; }
+.hero-greeting { font-family: var(--font-display); font-size: clamp(1.7rem, 3.6vw, 2.6rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; margin: 0.6rem 0 0.5rem; }
+.hero-greeting em { color: var(--app-marigold); }
+.hero-summary { color: #d3d8f0; margin: 0; max-width: 46ch; }
+.coverage { position: relative; margin: 0; width: 132px; height: 132px; flex-shrink: 0; }
+.coverage svg { transform: rotate(-90deg); }
+.coverage circle { fill: none; stroke-width: 10; }
+.coverage-track { stroke: rgba(255, 255, 255, 0.12); }
+.coverage-fill { stroke: var(--app-marigold); stroke-linecap: round; }
+.coverage figcaption { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.coverage-value { font-size: 1.9rem; font-weight: 600; }
+.coverage-label { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #aab2d8; }
+.coverage-sub { font-size: 0.75rem; color: #d3d8f0; margin-top: 0.1rem; }
+@media (max-width: 575.98px) { .hero-panel { padding: 1.25rem; } .coverage { width: 110px; height: 110px; } .coverage svg { width: 110px; height: 110px; } }
+

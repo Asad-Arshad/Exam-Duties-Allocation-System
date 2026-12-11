@@ -1,4 +1,4 @@
-import CrudPage from '../../components/CrudPage'
+import CrudPage from '@/components/CrudPage'
 
 // Field and column configs are module constants so lookups load only once per page.
 const facultyFields = [

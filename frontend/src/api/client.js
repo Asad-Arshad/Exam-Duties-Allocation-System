@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { STORAGE_KEYS } from '@/constants/storageKeys'
 
 // The access token lives only in memory. The refresh token is an HttpOnly cookie set by the API,
 // so page scripts (and any injected script) can never read it.
@@ -18,7 +19,7 @@ export function setTokens(tokens) {
 export function clearTokens() {
   accessToken = null
   // Older versions kept the refresh token here; remove any leftover copy.
-  sessionStorage.removeItem('edas.refreshToken')
+  sessionStorage.removeItem(STORAGE_KEYS.legacyRefreshToken)
 }
 
 // Refresh tokens are single use, so parallel 401s (and React's double effects) must share one refresh call.

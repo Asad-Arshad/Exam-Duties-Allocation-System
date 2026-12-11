@@ -1,0 +1,36 @@
+/* Coach marks: blocker + spotlight cut-out + tip card that glides between steps. */
+.coach-layer { position: fixed; inset: 0; z-index: 3000; }
+.coach-blocker { position: fixed; inset: 0; z-index: 3000; cursor: default; }
+.coach-dim { position: fixed; inset: 0; background: rgba(8, 11, 24, 0.62); animation: fade-in 200ms ease both; }
+.coach-spotlight { position: fixed; border-radius: 14px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(8, 11, 24, 0.62), 0 0 0 3px var(--app-marigold), 0 0 32px 6px rgba(233, 162, 59, 0.45); transition: top 280ms cubic-bezier(0.3, 0.7, 0.2, 1), left 280ms cubic-bezier(0.3, 0.7, 0.2, 1), width 280ms cubic-bezier(0.3, 0.7, 0.2, 1), height 280ms cubic-bezier(0.3, 0.7, 0.2, 1); animation: fade-in 200ms ease both; }
+.coach-spotlight::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid var(--app-marigold); animation: halo 1.6s ease-out infinite; }
+@keyframes halo { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.06); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.coach-card { position: fixed; z-index: 3001; background: var(--app-surface); color: var(--app-text); border: 1px solid var(--app-border); border-top: 4px solid var(--app-marigold); border-radius: 1rem; padding: 1.1rem 1.15rem 1rem; box-shadow: var(--app-shadow-lg); animation: coach-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes coach-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.coach-card.side-bottom::before, .coach-card.side-top::before { content: ''; position: absolute; left: calc(var(--arrow) - 8px); width: 16px; height: 16px; background: var(--app-surface); transform: rotate(45deg); }
+.coach-card.side-bottom::before { top: -11px; border-left: 4px solid var(--app-marigold); border-top: 4px solid var(--app-marigold); }
+.coach-card.side-top::before { bottom: -9px; border-right: 1px solid var(--app-border); border-bottom: 1px solid var(--app-border); }
+.coach-icon { width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--app-marigold) 22%, transparent); color: #b06f12; }
+[data-bs-theme='dark'] .coach-icon { color: var(--app-marigold); }
+.coach-kicker { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--app-muted); }
+.coach-count { font-size: 0.8rem; color: var(--app-muted); }
+.coach-title { font-family: var(--font-display); font-size: 1.3rem; margin: 0 0 0.35rem; }
+.coach-body { margin: 0; color: var(--app-muted); font-size: 0.92rem; line-height: 1.5; }
+.coach-dots { display: flex; gap: 0.3rem; margin-top: 0.9rem; }
+.coach-dots span { height: 0.3rem; width: 0.7rem; border-radius: 999px; background: var(--app-border); transition: width 220ms ease, background-color 220ms ease; }
+.coach-dots span.done { background: color-mix(in srgb, var(--app-marigold) 55%, var(--app-border)); }
+.coach-dots span.on { width: 1.6rem; background: var(--app-marigold); }
+.coach-skip { color: var(--app-muted); text-decoration: none; }
+.coach-skip:hover { color: var(--app-text); }
+
+/* Help button and sidebar onboarding card */
+.help-btn { position: relative; color: var(--app-accent-text) !important; }
+.onboard-card { margin: 0 0.75rem 0.75rem; padding: 0.85rem; border-radius: 0.8rem; background: linear-gradient(140deg, rgba(233, 162, 59, 0.16), rgba(255, 255, 255, 0.04)); border: 1px solid rgba(233, 162, 59, 0.25); }
+.onboard-icon { color: var(--app-marigold); }
+.onboard-text { font-size: 0.78rem; color: var(--app-sidebar-text); margin-bottom: 0.5rem; }
+.onboard-bar { height: 0.35rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.onboard-bar span { display: block; height: 100%; background: var(--app-marigold); border-radius: inherit; transition: width 400ms ease; }
+.onboard-link { color: var(--app-marigold); font-size: 0.78rem; text-decoration: none; }
+.onboard-link:hover { color: #ffc56e; }
+

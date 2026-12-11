@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Card, Form } from 'react-bootstrap'
 import { FlaskConical, Play } from 'lucide-react'
-import { simulateReminders } from '../../../api/reminders'
-import { errorMessage } from '../../../api/errors'
-import Button from '../../../components/ui/Button'
-import { useToast } from '../../../components/ui/useToast'
+import { simulateReminders } from '@/api/reminders'
+import { errorMessage } from '@/api/errors'
+import Button from '@/components/ui/Button'
+import { useToast } from '@/components/ui/useToast'
 
 const labels = [['planned', 'Planned'], ['sent', 'Sent'], ['skipped', 'Skipped'], ['failed', 'Failed']]
 

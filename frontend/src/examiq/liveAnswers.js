@@ -1,4 +1,5 @@
-import { api } from '../api/client'
+import { api } from '@/api/client'
+import { ROUTES, rosterFor } from '@/constants/routes'
 
 // Questions Exam Duties IQ answers from live data (GET requests only, with the signed-in user's permissions).
 const get = async (url) => (await api.get(url)).data
@@ -26,7 +27,7 @@ function dateFrom(text) {
   return { label: `${dd}/${mm}${yyyy ? `/${yyyy}` : ''}`, test: (d) => (yyyy ? d === `${yyyy}-${mm}-${dd}` : d.endsWith(`-${mm}-${dd}`)) }
 }
 
-const roster = { label: 'Open Roster', to: '/admin/roster' }
+const roster = { label: 'Open Roster', to: ROUTES.adminRoster }
 
 const admin = [
   {
@@ -55,9 +56,9 @@ const admin = [
     match: (t) => /pending|leave request|waiting|awaiting/.test(t),
     answer: async () => {
       const list = await get('/leave-requests?status=Pending')
-      if (!list.length) return { lines: ['No leave requests are waiting. All clear.'], links: [{ label: 'Leave requests', to: '/admin/leave' }] }
+      if (!list.length) return { lines: ['No leave requests are waiting. All clear.'], links: [{ label: 'Leave requests', to: ROUTES.adminLeave }] }
       const period = (l) => (l.startDate === l.endDate ? day(l.startDate) : `${day(l.startDate)} to ${day(l.endDate)}`)
-      return { lines: [`**${plural(list.length, 'request')}** waiting for you:`, ...capped(list.map((l) => `- **${l.staffName}**: ${period(l)}${l.reason ? ` (${l.reason})` : ''}`))], links: [{ label: 'Review leave', to: '/admin/leave' }] }
+      return { lines: [`**${plural(list.length, 'request')}** waiting for you:`, ...capped(list.map((l) => `- **${l.staffName}**: ${period(l)}${l.reason ? ` (${l.reason})` : ''}`))], links: [{ label: 'Review leave', to: ROUTES.adminLeave }] }
     },
   },
   {
@@ -102,7 +103,7 @@ const admin = [
       const names = Object.fromEntries(staff.map((s) => [s.id, s.name]))
       if (!list.length) return { lines: ['Nobody has unavailability recorded.'] }
       const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date))
-      return { lines: [`**${plural(list.length, 'unavailability entry')}**:`, ...capped(sorted.map((u) => `- **${names[u.staffId] ?? 'Someone'}**: ${day(u.date)} ${time(u)}`))], links: [{ label: 'Unavailability', to: '/admin/unavailability' }] }
+      return { lines: [`**${plural(list.length, 'unavailability entry')}**:`, ...capped(sorted.map((u) => `- **${names[u.staffId] ?? 'Someone'}**: ${day(u.date)} ${time(u)}`))], links: [{ label: 'Unavailability', to: ROUTES.adminUnavailability }] }
     },
   },
 ]
@@ -117,7 +118,7 @@ const personDuties = {
     const latest = await latestRoster()
     const rows = await get(`/rosters/${latest.id}?staffId=${person.id}`)
     if (!rows.length) return { lines: [`**${person.name}** has no duties in version ${latest.versionNo} (max ${person.maxDuties}).`], links: [roster] }
-    return { lines: [`**${person.name}** has ${plural(rows.length, 'duty')} in version ${latest.versionNo} (max ${person.maxDuties}):`, ...capped(rows.map((r) => `- ${day(r.date)} ${time(r)} · ${r.courseCode} · ${r.room}`))], links: [{ label: 'Open in Roster', to: `/admin/roster?version=${latest.id}&staffId=${person.id}` }] }
+    return { lines: [`**${person.name}** has ${plural(rows.length, 'duty')} in version ${latest.versionNo} (max ${person.maxDuties}):`, ...capped(rows.map((r) => `- ${day(r.date)} ${time(r)} · ${r.courseCode} · ${r.room}`))], links: [{ label: 'Open in Roster', to: rosterFor(latest.id, person.id) }] }
   },
 }
 
@@ -127,26 +128,26 @@ const faculty = [
     answer: async () => {
       const now = new Date()
       const next = (await get('/my-duties')).filter((d) => new Date(`${d.date}T${d.endTime}`) >= now).sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`))[0]
-      if (!next) return { lines: ['You have no upcoming duties in the published roster.'], links: [{ label: 'My Duties', to: '/my-duties' }] }
-      return { lines: ['Your next duty:', `- **${next.courseCode} · ${next.courseName}**`, `- ${day(next.date)}, ${time(next)}`, `- Room: **${next.room}**`], links: [{ label: 'My Duties', to: '/my-duties' }] }
+      if (!next) return { lines: ['You have no upcoming duties in the published roster.'], links: [{ label: 'My Duties', to: ROUTES.myDuties }] }
+      return { lines: ['Your next duty:', `- **${next.courseCode} · ${next.courseName}**`, `- ${day(next.date)}, ${time(next)}`, `- Room: **${next.room}**`], links: [{ label: 'My Duties', to: ROUTES.myDuties }] }
     },
   },
   {
     match: (t) => /\bmy duties\b|how many dut|schedule|my rooms|hours|my exams/.test(t),
     answer: async () => {
       const duties = (await get('/my-duties')).sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`))
-      if (!duties.length) return { lines: ['You have no duties in the published roster yet.'], links: [{ label: 'My Duties', to: '/my-duties' }] }
+      if (!duties.length) return { lines: ['You have no duties in the published roster yet.'], links: [{ label: 'My Duties', to: ROUTES.myDuties }] }
       const hours = duties.reduce((s, d) => s + (new Date(`${d.date}T${d.endTime}`) - new Date(`${d.date}T${d.startTime}`)) / 3_600_000, 0)
-      return { lines: [`You have **${plural(duties.length, 'duty')}** (${Math.round(hours * 10) / 10} hours):`, ...capped(duties.map((d) => `- ${day(d.date)} ${time(d)} · ${d.courseCode} · ${d.room}`))], links: [{ label: 'My Duties', to: '/my-duties' }] }
+      return { lines: [`You have **${plural(duties.length, 'duty')}** (${Math.round(hours * 10) / 10} hours):`, ...capped(duties.map((d) => `- ${day(d.date)} ${time(d)} · ${d.courseCode} · ${d.room}`))], links: [{ label: 'My Duties', to: ROUTES.myDuties }] }
     },
   },
   {
     match: (t) => /status|my leave|my request|approved|rejected|pending/.test(t) && !/cancel|withdraw|how do|what now|why/.test(t),
     answer: async () => {
       const list = await get('/leave-requests/mine')
-      if (!list.length) return { lines: ['You have not requested any leave yet.'], links: [{ label: 'Request leave', to: '/leave' }] }
+      if (!list.length) return { lines: ['You have not requested any leave yet.'], links: [{ label: 'Request leave', to: ROUTES.leave }] }
       const period = (l) => (l.startDate === l.endDate ? day(l.startDate) : `${day(l.startDate)} to ${day(l.endDate)}`)
-      return { lines: ['Your leave requests:', ...capped(list.map((l) => `- ${period(l)}: **${l.status}**${l.decisionNote ? ` (note: ${l.decisionNote})` : ''}`))], links: [{ label: 'Leave', to: '/leave' }] }
+      return { lines: ['Your leave requests:', ...capped(list.map((l) => `- ${period(l)}: **${l.status}**${l.decisionNote ? ` (note: ${l.decisionNote})` : ''}`))], links: [{ label: 'Leave', to: ROUTES.leave }] }
     },
   },
 ]

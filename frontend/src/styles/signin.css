@@ -1,0 +1,111 @@
+/* Sign-in frame: navy brand half with the live allocation board on the left, the app's cream ground on the right. */
+.signin { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; min-height: 100dvh; }
+.brand-panel { display: flex; flex-direction: column; gap: clamp(1rem, 3vh, 2rem); padding: clamp(1.75rem, 5vh, 2.75rem) clamp(1.75rem, 4vw, 3.5rem); color: var(--app-on-dark);
+  background: radial-gradient(60% 45% at 15% 5%, color-mix(in srgb, var(--app-accent) 45%, transparent), transparent 70%), linear-gradient(165deg, color-mix(in srgb, var(--app-accent) 22%, var(--app-sidebar)), var(--app-sidebar) 55%, #0c1126); }
+.brand-top { display: flex; align-items: center; gap: 0.65rem; white-space: nowrap; }
+.brand-tagline { display: none; margin: 0; color: var(--app-sidebar-text); font-size: 0.95rem; }
+.brand-foot { margin-top: auto; font-size: 0.8rem; color: var(--app-sidebar-text); }
+.signin-main { position: relative; display: flex; align-items: center; justify-content: center; padding: clamp(1.5rem, 5vh, 3rem) clamp(1rem, 4vw, 2.5rem); background: var(--app-bg); }
+.btn.signin-theme { position: absolute; top: 1rem; right: 1rem; }
+.btn.signin-theme svg { transition: transform 300ms ease; }
+.btn.signin-theme:hover svg { transform: rotate(25deg); }
+.signin-card-wrap { width: 100%; max-width: 410px; }
+.signin-card { width: 100%; }
+.signin-title { font-size: 2.1rem; margin: 0 0 0.3rem; }
+
+@media (max-width: 1023.98px) {
+  .signin { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .brand-panel { gap: 0.6rem; padding: 1.25rem 1.25rem 1.4rem; }
+  .brand-tagline { display: block; }
+  .brand-foot { display: none; }
+  .signin-main { align-items: flex-start; padding: 2rem 1.25rem 2.5rem; }
+  .btn.signin-theme { position: fixed; z-index: 2; }
+}
+.enter { animation: signin-enter 400ms ease-out both; animation-delay: var(--d, 0ms); }
+@keyframes signin-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.brand-body { margin: auto 0; max-width: 600px; }
+.brand-headline { font-family: var(--font-display); font-size: clamp(2rem, min(3.3vw, 5.4vh), 2.9rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.01em; margin: 0 0 0.8rem; }
+.brand-headline em { font-style: normal; color: var(--app-marigold); }
+.brand-lede { max-width: 46ch; margin: 0 0 clamp(1.25rem, 3.5vh, 1.9rem); font-size: 1rem; line-height: 1.6; color: var(--app-sidebar-text); }
+/* Live allocation board. */
+.alloc { padding: 1.1rem; border-radius: 1.1rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
+.alloc-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.85rem; font-size: 0.8rem; color: var(--app-sidebar-text); }
+.alloc-live { display: inline-flex; align-items: center; gap: 0.45rem; color: #5ee3a0; font-weight: 600; white-space: nowrap; }
+.alloc-live i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #5ee3a0; animation: alloc-ping 1.6s infinite; }
+@keyframes alloc-ping { 0% { box-shadow: 0 0 0 0 rgba(94, 227, 160, 0.6); } 70%, 100% { box-shadow: 0 0 0 8px rgba(94, 227, 160, 0); } }
+.alloc-grid { display: grid; grid-template-columns: 5.6rem repeat(3, 1fr); gap: 0.5rem; font-size: 0.75rem; }
+.alloc-room { text-align: center; font-weight: 600; color: var(--app-sidebar-text); padding: 0.2rem 0; }
+.alloc-session { display: flex; flex-direction: column; justify-content: center; font-weight: 600; color: var(--app-sidebar-text); }
+.alloc-session small { font-weight: 400; opacity: 0.7; font-size: 0.68rem; }
+.alloc-cell { min-height: 3.9rem; padding: 0.45rem; border: 1px dashed rgba(255, 255, 255, 0.16); border-radius: 0.75rem; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.3rem; transition: background-color 300ms ease, border-color 300ms ease; }
+.alloc-cell.is-full { border-style: solid; border-color: rgba(94, 227, 160, 0.45); background: rgba(94, 227, 160, 0.07); }
+.alloc-person { position: relative; display: inline-flex; animation: alloc-pop 450ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.alloc-person .avatar { box-shadow: 0 0 0 2px var(--app-sidebar); }
+.alloc-person:hover::after { content: attr(data-name); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 2; padding: 0.2rem 0.5rem; border-radius: 0.4rem; background: #fff; color: #111; font-size: 0.7rem; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.5); }
+@keyframes alloc-pop { from { opacity: 0; transform: scale(0) translateY(10px); } }
+.alloc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-top: 0.85rem; }
+.alloc-stats div { padding: 0.6rem 0.75rem; border-radius: 0.75rem; background: rgba(255, 255, 255, 0.05); }
+.alloc-stats b { display: block; font-family: var(--font-figures); font-size: 1.35rem; color: #fff; }
+.alloc-stats span { font-size: 0.72rem; color: var(--app-sidebar-text); }
+@media (min-width: 1024px) and (max-height: 700px) { .brand-lede, .alloc-stats { display: none; } }
+@media (max-width: 1023.98px) { .brand-body { display: none; } }
+/* Floating labels on the sign-in screens: the label sits in the field and rises on focus or once there is a value. */
+.signin-main .form-group, .signin-main .mb-1 { position: relative; }
+.signin-main .form-label { position: absolute; left: 2.7rem; top: 1.65rem; z-index: 3; transform: translateY(-50%); margin: 0; font-size: 0.95rem; font-weight: 500; color: var(--app-muted); pointer-events: none; transition: top 180ms ease, font-size 180ms ease, color 180ms ease; }
+.signin-main :is(.form-group, .mb-1):has(.form-control:focus, .form-control:not(:placeholder-shown)) .form-label { top: 0.62rem; font-size: 0.7rem; font-weight: 650; letter-spacing: 0.02em; color: var(--app-accent-text); }
+.signin-main .input-icon .form-control { height: 3.3rem; padding-top: 1.15rem; padding-left: 2.7rem; border-width: 1.5px; border-radius: 0.8rem; }
+.signin-main .input-icon > svg { left: 1rem; transition: color var(--app-ease); }
+.signin-main .input-icon:focus-within > svg { color: var(--app-accent-text); }
+.signin-main .form-control::placeholder { opacity: 0; transition: opacity 180ms ease; }
+.signin-main .form-control:focus::placeholder { opacity: 0.55; }
+.signin-main .form-control:focus { box-shadow: 0 0 0 4px var(--app-ring); }
+/* Sign-in button: lift and a light sweep on hover. */
+.signin-main .btn-primary.w-100 { position: relative; overflow: hidden; height: 3.2rem; border-radius: 0.8rem; font-size: 1rem; }
+.signin-main .btn-primary.w-100::before { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent); transform: skewX(-20deg); transition: left 600ms ease; }
+.signin-main .btn-primary.w-100:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 28px -12px var(--app-accent); }
+.signin-main .btn-primary.w-100:hover:not(:disabled)::before { left: 120%; }
+@media (prefers-reduced-motion: reduce) { .enter, .alloc-person, .alloc-live i { animation: none; } .signin-main .btn-primary.w-100::before { display: none; } }
+.signin-sub { margin: 0 0 1.5rem; color: var(--app-muted); }
+.signin-card fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.signin-password.form-control { padding-right: 2.5rem; background-image: none; }
+input::-ms-reveal, input::-ms-clear { display: none; }
+.signin-remember { margin: 0.1rem 0 0.75rem; font-size: 0.88rem; color: var(--app-muted); }
+.signin-remember .form-check-input:focus { box-shadow: 0 0 0 0.2rem var(--app-ring); border-color: var(--app-accent-text); }
+.signin-remember .form-check-input:checked { background-color: var(--app-accent); border-color: var(--app-accent); }
+.signin-alert-slot { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms ease-out; }
+.signin-alert-slot.is-open { grid-template-rows: 1fr; }
+.signin-alert.alert { overflow: hidden; display: flex; align-items: center; gap: 0.55rem; margin: 0; padding-block: 0; border-width: 0; font-size: 0.88rem; }
+.signin-alert-slot.is-open .signin-alert { padding-block: 0.7rem; margin-bottom: 0.9rem; border-width: 1px; }
+.signin-submit svg { transition: transform var(--app-ease); }
+.signin-submit:hover:not(:disabled) svg { transform: translateX(3px); }
+.signin-access { margin: 1.25rem 0 0; padding-top: 1rem; border-top: 1px solid var(--app-border); text-align: center; font-size: 0.82rem; color: var(--app-muted); }
+.signin-card.is-shaking { animation: signin-shake 380ms ease-in-out; }
+@keyframes signin-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@media (prefers-reduced-motion: reduce) { .signin-card.is-shaking { animation: none; } .signin-alert-slot { transition: none; } }
+/* Forgot / reset password (shares the sign-in frame and card). */
+.signin-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.1rem 0 0.75rem; }
+.signin-row .signin-remember { margin: 0; }
+.signin-link { color: var(--app-accent-text); font-size: 0.88rem; font-weight: 600; text-decoration: none; border-radius: 0.25rem; }
+.signin-link:hover { color: var(--app-accent-text); text-decoration: underline; }
+.signin-link:focus-visible { outline: 2px solid var(--app-accent-text); outline-offset: 2px; }
+.signin-back { display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--app-border); border-radius: 0; }
+.reset-state { text-align: center; }
+.reset-state .signin-sub { margin-bottom: 1.25rem; }
+.reset-state .signin-alert.alert { text-align: left; }
+.reset-state-icon { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
+.reset-state-icon.tone-success { color: var(--app-success); background: var(--app-success-soft); }
+.reset-state-icon.tone-danger { color: var(--app-danger); background: var(--app-danger-soft); }
+.reset-state-icon.tone-warning { color: var(--app-warning); background: var(--app-warning-soft); }
+.reset-strength { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.5rem; min-height: 1.25rem; }
+.reset-strength-bars { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }
+.reset-strength-bars span { height: 0.3rem; border-radius: 1rem; background: var(--app-border); transition: background-color var(--app-ease); }
+.reset-strength[data-score='1'] .is-on { background: var(--app-danger); }
+.reset-strength[data-score='2'] .is-on { background: var(--app-warning); }
+.reset-strength[data-score='3'] .is-on { background: var(--app-info); }
+.reset-strength[data-score='4'] .is-on { background: var(--app-success); }
+.reset-strength-label { min-width: 6.5rem; font-size: 0.8rem; color: var(--app-muted); text-align: right; }
+.reset-rules { list-style: none; padding: 0; margin: 0 0 0.9rem; display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--app-muted); }
+.reset-rules li { display: flex; align-items: center; gap: 0.45rem; transition: color var(--app-ease); }
+.reset-rules li.is-met { color: var(--app-success); }
+.reset-skeleton { display: grid; gap: 0.9rem; }
+

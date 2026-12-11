@@ -1,0 +1,47 @@
+/* Top-bar search pill (opens the command palette) */
+.topbar-search { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.25rem; padding: 0 0.6rem 0 0.75rem; border-radius: 0.7rem; border: 1px solid var(--app-border); background: var(--app-surface); color: var(--app-muted); font-size: 0.85rem; transition: border-color var(--app-ease), color var(--app-ease), box-shadow var(--app-ease); }
+.topbar-search:hover { color: var(--app-text); border-color: var(--app-accent-text); box-shadow: 0 0 0 3px var(--app-ring); }
+.topbar-search kbd, .palette kbd { font-family: var(--bs-body-font-family); font-size: 0.68rem; padding: 0.05rem 0.35rem; border-radius: 0.3rem; color: var(--app-muted); background: var(--app-surface-2); border: 1px solid var(--app-border); }
+
+/* Notification centre */
+.bell-toggle { position: relative; }
+.bell-toggle::after { display: none; }
+.bell-badge { position: absolute; top: 0.1rem; right: 0.05rem; min-width: 1.05rem; height: 1.05rem; padding: 0 0.25rem; border-radius: 999px; background: var(--app-danger); color: #fff; font-size: 0.62rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--app-bg); animation: pop 300ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.bell-menu { width: min(360px, calc(100vw - 2rem)); padding: 0; overflow: hidden; border-radius: 0.9rem; background: var(--app-surface); border-color: var(--app-border); box-shadow: var(--app-shadow-lg); }
+.bell-head { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--app-border); }
+.bell-empty { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 1.5rem 1rem; color: var(--app-muted); font-size: 0.85rem; text-align: center; }
+.bell-list { list-style: none; margin: 0; padding: 0.3rem; max-height: 360px; overflow-y: auto; }
+.bell-list li { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.6rem; border-radius: 0.6rem; }
+.bell-list li:hover { background: var(--app-surface-2); }
+.bell-list li.is-new { background: var(--app-accent-soft); }
+.bell-icon { width: 1.8rem; height: 1.8rem; border-radius: 0.5rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); }
+.bell-title { display: block; font-weight: 600; font-size: 0.82rem; }
+.bell-text { display: block; font-size: 0.78rem; color: var(--app-muted); }
+.bell-time { margin-left: auto; font-size: 0.7rem; color: var(--app-muted); white-space: nowrap; }
+
+/* Command palette */
+.palette .modal-dialog { max-width: 580px; margin-top: 12vh; }
+.palette-content { border-radius: 1rem; overflow: hidden; }
+.palette-search { display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 1rem; border-bottom: 1px solid var(--app-border); color: var(--app-muted); }
+.palette-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--app-text); font-size: 1rem; }
+.palette-list { list-style: none; margin: 0; padding: 0.4rem; max-height: 50vh; overflow-y: auto; }
+.palette-list li { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.7rem; border-radius: 0.6rem; cursor: pointer; transition: background-color 120ms ease; }
+.palette-list li.is-active { background: var(--app-accent-soft); }
+.palette-icon { width: 2rem; height: 2rem; border-radius: 0.55rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--app-accent-text); background: var(--app-surface-2); border: 1px solid var(--app-border); }
+.palette-list li.is-active .palette-icon { background: var(--app-accent); color: #fff; border-color: transparent; }
+.palette-label { font-weight: 550; }
+.palette-group { margin-left: auto; font-size: 0.72rem; color: var(--app-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.palette-enter { color: var(--app-muted); }
+.palette-empty { padding: 1.5rem; text-align: center; color: var(--app-muted); cursor: default; }
+.palette-foot { display: flex; gap: 1rem; flex-wrap: wrap; padding: 0.6rem 1rem; border-top: 1px solid var(--app-border); font-size: 0.75rem; color: var(--app-muted); background: var(--app-surface-2); }
+.palette-foot kbd { margin-right: 0.15rem; }
+
+/* Clickable stat cards */
+.stat-card.is-clickable { cursor: pointer; }
+.stat-card.is-clickable:focus-visible { outline: 2px solid var(--app-accent-text); outline-offset: 2px; }
+.stat-open { margin-left: auto; flex-shrink: 0; color: var(--app-muted); opacity: 0; transform: translate(-4px, 4px); transition: opacity var(--app-ease), transform var(--app-ease); }
+.stat-card.is-clickable:hover .stat-open, .stat-card.is-clickable:focus-visible .stat-open { opacity: 1; transform: none; color: var(--app-accent-text); }
+
+/* Phones: tips and theme stay reachable from the Search palette, so the top bar keeps room for the title. */
+@media (max-width: 575.98px) { .hide-xs { display: none !important; } .topbar { gap: 0.4rem; } }
+

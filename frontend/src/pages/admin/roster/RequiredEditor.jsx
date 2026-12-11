@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Minus, Plus, Save } from 'lucide-react'
-import { api } from '../../../api/client'
-import { errorMessage } from '../../../api/errors'
-import Button from '../../../components/ui/Button'
-import { useToast } from '../../../components/ui/useToast'
+import { api } from '@/api/client'
+import { errorMessage } from '@/api/errors'
+import Button from '@/components/ui/Button'
+import { useToast } from '@/components/ui/useToast'
 
 const MIN = 1
 const MAX = 100

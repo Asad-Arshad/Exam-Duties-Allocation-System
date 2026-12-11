@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Alert, Form } from 'react-bootstrap'
 import { Check, Circle, CircleAlert, KeyRound } from 'lucide-react'
-import { isInvalidLink, resetFailureText, resetPassword } from '../../api/passwordReset'
-import { errorMessage } from '../../api/errors'
-import Button from '../../components/ui/Button'
-import PasswordField from '../login/PasswordField'
+import { isInvalidLink, resetFailureText, resetPassword } from '@/api/passwordReset'
+import { errorMessage } from '@/api/errors'
+import Button from '@/components/ui/Button'
+import PasswordField from '@/pages/login/PasswordField'
 import { meetsRequirements, requirements, strength } from './passwordRules'
 
 const problems = (v) => ({

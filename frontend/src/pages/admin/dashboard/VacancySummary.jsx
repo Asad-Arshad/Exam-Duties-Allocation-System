@@ -1,6 +1,6 @@
 import { CheckCircle2, TriangleAlert } from 'lucide-react'
-import EmptyState from '../../../components/ui/EmptyState'
-import Panel from '../../../components/ui/Panel'
+import EmptyState from '@/components/ui/EmptyState'
+import Panel from '@/components/ui/Panel'
 
 export default function VacancySummary({ vacancies, latest }) {
   return (

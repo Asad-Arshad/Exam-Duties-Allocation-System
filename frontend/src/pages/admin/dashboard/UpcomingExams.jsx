@@ -1,9 +1,10 @@
 import { useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CalendarClock, ChevronLeft, ChevronRight, Clock, DoorOpen, Users } from 'lucide-react'
-import EmptyState from '../../../components/ui/EmptyState'
-import Panel from '../../../components/ui/Panel'
-import { relativeDay } from '../../faculty/duties/dutyTime'
+import EmptyState from '@/components/ui/EmptyState'
+import Panel from '@/components/ui/Panel'
+import { relativeDay } from '@/pages/faculty/duties/dutyTime'
+import { ROUTES } from '@/constants/routes'
 
 const part = (iso, options) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, options)
 
@@ -25,7 +26,7 @@ export default function UpcomingExams({ exams }) {
       <ul className="exam-strip" ref={strip}>
         {exams.map((e, i) => (
           <li key={e.id} style={{ animationDelay: `${i * 50}ms` }}>
-            <button type="button" className="exam-card" onClick={() => navigate('/admin/sessions')}>
+            <button type="button" className="exam-card" onClick={() => navigate(ROUTES.adminSessions)}>
               <span className="exam-date">
                 <span>{part(e.date, { month: 'short' })}</span>
                 <strong className="figures">{part(e.date, { day: 'numeric' })}</strong>

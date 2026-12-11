@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Alert, Col, Form, Row } from 'react-bootstrap'
 import { CalendarPlus, Send } from 'lucide-react'
-import { api } from '../../api/client'
-import { errorMessage } from '../../api/errors'
-import Button from '../../components/ui/Button'
-import Field from '../../components/ui/Field'
-import Panel from '../../components/ui/Panel'
-import { useToast } from '../../components/ui/useToast'
+import { api } from '@/api/client'
+import { errorMessage } from '@/api/errors'
+import Button from '@/components/ui/Button'
+import Field from '@/components/ui/Field'
+import Panel from '@/components/ui/Panel'
+import { useToast } from '@/components/ui/useToast'
 
 const today = () => new Date().toLocaleDateString('en-CA')
 const empty = { startDate: '', endDate: '', reason: '' }

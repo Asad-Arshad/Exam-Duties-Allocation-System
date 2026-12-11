@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -24,6 +25,8 @@ const contentSecurityPolicy = {
 // The dev server forwards API and SignalR calls to the back end, so the browser never makes a cross-origin request.
 export default defineConfig({
   plugins: [react(), contentSecurityPolicy],
+  // '@/...' means 'src/...', so imports do not depend on how deep a file sits (see jsconfig.json for the editor).
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
     rollupOptions: {
       output: {

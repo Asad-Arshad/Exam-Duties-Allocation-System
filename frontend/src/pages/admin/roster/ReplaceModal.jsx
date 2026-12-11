@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Alert, Form, Modal } from 'react-bootstrap'
 import { ArrowLeftRight } from 'lucide-react'
-import { api } from '../../../api/client'
-import { errorMessage } from '../../../api/errors'
-import Avatar from '../../../components/ui/Avatar'
-import Button from '../../../components/ui/Button'
+import { api } from '@/api/client'
+import { errorMessage } from '@/api/errors'
+import Avatar from '@/components/ui/Avatar'
+import Button from '@/components/ui/Button'
 
 // Swaps one invigilator. The API applies the same rules as automatic allocation and returns 422 with the reason if broken.
 export default function ReplaceModal({ versionId, row, faculty, initialStaffId, onDone, onClose }) {

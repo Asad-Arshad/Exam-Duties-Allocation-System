@@ -1,7 +1,7 @@
 import { CircleHelp, Menu, Moon, Search, Sun } from 'lucide-react'
-import { useRealtime } from '../../realtime/useRealtime'
-import { useTour } from '../../tour/useTour'
-import Button from '../ui/Button'
+import { useRealtime } from '@/realtime/useRealtime'
+import { useTour } from '@/tour/useTour'
+import Button from '@/components/ui/Button'
 import NotificationBell from './NotificationBell'
 
 const liveLabels = { connected: 'Live updates on', connecting: 'Connecting to live updates', reconnecting: 'Reconnecting to live updates', disconnected: 'Live updates offline' }

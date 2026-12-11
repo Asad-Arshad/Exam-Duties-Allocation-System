@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, clearTokens, refreshTokens, setSessionExpiredHandler, setTokens } from '../api/client'
+import { api, clearTokens, refreshTokens, setSessionExpiredHandler, setTokens } from '@/api/client'
 import { AuthContext } from './useAuth'
 
 // The JWT payload carries "sub" (user id), "role" and "name"; no extra request is needed to know who is logged in.

@@ -1,4 +1,4 @@
-import Brand from '../../components/shell/Brand'
+import Brand from '@/components/shell/Brand'
 import AllocationBoard from './AllocationBoard'
 
 // Left half on desktop (a compact header on smaller screens), in the navy of the app sidebar.

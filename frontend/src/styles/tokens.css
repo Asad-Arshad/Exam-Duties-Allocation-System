@@ -1,0 +1,81 @@
+/* Design tokens on top of Bootstrap 5.3 variables; data-bs-theme on <html> switches light/dark. */
+:root,
+[data-bs-theme='light'] {
+  --app-bg: #f4f0e6;
+  --app-surface: #fffdf8;
+  --app-surface-2: #f6f2e9;
+  --app-border: #e2dccd;
+  --app-text: #1a1e2c;
+  --app-muted: #5a5e6c;
+  --app-accent: #3442a8;
+  --app-accent-hover: #283586;
+  --app-accent-text: #3442a8;
+  --app-accent-soft: #e7e9f6;
+  --app-ring: rgba(52, 66, 168, 0.32);
+  --app-marigold: #e9a23b;
+  --app-success: #157347;
+  --app-success-soft: #e3f6ec;
+  --app-warning: #8a5300;
+  --app-warning-soft: #fff3d6;
+  --app-danger: #c0262d;
+  --app-danger-soft: #fde8e8;
+  --app-info: #1d5fa8;
+  --app-info-soft: #e5f0fc;
+  --app-shadow-sm: 0 1px 0 rgba(60, 48, 20, 0.06), 0 1px 2px rgba(60, 48, 20, 0.05);
+  --app-shadow: 0 2px 4px rgba(60, 48, 20, 0.06), 0 10px 24px -6px rgba(60, 48, 20, 0.12);
+  --app-shadow-lg: 0 24px 48px -12px rgba(30, 24, 10, 0.3);
+  --app-sidebar: #121a35;
+  --app-sidebar-text: #b8bfd8;
+  --app-skeleton: #ebe5d8;
+}
+
+[data-bs-theme='dark'] {
+  --app-bg: #0f121b;
+  --app-surface: #181c28;
+  --app-surface-2: #1f2433;
+  --app-border: #2c3244;
+  --app-text: #ede9df;
+  --app-muted: #a6a9b6;
+  --app-accent-text: #aab4ff;
+  --app-accent-soft: rgba(170, 180, 255, 0.14);
+  --app-ring: rgba(170, 180, 255, 0.45);
+  --app-success: #5fd39a;
+  --app-success-soft: rgba(95, 211, 154, 0.14);
+  --app-warning: #f5c058;
+  --app-warning-soft: rgba(245, 192, 88, 0.14);
+  --app-danger: #ff8a8f;
+  --app-danger-soft: rgba(255, 138, 143, 0.14);
+  --app-info: #8cc4ff;
+  --app-info-soft: rgba(140, 196, 255, 0.14);
+  --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.3);
+  --app-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --app-sidebar: #0b0f1d;
+  --app-skeleton: #252a3a;
+}
+
+:root,
+[data-bs-theme] {
+  --bs-body-bg: var(--app-bg);
+  --bs-body-color: var(--app-text);
+  --bs-emphasis-color: var(--app-text);
+  --bs-secondary-color: var(--app-muted);
+  --bs-border-color: var(--app-border);
+  --bs-tertiary-bg: var(--app-surface-2);
+  --bs-link-color: var(--app-accent-text);
+  --bs-link-hover-color: var(--app-accent-text);
+  --bs-link-color-rgb: 52, 66, 168;
+  --bs-primary-rgb: 52, 66, 168;
+  --bs-border-radius: 0.5rem;
+  --bs-border-radius-lg: 0.75rem;
+  --bs-border-radius-xl: 1rem;
+  --bs-body-font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --font-figures: Bahnschrift, 'DIN Alternate', 'Segoe UI Variable Display', system-ui, sans-serif;
+  --app-radius: 0.75rem;
+  --app-on-dark: #fff;
+  --app-ease: 160ms ease;
+  --app-sidebar-w: 248px;
+  --app-sidebar-collapsed: 72px;
+}
+

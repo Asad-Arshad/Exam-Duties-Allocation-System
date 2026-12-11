@@ -1,6 +1,6 @@
 import { LogOut } from 'lucide-react'
-import Avatar from '../ui/Avatar'
-import Badge from '../ui/Badge'
+import Avatar from '@/components/ui/Avatar'
+import Badge from '@/components/ui/Badge'
 
 // Bottom of the sidebar: who is signed in (their name, from the access token) and the logout button.
 export default function SidebarAccount({ name, role, onLogout }) {

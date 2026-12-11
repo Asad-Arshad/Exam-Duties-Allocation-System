@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Alert, Form, Modal } from 'react-bootstrap'
 import { X } from 'lucide-react'
-import { errorMessage } from '../../../api/errors'
-import Avatar from '../../../components/ui/Avatar'
-import Button from '../../../components/ui/Button'
-import { leavePeriod } from '../../../components/leavePeriod'
+import { errorMessage } from '@/api/errors'
+import Avatar from '@/components/ui/Avatar'
+import Button from '@/components/ui/Button'
+import { leavePeriod } from '@/components/leavePeriod'
 
 export default function RejectModal({ request, onReject, onClose }) {
   const [note, setNote] = useState('')

@@ -1,4 +1,4 @@
-import useGet from '../../../api/useGet'
+import useGet from '@/api/useGet'
 
 // Finds the editable room slot ({ id, examSessionId, roomId, required }) behind a schedule slot.
 // Roster rows carry names, not ids, so the course, session (date + start) and room are matched first.
