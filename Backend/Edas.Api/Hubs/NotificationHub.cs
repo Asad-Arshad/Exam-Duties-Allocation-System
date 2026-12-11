@@ -1,3 +1,4 @@
+using System.Globalization;
 using Edas.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
@@ -18,7 +19,7 @@ public sealed class NotificationHub : Hub
 
     public override async Task OnConnectedAsync()
     {
-        await Groups.AddToGroupAsync(Context.ConnectionId, Group(int.Parse(Context.UserIdentifier!)));
+        await Groups.AddToGroupAsync(Context.ConnectionId, Group(int.Parse(Context.UserIdentifier!, CultureInfo.InvariantCulture)));
         if (Context.User!.IsInRole(nameof(Role.Admin))) await Groups.AddToGroupAsync(Context.ConnectionId, AdminsGroup);
         await base.OnConnectedAsync();
     }

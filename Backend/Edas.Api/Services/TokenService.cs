@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Edas.Api.Models;
@@ -16,7 +17,7 @@ public sealed class TokenService(JwtOptions jwt)
         Issuer = jwt.Issuer,
         Audience = jwt.Audience,
         Expires = DateTime.UtcNow.Add(AccessLifetime),
-        Claims = new Dictionary<string, object> { ["sub"] = staff.Id.ToString(), ["role"] = staff.Role.ToString(), ["name"] = staff.Name },
+        Claims = new Dictionary<string, object> { ["sub"] = staff.Id.ToString(CultureInfo.InvariantCulture), ["role"] = staff.Role.ToString(), ["name"] = staff.Name },
         SigningCredentials = new SigningCredentials(jwt.SigningKey, SecurityAlgorithms.HmacSha256)
     });
 
