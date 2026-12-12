@@ -9,5 +9,6 @@ public class Vacancy
     public int Missing { get; set; }
     public int UnavailableCount { get; set; }
     public int BusyCount { get; set; }
+    public int OwnCourseCount { get; set; }
     public int AtLimitCount { get; set; }
 }

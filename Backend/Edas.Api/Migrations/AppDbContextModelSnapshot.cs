@@ -115,6 +115,9 @@ namespace Edas.Api.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<int?>("TeacherId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -124,6 +127,8 @@ namespace Edas.Api.Migrations
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("TeacherId");
 
                     b.ToTable("Courses");
                 });
@@ -548,6 +553,9 @@ namespace Edas.Api.Migrations
                     b.Property<int>("Missing")
                         .HasColumnType("int");
 
+                    b.Property<int>("OwnCourseCount")
+                        .HasColumnType("int");
+
                     b.Property<int>("RosterVersionId")
                         .HasColumnType("int");
 
@@ -567,6 +575,8 @@ namespace Edas.Api.Migrations
                     b.ToTable("Vacancies", t =>
                         {
                             t.HasCheckConstraint("CK_Vacancies_Missing", "[Missing] > 0");
+
+                            t.HasCheckConstraint("CK_Vacancies_OwnCourseCount", "[OwnCourseCount] >= 0");
                         });
                 });
 
@@ -629,6 +639,16 @@ namespace Edas.Api.Migrations
                     b.Navigation("NewStaff");
 
                     b.Navigation("OldStaff");
+                });
+
+            modelBuilder.Entity("Edas.Api.Models.Course", b =>
+                {
+                    b.HasOne("Edas.Api.Models.Staff", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Teacher");
                 });
 
             modelBuilder.Entity("Edas.Api.Models.DutyReminder", b =>

@@ -12,9 +12,9 @@ public sealed record StaffInput(
     [Required] Role? Role,
     [Range(0, 100)] int MaxDuties);
 
-public sealed record CourseDto(int Id, string Code, string Title);
+public sealed record CourseDto(int Id, string Code, string Title, int? TeacherId = null);
 
-public sealed record CourseInput([Required, StringLength(20)] string Code, [Required, StringLength(200)] string Title);
+public sealed record CourseInput([Required, StringLength(20)] string Code, [Required, StringLength(200)] string Title, int? TeacherId = null);
 
 public sealed record RoomDto(int Id, string Name);
 

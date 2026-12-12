@@ -45,7 +45,7 @@ public sealed class RosterQueryService(AppDbContext db) : IRosterQueryService
         return await db.Vacancies.AsNoTracking().Where(v => v.RosterVersionId == versionId)
             .OrderBy(v => v.Slot.ExamSession.Date).ThenBy(v => v.Slot.ExamSession.StartTime).ThenBy(v => v.Slot.Room.Name)
             .Select(v => new VacancyDto(v.SlotId, v.Slot.ExamSession.Course.Code, v.Slot.Room.Name, v.Slot.ExamSession.Date,
-                v.Slot.ExamSession.StartTime, v.Slot.ExamSession.EndTime, v.Missing, v.UnavailableCount, v.BusyCount, v.AtLimitCount))
+                v.Slot.ExamSession.StartTime, v.Slot.ExamSession.EndTime, v.Missing, v.UnavailableCount, v.BusyCount, v.AtLimitCount, v.OwnCourseCount))
             .ToListAsync();
     }
 

@@ -58,6 +58,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     {
         foreach (var fk in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetForeignKeys()))
             fk.DeleteBehavior = DeleteBehavior.Restrict;
+        modelBuilder.Entity<Course>().HasOne(c => c.Teacher).WithMany().HasForeignKey(c => c.TeacherId).OnDelete(DeleteBehavior.SetNull);
         modelBuilder.Entity<Slot>().HasOne(x => x.ExamSession).WithMany().OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<Assignment>().HasOne<RosterVersion>().WithMany().HasForeignKey(x => x.RosterVersionId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<Vacancy>().HasOne<RosterVersion>().WithMany().HasForeignKey(x => x.RosterVersionId).OnDelete(DeleteBehavior.Cascade);

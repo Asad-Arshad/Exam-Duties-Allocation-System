@@ -12,6 +12,17 @@ public class AllocationTests
     private static StaffInfo[] Staff(params int[] maxDuties) => maxDuties.Select((max, i) => new StaffInfo(i + 1, max)).ToArray();
 
     [Fact]
+    public void Excludes_the_teacher_and_counts_the_vacancy_reason()
+    {
+        var slot = Slot(1, 9, 12, 2) with { TeacherId = 1 };
+        var result = AllocationService.Allocate(Staff(2, 2), [slot], NoUnavailability);
+        Assert.Equal(2, Assert.Single(result.Assignments).StaffId);
+        var vacancy = Assert.Single(result.Vacancies);
+        Assert.Equal(1, vacancy.Missing);
+        Assert.Equal(1, vacancy.OwnCourse);
+    }
+
+    [Fact]
     public void Fills_every_slot_when_enough_staff()
     {
         var result = AllocationService.Allocate(Staff(2, 2), [Slot(1, 9, 12, 2), Slot(2, 13, 15, 2)], NoUnavailability);
