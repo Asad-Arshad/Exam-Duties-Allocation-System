@@ -35,6 +35,16 @@ public sealed class SessionsController(ICrudService<ExamSession, SessionDto, Ses
         return NoContent();
     }
 
+    [HttpGet("deleted")]
+    public Task<List<SessionDto>> Deleted() => sessions.Deleted();
+
+    [HttpPost("{id:int}/restore")]
+    public async Task<NoContentResult> Restore(int id)
+    {
+        await sessions.Restore(id);
+        return NoContent();
+    }
+
     protected override Expression<Func<ExamSession, bool>>? Filter()
     {
         var fromText = Request.Query["from"].ToString();
