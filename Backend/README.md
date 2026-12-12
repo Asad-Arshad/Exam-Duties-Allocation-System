@@ -4,6 +4,8 @@ Run: `dotnet run --project Edas.Api --launch-profile http` (http://localhost:508
 
 Database: Microsoft SQL Server Express (`localhost\SQLEXPRESS`, Windows login, database `edas`). In Development the API applies the migration and seeds an empty database on startup. Open it in SSMS with server name `localhost\SQLEXPRESS` and Windows Authentication.
 
+Outside Development, set `Database__MigrateOnStartup=true` to apply pending migrations before the API accepts requests. The default is false. Only Development seeds sample users and exam data.
+
 ## Email (password reset)
 
 Reset links and "password changed" notices are sent by a background queue, so a slow or failing mail server never delays a response.
