@@ -7,11 +7,11 @@ using static Edas.Api.Services.EligibilityService;
 
 namespace Edas.Api.Services;
 
-public sealed record SlotInfo(int Id, TimeBlock Time, int Required);
+public sealed record SlotInfo(int Id, TimeBlock Time, int Required, int? TeacherId = null);
 
 public sealed record AssignmentInfo(int SlotId, int StaffId);
 
-public sealed record VacancyInfo(int SlotId, int Missing, int Unavailable, int Busy, int AtLimit);
+public sealed record VacancyInfo(int SlotId, int Missing, int Unavailable, int Busy, int AtLimit, int OwnCourse);
 
 public sealed record AllocationResult(List<AssignmentInfo> Assignments, List<VacancyInfo> Vacancies);
 
@@ -36,13 +36,13 @@ public sealed class AllocationService(AppDbContext db, IRosterService rosters) :
 
     // Hardest slots first: fewest staff eligible when nobody has a duty yet.
     private static IEnumerable<SlotInfo> OrderByScarcity(IReadOnlyList<StaffInfo> staff, IReadOnlyList<SlotInfo> slots, ILookup<int, TimeBlock> unavailable) =>
-        slots.OrderBy(slot => staff.Count(s => Check(s, slot.Time, [], unavailable[s.Id]) == Block.None))
+        slots.OrderBy(slot => staff.Count(s => Check(s, slot.Time, [], unavailable[s.Id], slot.TeacherId) == Block.None))
             .ThenBy(s => s.Time.Date).ThenBy(s => s.Time.Start).ThenBy(s => s.Id);
 
     private static void Fill(SlotInfo slot, IReadOnlyList<StaffInfo> staff, Dictionary<int, List<TimeBlock>> duties,
         ILookup<int, TimeBlock> unavailable, AllocationResult result)
     {
-        var blocks = staff.Select(s => (Staff: s, Block: Check(s, slot.Time, duties[s.Id], unavailable[s.Id]))).ToList();
+        var blocks = staff.Select(s => (Staff: s, Block: Check(s, slot.Time, duties[s.Id], unavailable[s.Id], slot.TeacherId))).ToList();
         var picked = blocks.Where(b => b.Block == Block.None).Select(b => b.Staff)
             .OrderBy(s => duties[s.Id].Sum(d => d.Hours)).ThenBy(s => duties[s.Id].Count).ThenBy(s => s.Id)
             .Take(slot.Required).ToList();
@@ -53,7 +53,7 @@ public sealed class AllocationService(AppDbContext db, IRosterService rosters) :
         }
         if (picked.Count < slot.Required)
             result.Vacancies.Add(new VacancyInfo(slot.Id, slot.Required - picked.Count,
-                Count(blocks, Block.Unavailable), Count(blocks, Block.Overlap), Count(blocks, Block.AtLimit)));
+                Count(blocks, Block.Unavailable), Count(blocks, Block.Overlap), Count(blocks, Block.AtLimit), Count(blocks, Block.OwnCourse)));
     }
 
     private static int Count(List<(StaffInfo Staff, Block Block)> blocks, Block block) => blocks.Count(b => b.Block == block);
@@ -63,7 +63,7 @@ public sealed class AllocationService(AppDbContext db, IRosterService rosters) :
 
     private Task<List<SlotInfo>> LoadSlots() =>
         db.Slots.AsNoTracking()
-            .Select(s => new SlotInfo(s.Id, new TimeBlock(s.ExamSession.Date, s.ExamSession.StartTime, s.ExamSession.EndTime), s.Required))
+            .Select(s => new SlotInfo(s.Id, new TimeBlock(s.ExamSession.Date, s.ExamSession.StartTime, s.ExamSession.EndTime), s.Required, s.ExamSession.Course.TeacherId))
             .ToListAsync();
 
     private async Task<ILookup<int, TimeBlock>> LoadUnavailabilities() =>

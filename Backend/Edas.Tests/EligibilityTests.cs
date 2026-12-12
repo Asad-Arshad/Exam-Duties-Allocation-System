@@ -9,6 +9,13 @@ public class EligibilityTests
 
     private static TimeBlock At(int start, int end, DateOnly? date = null) => new(date ?? Day, new TimeOnly(start, 0), new TimeOnly(end, 0));
 
+    [Theory]
+    [InlineData(1, Block.OwnCourse)]
+    [InlineData(2, Block.None)]
+    [InlineData(null, Block.None)]
+    public void Checks_the_teacher_of_the_exam_course(int? teacherId, Block expected) =>
+        Assert.Equal(expected, EligibilityService.Check(Staff, At(9, 12), [], [], teacherId));
+
     [Fact]
     public void Clean_case_is_allowed() => Assert.Equal(Block.None, EligibilityService.Check(Staff, At(9, 12), [], []));
 

@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Linq.Expressions;
+using Edas.Api.Data;
+using Microsoft.EntityFrameworkCore;
 using Edas.Api.Dtos;
 using Edas.Api.Models;
 using Microsoft.AspNetCore.Identity;
@@ -28,9 +30,15 @@ public sealed class StaffMap(IPasswordHasher<Staff> hasher) : ICrudMap<Staff, St
 
 public sealed class CourseMap : ICrudMap<Course, CourseDto, CourseInput>
 {
-    public Expression<Func<Course, CourseDto>> ToDto => c => new CourseDto(c.Id, c.Code, c.Title);
-    public Course Create(CourseInput input) => new() { Code = input.Code, Title = input.Title };
-    public void Update(Course entity, CourseInput input) => (entity.Code, entity.Title) = (input.Code, input.Title);
+    public Expression<Func<Course, CourseDto>> ToDto => c => new CourseDto(c.Id, c.Code, c.Title, c.TeacherId);
+    public async Task Validate(AppDbContext db, CourseInput input)
+    {
+        if (input.TeacherId is int id && !await db.Staff.AnyAsync(s => s.Id == id && s.Role == Role.Faculty))
+            throw new ValidationException("The course teacher must be an existing faculty member.");
+    }
+
+    public Course Create(CourseInput input) => new() { Code = input.Code, Title = input.Title, TeacherId = input.TeacherId };
+    public void Update(Course entity, CourseInput input) => (entity.Code, entity.Title, entity.TeacherId) = (input.Code, input.Title, input.TeacherId);
 }
 
 public sealed class RoomMap : ICrudMap<Room, RoomDto, RoomInput>

@@ -27,7 +27,9 @@
 **Allocation algorithm.** Load staff, slots and unavailabilities once. Sort slots by how many staff are eligible when nobody has a duty (fewest first), then date, start, id.
 For each slot, run `Check` for every Faculty user against the running duties; keep those with `Block.None`.
 Rank them by total hours, then duty count, then staff id (deterministic), and take `Required` people.
-If too few, record a vacancy with the missing count and how many staff were blocked as Unavailable, Overlap or AtLimit.
+A course can identify a faculty teacher. Allocation and manual replacement both pass that teacher to `EligibilityService.Check`, which excludes the teacher from that course's exam and records an own-course reason for vacancies. Courses without a teacher keep the existing eligibility rules.
+
+If too few, record a vacancy with the missing count and how many staff were blocked as Unavailable, OwnCourse, Overlap or AtLimit.
 Rules are never broken to fill a slot; the draft, assignments and vacancies are saved in one transaction.
 
 **How BR-06 is guaranteed.** There is exactly one rule method, `EligibilityService.Check`, a pure function with no DB access.

@@ -35,8 +35,12 @@ public sealed class RosterService(AppDbContext db, IHubContext<NotificationHub> 
         var unavailable = await db.Unavailabilities.AsNoTracking().Where(u => u.StaffId == newStaffId)
             .Select(u => new TimeBlock(u.Date, u.StartTime, u.EndTime)).ToListAsync();
         var slot = await db.Slots.AsNoTracking().Where(s => s.Id == target.SlotId)
-            .Select(s => new TimeBlock(s.ExamSession.Date, s.ExamSession.StartTime, s.ExamSession.EndTime)).SingleAsync();
-        var block = EligibilityService.Check(staff, slot, duties, unavailable);
+            .Select(s => new
+            {
+                Time = new TimeBlock(s.ExamSession.Date, s.ExamSession.StartTime, s.ExamSession.EndTime),
+                s.ExamSession.Course.TeacherId
+            }).SingleAsync();
+        var block = EligibilityService.Check(staff, slot.Time, duties, unavailable, slot.TeacherId);
         if (block != Block.None) throw new RuleException(EligibilityService.Describe(block));
     }
 
@@ -62,7 +66,7 @@ public sealed class RosterService(AppDbContext db, IHubContext<NotificationHub> 
         db.Assignments.AddRange(await db.Assignments.AsNoTracking().Where(a => a.RosterVersionId == source.Id)
             .Select(a => new Assignment { RosterVersionId = copy.Id, SlotId = a.SlotId, StaffId = a.Id == target.Id ? newStaffId : a.StaffId }).ToListAsync());
         db.Vacancies.AddRange(await db.Vacancies.AsNoTracking().Where(v => v.RosterVersionId == source.Id)
-            .Select(v => new Vacancy { RosterVersionId = copy.Id, SlotId = v.SlotId, Missing = v.Missing, UnavailableCount = v.UnavailableCount, BusyCount = v.BusyCount, AtLimitCount = v.AtLimitCount }).ToListAsync());
+            .Select(v => new Vacancy { RosterVersionId = copy.Id, SlotId = v.SlotId, Missing = v.Missing, UnavailableCount = v.UnavailableCount, BusyCount = v.BusyCount, AtLimitCount = v.AtLimitCount, OwnCourseCount = v.OwnCourseCount }).ToListAsync());
         db.AuditLogs.Add(ReplaceAudit(copy.Id, actorId, target, newStaffId));
         await db.SaveChangesAsync();
         await tx.CommitAsync();
@@ -99,7 +103,7 @@ public sealed class RosterService(AppDbContext db, IHubContext<NotificationHub> 
         db.Vacancies.AddRange(result.Vacancies.Select(v => new Vacancy
         {
             RosterVersionId = draft.Id, SlotId = v.SlotId, Missing = v.Missing,
-            UnavailableCount = v.Unavailable, BusyCount = v.Busy, AtLimitCount = v.AtLimit
+            UnavailableCount = v.Unavailable, BusyCount = v.Busy, AtLimitCount = v.AtLimit, OwnCourseCount = v.OwnCourse
         }));
         await db.SaveChangesAsync();
         await tx.CommitAsync();
