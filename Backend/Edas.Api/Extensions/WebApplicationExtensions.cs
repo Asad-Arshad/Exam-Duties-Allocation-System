@@ -5,8 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Edas.Api.Extensions;
 
-public static class WebApplicationExtensions
+public static partial class WebApplicationExtensions
 {
+    // Apply migrations in Development or when explicitly enabled. Only Development seeds demo data.
     public static void InitializeDatabase(this WebApplication app)
     {
         var development = app.Environment.IsDevelopment();
@@ -14,9 +15,12 @@ public static class WebApplicationExtensions
 
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        app.Logger.LogInformation("Applying database migrations");
+        LogApplyingMigrations(app.Logger);
         db.Database.Migrate();
         if (development)
             Seeder.Run(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<Staff>>(), app.Configuration["SEED_LARGE"] == "1");
     }
+
+    [LoggerMessage(EventId = 4001, Level = LogLevel.Information, Message = "Applying database migrations")]
+    private static partial void LogApplyingMigrations(ILogger logger);
 }
