@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Linq.Expressions;
 using Edas.Api.Dtos;
 using Edas.Api.Models;
@@ -31,6 +33,28 @@ public sealed class SessionsController(ICrudService<ExamSession, SessionDto, Ses
     {
         await sessions.Delete(id);
         return NoContent();
+    }
+
+    protected override Expression<Func<ExamSession, bool>>? Filter()
+    {
+        var fromText = Request.Query["from"].ToString();
+        var toText = Request.Query["to"].ToString();
+        var hasFrom = Request.Query.ContainsKey("from");
+        var hasTo = Request.Query.ContainsKey("to");
+        DateOnly from = default, to = default;
+
+        if (hasFrom && !DateOnly.TryParseExact(fromText, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out from))
+            throw new ValidationException("The 'from' date must use yyyy-MM-dd format.");
+        if (hasTo && !DateOnly.TryParseExact(toText, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out to))
+            throw new ValidationException("The 'to' date must use yyyy-MM-dd format.");
+        if (hasFrom && hasTo && from > to)
+            throw new ValidationException("The 'from' date cannot be later than the 'to' date.");
+
+        if (!hasFrom && !hasTo) return null;
+        if (hasFrom && hasTo) return x => x.Date >= from && x.Date <= to;
+        return hasFrom ? x => x.Date >= from : x => x.Date <= to;
     }
 }
 
