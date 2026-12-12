@@ -78,6 +78,8 @@ ReminderWorker (BackgroundService, PeriodicTimer every TickSeconds, new DI scope
 **Deleting exam sessions (soft delete).** `DELETE /api/sessions/{id}` goes to `SessionService.Delete`. A session that no roster, vacancy, change log or reminder refers to is removed for real. A used one is kept and flagged `ExamSessions.IsDeleted = true` (migration `AddSessionSoftDelete`), because published rosters are permanent history and restrict FKs would otherwise block the delete (409).
 `AppDbContext` adds a global query filter `!IsDeleted` on `ExamSession`; every query that reaches a session through `Slot.ExamSession` (session list, roster views, workload, vacancies, My Duties, allocation, replacement checks, reminders) therefore skips it automatically, so its duties disappear and no reminders are sent. EF's warning about filtering the required end of a relationship is ignored on purpose in `Program.cs`.
 
+Admins list archived sessions with `GET /api/sessions/deleted` and restore one with `POST /api/sessions/{id}/restore`. The service bypasses the global filter and checks the course and start time for conflicts before making the session visible again.
+
 **Assumptions**
 - The schema has 14 tables: the original 11 (the first prompt's "10 tables" was a miscount), plus `LeaveRequests`, `PasswordResetTokens` and `DutyReminders`.
 - Password hashing lives in `StaffMap` (service layer), so `StaffController` needs no overrides; on update a missing password keeps the old one.
@@ -99,4 +101,3 @@ ReminderWorker (BackgroundService, PeriodicTimer every TickSeconds, new DI scope
 - "Sent/Failed/Skipped today" counts rows whose last attempt (or creation) is at or after local midnight; "due in the next 24 hours" counts unsent (duty, offset) pairs whose send time falls in that window.
 - Retry resets a Failed row's attempts to 0 (it stays Failed) so the next tick sends it; it returns 204.
 - `GET /api/reminders` takes `page` (default 1) and `pageSize` (default 25, at most 100) and sorts newest first by id.
-- A soft-deleted session cannot be restored from the UI (it can be un-flagged in the database: `UPDATE ExamSessions SET IsDeleted = 0 WHERE Id = ...`).
