@@ -82,6 +82,8 @@ ReminderWorker (BackgroundService, PeriodicTimer every TickSeconds, new DI scope
 
 Admins list archived sessions with `GET /api/sessions/deleted` and restore one with `POST /api/sessions/{id}/restore`. The service bypasses the global filter and checks the course and start time for conflicts before making the session visible again.
 
+Restoring a session also brings back its duties in existing roster versions, so faculty see them again under My Duties.
+
 **Assumptions**
 - The schema has 14 tables: the original 11 (the first prompt's "10 tables" was a miscount), plus `LeaveRequests`, `PasswordResetTokens` and `DutyReminders`.
 - Password hashing lives in `StaffMap` (service layer), so `StaffController` needs no overrides; on update a missing password keeps the old one.

@@ -49,8 +49,8 @@ public sealed class SessionsController(ICrudService<ExamSession, SessionDto, Ses
     {
         var fromText = Request.Query["from"].ToString();
         var toText = Request.Query["to"].ToString();
-        var hasFrom = Request.Query.ContainsKey("from");
-        var hasTo = Request.Query.ContainsKey("to");
+        var hasFrom = !string.IsNullOrWhiteSpace(fromText);
+        var hasTo = !string.IsNullOrWhiteSpace(toText);
         DateOnly from = default, to = default;
 
         if (hasFrom && !DateOnly.TryParseExact(fromText, "yyyy-MM-dd", CultureInfo.InvariantCulture,
