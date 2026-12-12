@@ -22,7 +22,7 @@ builder.Services
     .AddEdasCrud();
 
 var app = builder.Build();
-app.MigrateAndSeedInDevelopment();
+app.InitializeDatabase();
 
 app.UseMiddleware<ErrorMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();

@@ -7,13 +7,16 @@ namespace Edas.Api.Extensions;
 
 public static class WebApplicationExtensions
 {
-    // Development only: bring the database schema up to date and add the demo data. Production applies migrations separately.
-    public static void MigrateAndSeedInDevelopment(this WebApplication app)
+    public static void InitializeDatabase(this WebApplication app)
     {
-        if (!app.Environment.IsDevelopment()) return;
+        var development = app.Environment.IsDevelopment();
+        if (!development && !app.Configuration.GetValue<bool>("Database:MigrateOnStartup")) return;
+
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        app.Logger.LogInformation("Applying database migrations");
         db.Database.Migrate();
-        Seeder.Run(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<Staff>>(), app.Configuration["SEED_LARGE"] == "1");
+        if (development)
+            Seeder.Run(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<Staff>>(), app.Configuration["SEED_LARGE"] == "1");
     }
 }
