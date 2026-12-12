@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { readStored } from '../hooks/useStoredState'
+import { STORAGE_KEYS } from '@/constants/storageKeys'
+import { readStored } from '@/hooks/useStoredState'
 
-const KEY = 'edas.examIqPosition'
+const KEY = STORAGE_KEYS.examIqPosition
 const EDGE = 12
 const keySteps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 

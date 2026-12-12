@@ -5,6 +5,7 @@ export const STORAGE_KEYS = {
   rosterView: 'edas.rosterView',
   dutiesTab: 'edas.dutiesTab',
   toursSeen: 'edas.toursSeen',
+  examIqPosition: 'edas.examIqPosition',
   // Only removed: older versions kept the refresh token here.
   legacyRefreshToken: 'edas.refreshToken',
 }
