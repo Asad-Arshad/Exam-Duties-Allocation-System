@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { ADMIN, login, toast } from './helpers'
 
@@ -105,5 +106,14 @@ test('full roster workflow with live notification', async ({ page, browser }) =>
     await versions.selectOption({ index: (await versions.locator('option').count()) - 2 })
     await expect(page.getByText('older published version - read only')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Replace' })).toHaveCount(0)
+  })
+
+  await test.step('faculty download upcoming duties as a calendar file', async () => {
+    const [download] = await Promise.all([faculty.waitForEvent('download'), faculty.getByRole('button', { name: 'Add to calendar' }).click()])
+    expect(download.suggestedFilename()).toBe('my-duties.ics')
+    const text = readFileSync(await download.path(), 'utf8')
+    expect(text).toMatch(/^BEGIN:VCALENDAR\r\n/)
+    expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(3)
+    expect(text).toMatch(/DTSTART:2030030\dT\d{6}Z/)
   })
 })
