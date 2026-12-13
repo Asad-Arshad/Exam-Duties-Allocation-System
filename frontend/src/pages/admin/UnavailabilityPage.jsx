@@ -9,7 +9,7 @@ const fields = [
   { name: 'staffId', label: 'Faculty member', type: 'select', numeric: true, required: true, source: facultySource },
   { name: 'date', label: 'Date', type: 'date', required: true },
   { name: 'startTime', label: 'From', type: 'time', required: true },
-  { name: 'endTime', label: 'To', type: 'time', required: true },
+  { name: 'endTime', label: 'To', type: 'time', required: true, after: { name: 'startTime', label: 'From' } },
 ]
 const columns = [
   { label: 'Faculty member', render: (u, lookups) => labelOf(lookups.staffId, u.staffId) },

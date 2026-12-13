@@ -40,6 +40,17 @@ h1, .display-font { font-family: var(--font-display); font-weight: 700; letter-s
 .card-hover { transition: box-shadow var(--app-ease), transform var(--app-ease), border-color var(--app-ease); }
 .card-hover:hover { box-shadow: var(--app-shadow); transform: translateY(-2px); border-color: color-mix(in srgb, var(--app-accent-text) 30%, var(--app-border)); }
 .table-wrap { background: var(--app-surface); border: 1px solid var(--app-border); border-radius: var(--app-radius); box-shadow: var(--app-shadow-sm); overflow-x: auto; }
+/* Phones: list tables become one card per row (label left, value right; actions underneath), so nothing scrolls sideways. */
+@media (max-width: 575.98px) {
+  .table-stack table, .table-stack tbody, .table-stack tr, .table-stack td { display: block; width: 100%; }
+  .table-stack thead { display: none; }
+  .table-stack tr { padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--app-border); }
+  .table-stack tr:last-child { border-bottom: 0; }
+  .table-stack td, .table-stack .table > :not(caption) > * > * { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.2rem 0; border: 0; text-align: right; overflow-wrap: anywhere; }
+  .table-stack td::before { content: attr(data-label); flex-shrink: 0; text-align: left; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--app-muted); }
+  .table-stack .table > :not(caption) > * > td.row-actions { justify-content: flex-start; flex-wrap: wrap; gap: 0.25rem; padding-top: 0.5rem; white-space: normal; }
+  .table-stack td.row-actions::before { display: none; }
+}
 .table { --bs-table-bg: transparent; --bs-table-hover-bg: var(--app-surface-2); --bs-table-color: var(--app-text); --bs-table-hover-color: var(--app-text); margin-bottom: 0; }
 .table > thead th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--app-muted); font-weight: 600; background: var(--app-surface-2); white-space: nowrap; border-bottom-color: var(--app-border); }
 .table > :not(caption) > * > * { padding: 0.7rem 1rem; border-bottom-color: var(--app-border); vertical-align: middle; }

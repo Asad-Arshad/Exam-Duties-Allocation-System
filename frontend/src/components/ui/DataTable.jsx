@@ -2,6 +2,7 @@ import { Table } from 'react-bootstrap'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 
 // columns: [{ label, value(item) for sorting, render(item) }]; sort: { label, dir } owned by the caller.
+// On phones each row becomes a small card: every cell shows its column name from data-label (styles/base.css).
 export default function DataTable({ columns, items, sort, onSort, rowKey = (item) => item.id, actions }) {
   const icon = (label) => {
     if (sort?.label !== label) return <ArrowUpDown size={13} className="opacity-50" aria-hidden />
@@ -9,7 +10,7 @@ export default function DataTable({ columns, items, sort, onSort, rowKey = (item
   }
 
   return (
-    <div className="table-wrap" data-tour="table">
+    <div className="table-wrap table-stack" data-tour="table">
       <Table hover>
         <thead>
           <tr>
@@ -24,8 +25,8 @@ export default function DataTable({ columns, items, sort, onSort, rowKey = (item
         <tbody>
           {items.map((item) => (
             <tr key={rowKey(item)}>
-              {columns.map((c) => <td key={c.label}>{c.render ? c.render(item) : c.value(item)}</td>)}
-              {actions && <td className="text-end text-nowrap">{actions(item)}</td>}
+              {columns.map((c) => <td key={c.label} data-label={c.label}>{c.render ? c.render(item) : c.value(item)}</td>)}
+              {actions && <td className="text-end text-nowrap row-actions">{actions(item)}</td>}
             </tr>
           ))}
         </tbody>

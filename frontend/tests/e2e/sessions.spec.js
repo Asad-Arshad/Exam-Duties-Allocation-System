@@ -27,7 +27,7 @@ test('end time before start time is rejected', async ({ page }) => {
   await page.getByRole('link', { name: 'Exam Sessions' }).click()
   await page.getByRole('button', { name: 'Add Session' }).click()
   await fill(page, { Course: 'CS101 - CS101 Examination', Date: '2030-04-01', 'Start time': '12:00', 'End time': '09:00' })
-  await expect(page.getByRole('dialog').getByText('EndTime must be after StartTime.')).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('End time must be after start time.')).toBeVisible()
 })
 
 test('session with rooms: add, add slot, duplicate slot, delete', async ({ page }) => {

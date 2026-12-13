@@ -27,14 +27,14 @@ test('rooms: duplicate name and in-use delete show errors', async ({ page }) => 
   await expect(page.getByText(/conflicts with existing data/)).toBeVisible()
 })
 
-test('courses: add, edit, delete', async ({ page }) => {
+test('courses: add with a teacher, edit keeps the teacher, delete', async ({ page }) => {
   await page.getByRole('link', { name: 'Courses' }).click()
   await page.getByRole('button', { name: 'Add Course' }).click()
-  await fill(page, { 'Course code': `T${run}`.slice(0, 12), Title: 'Test course' })
-  await expect(row(page, 'Test course')).toBeVisible()
+  await fill(page, { 'Course code': `T${run}`.slice(0, 12), Title: 'Test course', Teacher: { label: 'Ali Raza' } })
+  await expect(row(page, 'Test course')).toContainText('Ali Raza')
   await row(page, 'Test course').getByRole('button', { name: 'Edit' }).click()
   await fill(page, { Title: 'Test course 2' })
-  await expect(row(page, 'Test course 2')).toBeVisible()
+  await expect(row(page, 'Test course 2')).toContainText('Ali Raza')
   await remove(page, 'Test course 2')
   await expect(row(page, 'Test course 2')).toHaveCount(0)
 })
@@ -50,6 +50,17 @@ test('faculty: add with password, edit without password, delete', async ({ page 
   await expect(row(page, email)).toContainText('5')
   await remove(page, email)
   await expect(row(page, email)).toHaveCount(0)
+})
+
+test('forms explain wrong input before saving', async ({ page }) => {
+  await page.getByRole('link', { name: 'Faculty' }).click()
+  await page.getByRole('button', { name: 'Add User' }).click()
+  await fill(page, { 'Full name': 'X', Email: 'not-an-email', Password: 'short', Role: 'Faculty', 'Maximum duties': '-1' })
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Enter a valid email address, like name@example.com.')).toBeVisible()
+  await expect(dialog.getByText('Use at least 10 characters with at least one letter and one number.')).toBeVisible()
+  await expect(dialog.getByText('Maximum duties must be at least 0.')).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel' }).click()
 })
 
 test('faculty table never shows passwords', async ({ page }) => {
