@@ -11,6 +11,17 @@ test('seeded exam shows its rooms', async ({ page }) => {
   await expect(panel.getByRole('row', { name: /Room 2/ })).toBeVisible()
 })
 
+test('sessions filter: upcoming by default, past, all', async ({ page }) => {
+  await page.getByRole('link', { name: 'Exam Sessions' }).click()
+  const show = page.getByLabel('Show sessions')
+  await expect(show).toHaveValue('upcoming')
+  await expect(row(page, '2030-03-04').first()).toBeVisible()
+  await show.selectOption('past')
+  await expect(page.getByText('No past sessions')).toBeVisible()
+  await show.selectOption('all')
+  await expect(row(page, '2030-03-04').first()).toBeVisible()
+})
+
 test('end time before start time is rejected', async ({ page }) => {
   await page.getByRole('link', { name: 'Exam Sessions' }).click()
   await page.getByRole('button', { name: 'Add Session' }).click()
