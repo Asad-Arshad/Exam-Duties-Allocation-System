@@ -29,3 +29,5 @@ Screenshot*
 # Playwright output
 test-results/
 playwright-report/
+
+.env
