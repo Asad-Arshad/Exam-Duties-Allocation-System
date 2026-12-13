@@ -6,7 +6,8 @@ test.beforeEach(async ({ page }) => login(page, ADMIN))
 test('seeded exam shows its rooms', async ({ page }) => {
   await page.getByRole('link', { name: 'Exam Sessions' }).click()
   await row(page, '2030-03-04').filter({ hasText: '09:00 - 12:00' }).getByRole('button', { name: 'Rooms' }).click()
-  const panel = page.locator('.card', { hasText: 'Rooms for session' })
+  const panel = page.locator('.card', { hasText: 'Rooms for' })
+  await expect(panel.getByRole('heading')).toHaveText(/^Rooms for \S+ - .+ \(.*Mar.*2030, 09:00 - 12:00\)$/)
   await expect(panel.getByRole('row', { name: /Room 1/ })).toBeVisible()
   await expect(panel.getByRole('row', { name: /Room 2/ })).toBeVisible()
 })
@@ -39,7 +40,7 @@ test('session with rooms: add, add slot, duplicate slot, delete', async ({ page 
   await session.getByRole('button', { name: 'Rooms' }).click()
   await page.getByRole('button', { name: 'Add Room slot' }).click()
   await fill(page, { Room: 'Room 3', 'Invigilators required': '2' })
-  const panel = page.locator('.card', { hasText: 'Rooms for session' })
+  const panel = page.locator('.card', { hasText: 'Rooms for CS101' })
   await expect(panel.getByRole('row', { name: /Room 3/ })).toBeVisible()
 
   await page.getByRole('button', { name: 'Add Room slot' }).click()
