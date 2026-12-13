@@ -13,3 +13,4 @@
 @import './styles/roster.css'; /* Roster schedule layout, room cards and the room side panel. */
 @import './styles/signin.css'; /* Sign-in, forgot-password and reset-password screens. */
 @import './styles/reminders.css'; /* Duty reminders page. */
+@import './styles/print.css'; /* Printed duty sheets: hides the app around the duties. Keep last so it wins. */

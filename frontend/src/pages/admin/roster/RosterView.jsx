@@ -31,7 +31,7 @@ export default function RosterView({ versionId, canReplace, onChanged, onGenerat
 
   return (
     <>
-      <div className="d-flex flex-wrap gap-2 align-items-start">
+      <div className="d-flex flex-wrap gap-2 align-items-start no-print">
         <div className="flex-grow-1"><RosterFilters filter={filter} onChange={setFilter} faculty={faculty} rooms={rooms} /></div>
         <ButtonGroup aria-label="Roster layout" className="mb-3" data-tour="view-toggle">
           {toggle('schedule', 'Schedule view', LayoutGrid)}

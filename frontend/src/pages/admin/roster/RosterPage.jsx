@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { Alert, Tab, Tabs } from 'react-bootstrap'
-import { BarChart3, Download, History, LayoutGrid, Send, Sparkles, Table2, TriangleAlert } from 'lucide-react'
+import { BarChart3, Download, History, LayoutGrid, Printer, Send, Sparkles, Table2, TriangleAlert } from 'lucide-react'
 import downloadCsv from '@/api/downloadCsv'
 import { errorMessage } from '@/api/errors'
 import useGet from '@/api/useGet'
@@ -10,6 +10,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
 import PageHeader from '@/components/ui/PageHeader'
+import PrintHeading from '@/components/ui/PrintHeading'
 import Skeleton from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/useToast'
 import AuditTimeline from './AuditTimeline'
@@ -47,7 +48,9 @@ export default function RosterPage() {
         <Button icon={Sparkles} onClick={() => setDialog('generate')}>Generate draft</Button>
         {current?.status === 'Draft' && <Button variant="success" icon={Send} onClick={() => setDialog('publish')}>Publish</Button>}
         {current && <Button variant="outline-secondary" icon={Download} onClick={exportCsv}>Export CSV</Button>}
+        {current && <Button variant="outline-secondary" icon={Printer} onClick={() => window.print()}>Print</Button>}
       </PageHeader>
+      {current && <PrintHeading detail={`Roster version ${current.versionNo} (${current.status})`} />}
       {message && <Alert variant={message.variant} dismissible onClose={() => setMessage(null)}>{message.text}</Alert>}
       {error && <ErrorState message={error} onRetry={reload} />}
       {!versions && !error && <Skeleton height={56} />}
