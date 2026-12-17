@@ -4,9 +4,11 @@ import { CalendarSearch, DoorOpen } from 'lucide-react'
 import CrudPage from '@/components/CrudPage'
 import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
-import { labelOf } from '@/components/useLookups'
+import useLookups, { labelOf } from '@/components/useLookups'
 
 const timeRange = (item) => `${item.startTime.slice(0, 5)} - ${item.endTime.slice(0, 5)}`
+// "2026-11-30" -> "30 Nov 2026"; the T00:00 keeps it on the local day.
+const readableDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
 // Today's local date as yyyy-MM-dd. toISOString() would give the UTC date, which in Pakistan is still yesterday before 5 AM.
 function localDate(date) {
@@ -27,6 +29,7 @@ const sessionFields = [
   { name: 'startTime', label: 'Start time', type: 'time', required: true },
   { name: 'endTime', label: 'End time', type: 'time', required: true },
 ]
+const courseLookup = sessionFields.filter((f) => f.name === 'courseId')
 const sessionColumns = [
   { label: 'Course', render: (s, lookups) => labelOf(lookups.courseId, s.courseId) },
   { key: 'date', label: 'Date' },
@@ -46,6 +49,7 @@ const slotColumns = [
 export default function SessionsPage() {
   const [selected, setSelected] = useState(null)
   const [when, setWhen] = useState('upcoming')
+  const { courseId: courses } = useLookups(courseLookup)
 
   const roomsButton = (session) => (
     <Button size="sm" variant={selected?.id === session.id ? 'primary' : 'outline-secondary'} className="me-1" icon={DoorOpen}
@@ -77,7 +81,7 @@ export default function SessionsPage() {
           <CrudPage
             key={selected.id}
             heading={false}
-            title={`Rooms for session ${selected.id} (${selected.date}, ${timeRange(selected)})`}
+            title={`Rooms for ${labelOf(courses, selected.courseId)} (${readableDate(selected.date)}, ${timeRange(selected)})`}
             singular="Room slot"
             endpoint="/slots"
             query={{ sessionId: selected.id }}
