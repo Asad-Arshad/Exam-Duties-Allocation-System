@@ -77,6 +77,19 @@ test('full roster workflow with live notification', async ({ page, browser }) =>
     await expect(faculty.getByTestId('duty-card')).toHaveCount(2)
   })
 
+  await test.step('print shows only the duty sheet', async () => {
+    for (const [who, detail] of [[page, /Roster version \d+ \(Published\)/], [faculty, /Fatima Noor · Upcoming duties/]]) {
+      const heading = who.getByRole('heading', { name: 'EDAS Duty Sheet' })
+      await expect(heading).toBeHidden()
+      await who.emulateMedia({ media: 'print' })
+      await expect(heading).toBeVisible()
+      await expect(who.locator('.print-heading')).toContainText(detail)
+      await expect(who.locator('.sidebar')).toBeHidden()
+      await expect(who.getByRole('button', { name: 'Print' })).toBeHidden()
+      await who.emulateMedia({ media: 'screen' })
+    }
+  })
+
   await test.step('changing the published roster creates a new version and notifies faculty live', async () => {
     await page.getByRole('tab', { name: 'Roster' }).click()
     await dutyRow('EN102', 'Hamza Iqbal').getByRole('button', { name: 'Replace' }).click()

@@ -1,0 +1,37 @@
+/* Printed duty sheets (Roster page and My Duties): only the duties, black on white, on full-width A4. */
+.print-only { display: none; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+
+  :root, [data-bs-theme] {
+    --app-bg: #fff; --app-surface: #fff; --app-surface-2: #fff; --app-border: #999;
+    --app-text: #000; --app-muted: #333; --app-shadow-sm: none; --app-shadow: none; --app-shadow-lg: none;
+    --bs-body-bg: #fff; --bs-body-color: #000;
+  }
+  body { background: #fff !important; color: #000; }
+  * { box-shadow: none !important; text-shadow: none !important; animation: none !important; transition: none !important; }
+  .reveal, .reveal > * { opacity: 1 !important; transform: none !important; }
+
+  .print-only { display: block; }
+  .print-heading { margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #000; }
+  .print-heading h1 { font-size: 1.4rem; margin: 0 0 0.25rem; }
+  .print-heading p { margin: 0; font-size: 0.85rem; }
+
+  /* Everything that is for using the screen, not for reading the sheet. */
+  .sidebar-rail, .sidebar, .mobile-nav, .topbar, .page-header, .toast-stack, .iq-launcher, .iq-panel, .version-bar,
+  .no-print, .nav-tabs, .day-nav, .faculty-rail, .admit-card, .pagination, .btn { display: none !important; }
+  /* Day headings and invigilator names on the roster are buttons (collapse / replace): keep them, hide every other button. */
+  button:not(.person-chip):not(.day-header), .day-chevron { display: none !important; }
+  .day-header { break-after: avoid; }
+  .person-chip { border-color: #999 !important; background: #fff !important; color: #000 !important; }
+
+  .shell, .main, .content { display: block; padding: 0 !important; margin: 0 !important; width: 100% !important; }
+  .schedule-layout { display: block; }
+
+  /* A whole roster day may run onto the next page; a single card or row never splits. */
+  section:not(.day-section), .slot-card, .room-card, .card, tr { break-inside: avoid; }
+  .slot-card, .card { border: 1px solid #999 !important; background: #fff !important; }
+  .slot-card:hover { transform: none; }
+  a { color: #000; text-decoration: none; }
+}

@@ -1,10 +1,12 @@
+import { useOutletContext } from 'react-router-dom'
 import { ButtonGroup, Col, Row } from 'react-bootstrap'
-import { BellRing, ClipboardCheck, Clock, DoorOpen, Hourglass } from 'lucide-react'
+import { BellRing, ClipboardCheck, Clock, DoorOpen, Hourglass, Printer } from 'lucide-react'
 import useGet from '@/api/useGet'
 import Async from '@/components/ui/Async'
 import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
 import PageHeader from '@/components/ui/PageHeader'
+import PrintHeading from '@/components/ui/PrintHeading'
 import useStoredState from '@/hooks/useStoredState'
 import { useHubEvent } from '@/realtime/useRealtime'
 import StatCard from '@/components/ui/StatCard'
@@ -38,11 +40,15 @@ export default function MyDuties() {
   const state = useGet('/my-duties')
   const [tab, setTab] = useStoredState(STORAGE_KEYS.dutiesTab, 'upcoming')
   useHubEvent('DutiesRevised', state.reload)
+  const { name } = useOutletContext() ?? {}
 
   return (
     <>
-      <PageHeader title="My Duties" subtitle="Your invigilation duties from the latest published roster." />
-      <p className="callout tone-info small mb-4"><BellRing size={16} aria-hidden />You will receive an email 45 and 30 minutes before each duty.</p>
+      <PageHeader title="My Duties" subtitle="Your invigilation duties from the latest published roster.">
+        {state.data?.length > 0 && <Button variant="outline-secondary" icon={Printer} onClick={() => window.print()}>Print</Button>}
+      </PageHeader>
+      <PrintHeading detail={`${name} · ${tab === 'upcoming' ? 'Upcoming' : 'Past'} duties`} />
+      <p className="callout tone-info small mb-4 no-print"><BellRing size={16} aria-hidden />You will receive an email 45 and 30 minutes before each duty.</p>
       <Async state={state} empty={<EmptyState icon={ClipboardCheck} title="No published duties yet" text="When the roster is published, your duties appear here." />}>
         {(duties) => {
           const now = new Date()
