@@ -27,7 +27,7 @@ const sessionFields = [
   { name: 'courseId', label: 'Course', type: 'select', numeric: true, required: true, source: { url: '/courses', label: (c) => `${c.code} - ${c.title}` } },
   { name: 'date', label: 'Date', type: 'date', required: true },
   { name: 'startTime', label: 'Start time', type: 'time', required: true },
-  { name: 'endTime', label: 'End time', type: 'time', required: true },
+  { name: 'endTime', label: 'End time', type: 'time', required: true, after: { name: 'startTime', label: 'Start time' } },
 ]
 const courseLookup = sessionFields.filter((f) => f.name === 'courseId')
 const sessionColumns = [
@@ -38,7 +38,7 @@ const sessionColumns = [
 
 const slotFields = [
   { name: 'roomId', label: 'Room', type: 'select', numeric: true, required: true, source: { url: '/rooms', label: (r) => r.name } },
-  { name: 'required', label: 'Invigilators required', type: 'number', required: true },
+  { name: 'required', label: 'Invigilators required', type: 'number', required: true, min: 1, max: 100 },
 ]
 const slotColumns = [
   { label: 'Room', render: (s, lookups) => labelOf(lookups.roomId, s.roomId) },

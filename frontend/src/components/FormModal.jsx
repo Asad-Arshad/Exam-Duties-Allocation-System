@@ -5,6 +5,7 @@ import { errorMessage } from '@/api/errors'
 import Button from './ui/Button'
 import Drawer from './ui/Drawer'
 import Field from './ui/Field'
+import { meetsRequirements } from '@/pages/reset/passwordRules'
 
 // Converts form strings to the types the API expects; empty optional fields become null.
 function toBody(fields, values) {
@@ -17,7 +18,30 @@ function toBody(fields, values) {
   }))
 }
 
-// Create/edit form in a side drawer; required fields are checked inline, everything else by the API.
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+// The first problem with one field, in plain words, or ''. These checks mirror the API's rules so most mistakes
+// are caught before saving; the API still checks everything and its message is shown if it refuses.
+function problemWith(field, values, required) {
+  const value = String(values[field.name] ?? '').trim()
+  if (!value) return required ? `${field.label} is required.` : ''
+  if (field.maxLength && value.length > field.maxLength) return `${field.label} can be at most ${field.maxLength} characters.`
+  if (field.type === 'email' && !EMAIL.test(value)) return 'Enter a valid email address, like name@example.com.'
+  if (field.type === 'password' && !meetsRequirements(value)) return 'Use at least 10 characters with at least one letter and one number.'
+  if (field.type === 'number') {
+    const n = Number(value)
+    if (!Number.isInteger(n)) return `${field.label} must be a whole number.`
+    if (field.min != null && n < field.min) return `${field.label} must be at least ${field.min}.`
+    if (field.max != null && n > field.max) return `${field.label} can be at most ${field.max}.`
+  }
+  if (field.after) {
+    const other = values[field.after.name]
+    if (other && value <= other) return `${field.label} must be after ${field.after.label.toLowerCase()}.`
+  }
+  return ''
+}
+
+// Create/edit form in a side drawer; fields are checked inline before saving, and again by the API.
 export default function FormModal({ title, fields, initial, lookups, isNew, onSubmit, onClose }) {
   // The drawer is mounted fresh each time it opens, so "initial" is read only once.
   const [values, setValues] = useState(initial)
@@ -25,12 +49,13 @@ export default function FormModal({ title, fields, initial, lookups, isNew, onSu
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const isRequired = (field) => field.required || (isNew && field.requiredOnCreate)
-  const missing = (field) => touched && isRequired(field) && !values[field.name]
+  const problem = (field) => problemWith(field, values, isRequired(field))
+  const shown = (field) => (touched ? problem(field) : '')
 
   async function submit(event) {
     event.preventDefault()
     setTouched(true)
-    if (fields.some((f) => isRequired(f) && !values[f.name])) return
+    if (fields.some(problem)) return
     setBusy(true)
     setError('')
     try {
@@ -45,14 +70,16 @@ export default function FormModal({ title, fields, initial, lookups, isNew, onSu
     const props = {
       value: values[field.name] ?? '',
       onChange: (e) => setValues({ ...values, [field.name]: e.target.value }),
-      isInvalid: missing(field),
+      isInvalid: Boolean(shown(field)),
       'aria-required': isRequired(field),
     }
-    if (field.type !== 'select') return <Form.Control type={field.type} placeholder={field.placeholder} {...props} />
+    if (field.type !== 'select') {
+      return <Form.Control type={field.type} placeholder={field.placeholder} min={field.min} max={field.max} maxLength={field.maxLength} {...props} />
+    }
     const options = field.options ?? lookups[field.name] ?? []
     return (
       <Form.Select {...props}>
-        <option value="">Choose...</option>
+        <option value="">{isRequired(field) ? 'Choose...' : 'None'}</option>
         {options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </Form.Select>
     )
@@ -63,7 +90,7 @@ export default function FormModal({ title, fields, initial, lookups, isNew, onSu
       <Form onSubmit={submit} noValidate className="d-flex flex-column flex-grow-1">
         {error && <Alert variant="danger">{error}</Alert>}
         {fields.map((field) => (
-          <Field key={field.name} id={`field-${field.name}`} label={field.label} error={missing(field) && `${field.label} is required.`}>
+          <Field key={field.name} id={`field-${field.name}`} label={field.label} error={shown(field)}>
             {input(field)}
           </Field>
         ))}

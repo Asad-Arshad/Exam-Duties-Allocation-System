@@ -20,7 +20,7 @@
 
   /* Everything that is for using the screen, not for reading the sheet. */
   .sidebar-rail, .sidebar, .mobile-nav, .topbar, .page-header, .toast-stack, .iq-launcher, .iq-panel, .version-bar,
-  .no-print, .nav-tabs, .day-nav, .faculty-rail, .admit-card, .pagination, .btn { display: none !important; }
+  .no-print, .nav-tabs, .day-nav, .faculty-rail, .admit-card, .pager, .btn { display: none !important; }
   /* Day headings and invigilator names on the roster are buttons (collapse / replace): keep them, hide every other button. */
   button:not(.person-chip):not(.day-header), .day-chevron { display: none !important; }
   .day-header { break-after: avoid; }
