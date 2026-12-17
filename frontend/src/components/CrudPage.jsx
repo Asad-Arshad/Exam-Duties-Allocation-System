@@ -25,7 +25,7 @@ function toForm(fields, item) {
 }
 
 // One generic list/add/edit/delete screen, configured per resource (mirrors the back end's CrudController).
-export default function CrudPage({ title, subtitle, singular, endpoint, columns, fields, query = {}, fixed = {}, heading = true, actions, toolbar, deleteNote, onDeleted }) {
+export default function CrudPage({ title, subtitle, singular, endpoint, columns, fields, query = {}, fixed = {}, heading = true, actions, toolbar, empty, deleteNote, onDeleted }) {
   const [editing, setEditing] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const toast = useToast()
@@ -70,7 +70,7 @@ export default function CrudPage({ title, subtitle, singular, endpoint, columns,
         <SearchInput value={table.search} onChange={table.setSearch} placeholder={`Search ${title.toLowerCase()}`} label={`Search ${title}`} />
         {toolbar}
       </div>
-      <Async state={state} empty={<EmptyState title={`No ${noun} records yet`} text={`Use "Add ${singular}" to create the first one.`} />}>
+      <Async state={state} empty={empty ?? <EmptyState title={`No ${noun} records yet`} text={`Use "Add ${singular}" to create the first one.`} />}>
         {() => (table.total === 0
           ? <EmptyState title="No matches" text={`Nothing matches "${table.search}".`} />
           : <>
