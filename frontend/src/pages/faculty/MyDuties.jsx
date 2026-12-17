@@ -1,6 +1,6 @@
 import { useOutletContext } from 'react-router-dom'
 import { ButtonGroup, Col, Row } from 'react-bootstrap'
-import { BellRing, ClipboardCheck, Clock, DoorOpen, Hourglass, Printer } from 'lucide-react'
+import { BellRing, CalendarPlus, ClipboardCheck, Clock, DoorOpen, Hourglass, Printer } from 'lucide-react'
 import useGet from '@/api/useGet'
 import Async from '@/components/ui/Async'
 import Button from '@/components/ui/Button'
@@ -10,7 +10,9 @@ import PrintHeading from '@/components/ui/PrintHeading'
 import useStoredState from '@/hooks/useStoredState'
 import { useHubEvent } from '@/realtime/useRealtime'
 import StatCard from '@/components/ui/StatCard'
+import { useToast } from '@/components/ui/useToast'
 import NextDutyHero from './duties/NextDutyHero'
+import { downloadIcs } from './duties/ics'
 import { endOf, groupByDate, hoursOf, longDate, relativeDay, startOf, timeRange } from './duties/dutyTime'
 import { STORAGE_KEYS } from '@/constants/storageKeys'
 
@@ -41,10 +43,18 @@ export default function MyDuties() {
   const [tab, setTab] = useStoredState(STORAGE_KEYS.dutiesTab, 'upcoming')
   useHubEvent('DutiesRevised', state.reload)
   const { name } = useOutletContext() ?? {}
+  const toast = useToast()
+  const upcomingDuties = (state.data ?? []).filter((d) => endOf(d) >= new Date())
+
+  const addToCalendar = () => {
+    downloadIcs(upcomingDuties)
+    toast({ text: `${upcomingDuties.length} upcoming ${upcomingDuties.length === 1 ? 'duty' : 'duties'} saved as my-duties.ics. Open it to add them to your calendar.` })
+  }
 
   return (
     <>
       <PageHeader title="My Duties" subtitle="Your invigilation duties from the latest published roster.">
+        {upcomingDuties.length > 0 && <Button variant="outline-secondary" icon={CalendarPlus} onClick={addToCalendar}>Add to calendar</Button>}
         {state.data?.length > 0 && <Button variant="outline-secondary" icon={Printer} onClick={() => window.print()}>Print</Button>}
       </PageHeader>
       <PrintHeading detail={`${name} · ${tab === 'upcoming' ? 'Upcoming' : 'Past'} duties`} />
