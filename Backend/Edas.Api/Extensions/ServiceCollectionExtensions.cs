@@ -23,7 +23,12 @@ public static class ServiceCollectionExtensions
     // Controllers, health check and SignalR; enums travel as names in both REST and SignalR JSON.
     public static IServiceCollection AddEdasWeb(this IServiceCollection services)
     {
-        services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        services.AddControllers().AddJsonOptions(o =>
+        {
+            o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            // A broken request body gets "The input was not valid." instead of parser details naming internal types (NFR-02).
+            o.AllowInputFormatterExceptionMessages = false;
+        });
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
         services.AddSignalR().AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         return services;
