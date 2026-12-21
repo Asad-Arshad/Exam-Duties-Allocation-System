@@ -46,4 +46,21 @@ public class EligibilityTests
     [Fact]
     public void Unavailable_is_reported_before_overlap_and_limit() =>
         Assert.Equal(Block.Unavailable, EligibilityService.Check(new StaffInfo(1, 0), At(9, 12), [At(9, 12)], [At(9, 12)]));
+
+    [Fact]
+    public void Overlap_ShouldReturnFalseForSameTimeOnDifferentDays() =>
+        Assert.False(EligibilityService.Overlap(At(9, 12), At(9, 12, Day.AddDays(1))));
+
+    [Fact]
+    public void Overlap_ShouldReturnTrueWhenOneBlockIsInsideAnother() =>
+        Assert.True(EligibilityService.Overlap(At(9, 12), At(10, 11)));
+
+    [Fact]
+    public void Overlap_ShouldReturnTrueForIdenticalBlocks() =>
+        Assert.True(EligibilityService.Overlap(At(9, 12), At(9, 12)));
+
+    [Fact]
+    public void Overlap_ShouldReturnFalseForBackToBackBlocks() =>
+        Assert.False(EligibilityService.Overlap(At(9, 11), At(11, 13)));
+
 }

@@ -111,4 +111,24 @@ public class ReminderOptionsTests
         Assert.Equal(new DateTime(2030, 1, 10, 4, 0, 0), utc);
         Assert.Equal(new DateTime(2030, 1, 10, 9, 0, 0), local);
     }
+
+    [Theory]
+    [InlineData("0", 1)]
+    [InlineData("5", 5)]
+    [InlineData("99", 10)]
+    public void From_ShouldClampMaxAttemptsBetweenOneAndTen(string value, int expected)
+    {
+        var options = CreateOptions(new() { ["Reminders:MaxAttempts"] = value });
+        Assert.Equal(expected, options.MaxAttempts);
+    }
+
+    [Fact]
+    public void From_ShouldFallBackToPakistanTimeForUnknownTimeZone()
+    {
+        var options = CreateOptions(new() { ["Reminders:TimeZoneId"] = "Mars/Base" });
+        Assert.Equal("Mars/Base", options.TimeZoneId);
+        Assert.NotNull(options.Zone);
+        Assert.Equal(TimeSpan.FromHours(5), options.Zone.BaseUtcOffset);
+    }
+
 }
