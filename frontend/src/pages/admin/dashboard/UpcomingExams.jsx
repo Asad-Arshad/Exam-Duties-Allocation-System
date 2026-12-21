@@ -5,6 +5,7 @@ import EmptyState from '@/components/ui/EmptyState'
 import Panel from '@/components/ui/Panel'
 import { relativeDay } from '@/pages/faculty/duties/dutyTime'
 import { ROUTES } from '@/constants/routes'
+import { clockRange } from '@/utils/time'
 
 const part = (iso, options) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, options)
 
@@ -36,7 +37,7 @@ export default function UpcomingExams({ exams }) {
                 <span className="exam-code">{e.course?.code ?? 'Exam'}</span>
                 <span className="exam-title">{e.course?.title}</span>
                 <span className="exam-meta">
-                  <span><Clock size={12} aria-hidden />{e.startTime.slice(0, 5)}-{e.endTime.slice(0, 5)}</span>
+                  <span><Clock size={12} aria-hidden />{clockRange(e.startTime, e.endTime)}</span>
                   <span><DoorOpen size={12} aria-hidden />{e.rooms}</span>
                   <span><Users size={12} aria-hidden />{e.seats}</span>
                 </span>

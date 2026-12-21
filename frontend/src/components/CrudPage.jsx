@@ -32,7 +32,7 @@ export default function CrudPage({ title, subtitle, singular, endpoint, columns,
   const lookups = useLookups(fields)
   const queryString = new URLSearchParams(Object.entries(query).filter(([, v]) => v != null && v !== '')).toString()
   const state = useGet(queryString ? `${endpoint}?${queryString}` : endpoint)
-  const tableColumns = useMemo(() => columns.map((c) => ({ label: c.label, value: (item) => (c.render ? c.render(item, lookups) : item[c.key]) })), [columns, lookups])
+  const tableColumns = useMemo(() => columns.map((c) => ({ label: c.label, value: (item) => (c.render ? c.render(item, lookups) : item[c.key]), sortValue: c.sortValue })), [columns, lookups])
   const table = useTableState(state.data ?? [], tableColumns)
   const noun = singular.toLowerCase()
 

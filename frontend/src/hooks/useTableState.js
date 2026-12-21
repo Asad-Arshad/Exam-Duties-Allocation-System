@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 
 const text = (v) => String(v ?? '').toLowerCase()
 
-// Client-side search, sort and pagination over a loaded list; columns need { label, value(item) }.
+// Client-side search, sort and pagination over a loaded list; columns need { label, value(item) } and may add
+// sortValue(item) when the shown text does not sort correctly (e.g. dates shown as dd/mm/yyyy).
 export default function useTableState(items, columns) {
   const [search, setSearchText] = useState('')
   const [sort, setSort] = useState(null)
@@ -15,7 +16,8 @@ export default function useTableState(items, columns) {
     const column = columns.find((c) => c.label === sort?.label)
     if (!column) return found
     const factor = sort.dir === 'asc' ? 1 : -1
-    return [...found].sort((a, b) => factor * String(column.value(a) ?? '').localeCompare(String(column.value(b) ?? ''), undefined, { numeric: true }))
+    const key = column.sortValue ?? column.value
+    return [...found].sort((a, b) => factor * String(key(a) ?? '').localeCompare(String(key(b) ?? ''), undefined, { numeric: true }))
   }, [items, columns, search, sort])
 
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize))

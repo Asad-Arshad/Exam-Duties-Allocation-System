@@ -4,6 +4,7 @@ import Async from '@/components/ui/Async'
 import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
+import { clockRange, dmy } from '@/utils/time'
 
 // The roster as a table; filters are sent to the API as query parameters.
 export default function RosterTable({ versionId, filter, canReplace, onReplace }) {
@@ -21,8 +22,8 @@ export default function RosterTable({ versionId, filter, canReplace, onReplace }
             <tbody>
               {rows.map((r) => (
                 <tr key={r.assignmentId}>
-                  <td className="text-nowrap">{r.date}</td>
-                  <td className="text-nowrap">{r.startTime.slice(0, 5)} - {r.endTime.slice(0, 5)}</td>
+                  <td className="text-nowrap">{dmy(r.date)}</td>
+                  <td className="text-nowrap">{clockRange(r.startTime, r.endTime)}</td>
                   <td className="fw-semibold">{r.courseCode}</td>
                   <td>{r.courseName}</td>
                   <td>{r.room}</td>

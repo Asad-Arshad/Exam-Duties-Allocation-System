@@ -20,9 +20,16 @@ function toBody(fields, values) {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+// Local dates as yyyy-MM-dd (toISOString would give the UTC day).
+function isoDay(offset = 0) {
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 // The first problem with one field, in plain words, or ''. These checks mirror the API's rules so most mistakes
 // are caught before saving; the API still checks everything and its message is shown if it refuses.
-function problemWith(field, values, required) {
+function problemWith(field, values, required, initial) {
   const value = String(values[field.name] ?? '').trim()
   if (!value) return required ? `${field.label} is required.` : ''
   if (field.maxLength && value.length > field.maxLength) return `${field.label} can be at most ${field.maxLength} characters.`
@@ -34,6 +41,8 @@ function problemWith(field, values, required) {
     if (field.min != null && n < field.min) return `${field.label} must be at least ${field.min}.`
     if (field.max != null && n > field.max) return `${field.label} can be at most ${field.max}.`
   }
+  // future: the date must be after today, unless it is the date the record already had.
+  if (field.future && value !== initial?.[field.name] && value <= isoDay()) return `${field.label} must be after today.`
   if (field.after) {
     const other = values[field.after.name]
     if (other && value <= other) return `${field.label} must be after ${field.after.label.toLowerCase()}.`
@@ -49,7 +58,7 @@ export default function FormModal({ title, fields, initial, lookups, isNew, onSu
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const isRequired = (field) => field.required || (isNew && field.requiredOnCreate)
-  const problem = (field) => problemWith(field, values, isRequired(field))
+  const problem = (field) => problemWith(field, values, isRequired(field), initial)
   const shown = (field) => (touched ? problem(field) : '')
 
   async function submit(event) {
@@ -74,7 +83,7 @@ export default function FormModal({ title, fields, initial, lookups, isNew, onSu
       'aria-required': isRequired(field),
     }
     if (field.type !== 'select') {
-      return <Form.Control type={field.type} placeholder={field.placeholder} min={field.min} max={field.max} maxLength={field.maxLength} {...props} />
+      return <Form.Control type={field.type} placeholder={field.placeholder} min={field.future ? isoDay(1) : field.min} max={field.max} maxLength={field.maxLength} {...props} />
     }
     const options = field.options ?? lookups[field.name] ?? []
     return (

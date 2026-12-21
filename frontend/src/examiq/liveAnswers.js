@@ -1,9 +1,10 @@
 import { api } from '@/api/client'
 import { ROUTES, rosterFor } from '@/constants/routes'
+import { clockRange } from '@/utils/time'
 
 // Questions Exam Duties IQ answers from live data (GET requests only, with the signed-in user's permissions).
 const get = async (url) => (await api.get(url)).data
-const time = (r) => `${r.startTime.slice(0, 5)}-${r.endTime.slice(0, 5)}`
+const time = (r) => clockRange(r.startTime, r.endTime)
 const day = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 const plural = (n, word) => `${n} ${n === 1 ? word : word.endsWith('y') ? `${word.slice(0, -1)}ies` : `${word}s`}`
 const capped = (items, max = 8) => (items.length > max ? [...items.slice(0, max), `- ...and ${items.length - max} more`] : items)

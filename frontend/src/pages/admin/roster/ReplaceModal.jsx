@@ -5,6 +5,7 @@ import { api } from '@/api/client'
 import { errorMessage } from '@/api/errors'
 import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
+import { clockRange, dmy } from '@/utils/time'
 
 // Swaps one invigilator. The API applies the same rules as automatic allocation and returns 422 with the reason if broken.
 export default function ReplaceModal({ versionId, row, faculty, initialStaffId, onDone, onClose }) {
@@ -35,7 +36,7 @@ export default function ReplaceModal({ versionId, row, faculty, initialStaffId, 
         <Modal.Body>
           <div className="replace-summary mb-3">
             <div className="fw-semibold">{row.courseCode} · {row.courseName}</div>
-            <div className="small text-muted">{row.room} · {row.date} · {row.startTime.slice(0, 5)} - {row.endTime.slice(0, 5)}</div>
+            <div className="small text-muted">{row.room} · {dmy(row.date)} · {clockRange(row.startTime, row.endTime)}</div>
             <div className="d-flex align-items-center gap-2 mt-2 small">Current: <Avatar name={row.staffName} size={22} /><strong>{row.staffName}</strong></div>
           </div>
           {error && <Alert variant="danger">{error}</Alert>}

@@ -8,6 +8,7 @@ import Skeleton from '@/components/ui/Skeleton'
 import RequiredEditor from './RequiredEditor'
 import useSlotRecord from './useSlotRecord'
 import { ROUTES } from '@/constants/routes'
+import { clockRange } from '@/utils/time'
 
 const longDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -23,7 +24,7 @@ export default function RoomDrawer({ slot, canReplace, onReplace, onGenerate, on
       <p className="drawer-sub">{slot.courseName}</p>
       <div className="drawer-meta">
         <span><CalendarDays size={14} aria-hidden />{longDate(slot.date)}</span>
-        <span><Clock size={14} aria-hidden />{slot.startTime.slice(0, 5)} - {slot.endTime.slice(0, 5)}</span>
+        <span><Clock size={14} aria-hidden />{clockRange(slot.startTime, slot.endTime)}</span>
       </div>
 
       <section className="drawer-block">
