@@ -8,7 +8,8 @@ namespace Edas.Api.Services;
 public interface ICrudMap<TEntity, TDto, TInput>
 {
     Expression<Func<TEntity, TDto>> ToDto { get; }
-    Task Validate(AppDbContext db, TInput input) => Task.CompletedTask;
+    // Checks rules the database cannot express; id is the row being updated (null when creating), so it can skip itself.
+    Task Validate(AppDbContext db, TInput input, int? id) => Task.CompletedTask;
     TEntity Create(TInput input);
     void Update(TEntity entity, TInput input);
 }
@@ -26,7 +27,7 @@ public sealed class CrudService<TEntity, TDto, TInput>(AppDbContext db, ICrudMap
 
     public async Task<TDto> Create(TInput input)
     {
-        await map.Validate(db, input);
+        await map.Validate(db, input, null);
         var entity = map.Create(input);
         Set.Add(entity);
         await db.SaveChangesAsync();
@@ -36,7 +37,7 @@ public sealed class CrudService<TEntity, TDto, TInput>(AppDbContext db, ICrudMap
     public async Task<TDto> Update(int id, TInput input)
     {
         var entity = await Find(id);
-        await map.Validate(db, input);
+        await map.Validate(db, input, id);
         map.Update(entity, input);
         await db.SaveChangesAsync();
         return await GetById(id);
