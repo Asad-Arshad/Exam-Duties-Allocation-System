@@ -1,10 +1,12 @@
+import { clockRange } from '@/utils/time'
+
 const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
 const DAY = 86_400_000
 
 export const startOf = (d) => new Date(`${d.date}T${d.startTime}`)
 export const endOf = (d) => new Date(`${d.date}T${d.endTime}`)
 export const hoursOf = (d) => (endOf(d) - startOf(d)) / 3_600_000
-export const timeRange = (d) => `${d.startTime.slice(0, 5)} - ${d.endTime.slice(0, 5)}`
+export const timeRange = (d) => clockRange(d.startTime, d.endTime)
 
 export const longDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 

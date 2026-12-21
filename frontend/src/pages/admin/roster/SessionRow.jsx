@@ -1,7 +1,8 @@
 import SlotCard from './SlotCard'
 import { seatTotals } from './scheduleGroups'
+import { clock } from '@/utils/time'
 
-const hm = (t) => t.slice(0, 5)
+const hm = (t) => clock(t)
 const hours = (start, end) => {
   const [sh, sm] = start.split(':').map(Number)
   const [eh, em] = end.split(':').map(Number)

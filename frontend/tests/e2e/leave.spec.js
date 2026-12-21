@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { ADMIN, ALI, login, toast } from './helpers'
+import { dmy } from '../../src/utils/time.js'
 
 // Relative to the test site, so set-up calls reach the same throwaway back end as the browser.
 const API = '/api'
@@ -90,7 +91,7 @@ test('demo: request, live toast, approve, affected duties, replace, live duty ch
   })
 
   await test.step('admin gets a live toast and the pending badge', async () => {
-    await expect(toast(admin, `${leaver.name} requested leave for ${leaver.date}.`)).toBeVisible()
+    await expect(toast(admin, `${leaver.name} requested leave for ${dmy(leaver.date)}.`)).toBeVisible()
     await expect(admin.getByTestId('pending-badge')).toBeVisible()
   })
 
@@ -99,7 +100,7 @@ test('demo: request, live toast, approve, affected duties, replace, live duty ch
     await admin.getByTestId('leave-card').filter({ hasText: reason }).getByRole('button', { name: 'Approve' }).click()
     const dialog = admin.getByRole('dialog')
     await expect(dialog).toContainText('Duties affected by this leave')
-    await expect(dialog).toContainText(leaver.date)
+    await expect(dialog).toContainText(dmy(leaver.date))
     await expect(toast(page, 'was approved')).toBeVisible()
     await dialog.getByRole('button', { name: 'Go to roster' }).click()
   })
@@ -107,7 +108,7 @@ test('demo: request, live toast, approve, affected duties, replace, live duty ch
   await test.step('roster opens filtered to the faculty member and the duty is replaced', async () => {
     await expect(admin).toHaveURL(/\/admin\/roster\?version=\d+&staffId=\d+/)
     await admin.getByRole('button', { name: 'Table view' }).click()
-    const duty = admin.locator('.tab-pane.active tbody tr').filter({ hasText: leaver.date })
+    const duty = admin.locator('.tab-pane.active tbody tr').filter({ hasText: dmy(leaver.date) })
     await expect(duty.first()).toContainText(leaver.name)
     await duty.first().getByRole('button', { name: 'Replace' }).click()
     const options = await admin.getByLabel('New faculty member').locator('option').allTextContents()

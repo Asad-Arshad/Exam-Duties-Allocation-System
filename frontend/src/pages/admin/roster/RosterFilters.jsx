@@ -2,6 +2,7 @@ import { Col, Form, Row } from 'react-bootstrap'
 import { X } from 'lucide-react'
 import { labelOf } from '@/components/useLookups'
 import { noFilter } from './scheduleGroups'
+import { dmy } from '@/utils/time'
 
 // Faculty / date / room filters plus removable chips for the active ones.
 export default function RosterFilters({ filter, onChange, faculty, rooms }) {
@@ -17,7 +18,7 @@ export default function RosterFilters({ filter, onChange, faculty, rooms }) {
   )
   const chips = [
     ['staffId', filter.staffId && labelOf(faculty, Number(filter.staffId))],
-    ['date', filter.date],
+    ['date', filter.date && dmy(filter.date)],
     ['roomId', filter.roomId && labelOf(rooms, Number(filter.roomId))],
   ].filter(([, text]) => text)
 

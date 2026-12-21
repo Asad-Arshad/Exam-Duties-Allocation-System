@@ -16,17 +16,18 @@ import Skeleton from '@/components/ui/Skeleton'
 import StatCard from '@/components/ui/StatCard'
 import { useToast } from '@/components/ui/useToast'
 import SimulateCard from './SimulateCard'
+import { clock, dmy } from '@/utils/time'
 
 const statuses = ['Sent', 'Pending', 'Failed', 'Skipped']
 const noFilter = { status: '', date: '', staffId: '' }
-const time = (t) => t.slice(0, 5)
+const time = (t) => clock(t)
 const sentAt = (iso) => iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '-'
 
 const columns = [
   { label: 'Faculty member', render: (r) => r.staffName },
   { label: 'Paper', render: (r) => <><div className="fw-semibold">{r.courseCode}</div><div className="small text-muted">{r.courseTitle}</div></> },
   { label: 'Room', render: (r) => <span className="text-nowrap">{r.room}</span> },
-  { label: 'Duty start', render: (r) => <span className="text-nowrap">{r.date} {time(r.startTime)}</span> },
+  { label: 'Duty start', render: (r) => <span className="text-nowrap">{dmy(r.date)} {time(r.startTime)}</span> },
   { label: 'Before', render: (r) => <span className="text-nowrap">{r.offsetMinutes} min</span> },
   { label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
   { label: 'Attempts', render: (r) => r.attemptCount },

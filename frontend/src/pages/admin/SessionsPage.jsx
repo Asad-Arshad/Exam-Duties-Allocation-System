@@ -5,10 +5,9 @@ import CrudPage from '@/components/CrudPage'
 import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
 import useLookups, { labelOf } from '@/components/useLookups'
+import { clockRange, dmy } from '@/utils/time'
 
-const timeRange = (item) => `${item.startTime.slice(0, 5)} - ${item.endTime.slice(0, 5)}`
-// "2026-11-30" -> "30 Nov 2026"; the T00:00 keeps it on the local day.
-const readableDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+const timeRange = (item) => clockRange(item.startTime, item.endTime)
 
 // Today's local date as yyyy-MM-dd. toISOString() would give the UTC date, which in Pakistan is still yesterday before 5 AM.
 function localDate(date) {
@@ -25,14 +24,14 @@ const WHEN = {
 
 const sessionFields = [
   { name: 'courseId', label: 'Course', type: 'select', numeric: true, required: true, source: { url: '/courses', label: (c) => `${c.code} - ${c.title}` } },
-  { name: 'date', label: 'Date', type: 'date', required: true },
+  { name: 'date', label: 'Date', type: 'date', required: true, future: true },
   { name: 'startTime', label: 'Start time', type: 'time', required: true },
   { name: 'endTime', label: 'End time', type: 'time', required: true, after: { name: 'startTime', label: 'Start time' } },
 ]
 const courseLookup = sessionFields.filter((f) => f.name === 'courseId')
 const sessionColumns = [
   { label: 'Course', render: (s, lookups) => labelOf(lookups.courseId, s.courseId) },
-  { key: 'date', label: 'Date' },
+  { label: 'Date', render: (s) => dmy(s.date), sortValue: (s) => s.date },
   { label: 'Time', render: timeRange },
 ]
 
@@ -81,7 +80,7 @@ export default function SessionsPage() {
           <CrudPage
             key={selected.id}
             heading={false}
-            title={`Rooms for ${labelOf(courses, selected.courseId)} (${readableDate(selected.date)}, ${timeRange(selected)})`}
+            title={`Rooms for ${labelOf(courses, selected.courseId)} (${dmy(selected.date)}, ${timeRange(selected)})`}
             singular="Room slot"
             endpoint="/slots"
             query={{ sessionId: selected.id }}

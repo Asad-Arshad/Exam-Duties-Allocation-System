@@ -4,6 +4,7 @@ import { ArrowRight, TriangleAlert } from 'lucide-react'
 import { StatusBadge } from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import { rosterFor } from '@/constants/routes'
+import { clockRange, dmy } from '@/utils/time'
 
 // Shown after an approval when the faculty member already had duties on those days.
 export default function AffectedDutiesModal({ result, onClose }) {
@@ -27,8 +28,8 @@ export default function AffectedDutiesModal({ result, onClose }) {
               {affectedDuties.map((d) => (
                 <tr key={`${d.rosterVersionId}-${d.assignmentId}`}>
                   <td className="text-nowrap">Version {d.versionNo} <StatusBadge status={d.versionStatus} /></td>
-                  <td className="text-nowrap">{d.date}</td>
-                  <td className="text-nowrap">{d.startTime.slice(0, 5)} - {d.endTime.slice(0, 5)}</td>
+                  <td className="text-nowrap">{dmy(d.date)}</td>
+                  <td className="text-nowrap">{clockRange(d.startTime, d.endTime)}</td>
                   <td>{d.courseCode}</td><td>{d.room}</td>
                 </tr>
               ))}

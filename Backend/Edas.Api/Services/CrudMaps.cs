@@ -56,6 +56,10 @@ public sealed class SessionMap : ICrudMap<ExamSession, SessionDto, SessionInput>
     {
         if (!await db.Courses.AnyAsync(c => c.Id == input.CourseId))
             throw new ValidationException("The course does not exist.");
+        // A new exam date must be after today. An existing session may keep its date (e.g. to fix its time).
+        var keepsDate = id is int existing && await db.ExamSessions.AnyAsync(s => s.Id == existing && s.Date == input.Date);
+        if (!keepsDate && input.Date <= DateOnly.FromDateTime(DateTime.Now))
+            throw new ValidationException("The exam date must be after today.");
         // Same rule as restoring a session (SessionService.Restore).
         if (await db.ExamSessions.AnyAsync(s => s.Id != id && s.CourseId == input.CourseId && s.Date == input.Date && s.StartTime == input.StartTime))
             throw new RuleException("An active session for this course already starts at that time.");
@@ -118,6 +122,9 @@ internal static class RoomClash
             .Select(s => new { Room = s.Room.Name, Course = s.ExamSession.Course.Code, s.ExamSession.StartTime, s.ExamSession.EndTime })
             .FirstOrDefaultAsync();
         if (clash is not null)
-            throw new RuleException($"{clash.Room} is already used by {clash.Course} from {clash.StartTime:HH\\:mm} to {clash.EndTime:HH\\:mm} on that day.");
+            throw new RuleException($"{clash.Room} is already used by {clash.Course} from {Clock(clash.StartTime)} to {Clock(clash.EndTime)} on that day.");
     }
+
+    // 12-hour time, e.g. "3:00 PM", matching what the website shows.
+    private static string Clock(TimeOnly t) => t.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
 }

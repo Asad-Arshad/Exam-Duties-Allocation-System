@@ -1,4 +1,5 @@
 import { CalendarClock, Clock } from 'lucide-react'
+import { clock } from '@/utils/time'
 import { longDate, relativeDay, timeRange } from './dutyTime'
 
 // The next duty styled as an exam admit card: details on the left, a torn-off stub with the room on the right.
@@ -20,7 +21,7 @@ export default function NextDutyHero({ duty }) {
       <div className="admit-stub">
         <span className="admit-stub-label">Room</span>
         <span className="admit-stub-room display-font">{duty.room}</span>
-        <span className="admit-stub-label figures">{duty.startTime.slice(0, 5)}</span>
+        <span className="admit-stub-label figures">{clock(duty.startTime)}</span>
       </div>
     </section>
   )

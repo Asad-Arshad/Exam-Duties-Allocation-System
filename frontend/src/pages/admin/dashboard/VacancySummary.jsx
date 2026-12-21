@@ -1,6 +1,7 @@
 import { CheckCircle2, TriangleAlert } from 'lucide-react'
 import EmptyState from '@/components/ui/EmptyState'
 import Panel from '@/components/ui/Panel'
+import { clockRange, dmy } from '@/utils/time'
 
 export default function VacancySummary({ vacancies, latest }) {
   return (
@@ -12,7 +13,7 @@ export default function VacancySummary({ vacancies, latest }) {
           <li key={v.slotId} className="vacancy-item">
             <div className="min-w-0">
               <div className="fw-semibold">{v.courseCode} · {v.room}</div>
-              <div className="small text-muted">{v.date} · {v.startTime.slice(0, 5)} - {v.endTime.slice(0, 5)}</div>
+              <div className="small text-muted">{dmy(v.date)} · {clockRange(v.startTime, v.endTime)}</div>
             </div>
             <span className="app-badge tone-danger">{v.missing} missing</span>
           </li>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Form } from 'react-bootstrap'
 import CrudPage from '@/components/CrudPage'
 import useLookups, { labelOf } from '@/components/useLookups'
+import { clock, dmy } from '@/utils/time'
 
 const facultySource = { url: '/staff', where: (s) => s.role === 'Faculty', label: (s) => s.name }
 
@@ -13,9 +14,9 @@ const fields = [
 ]
 const columns = [
   { label: 'Faculty member', render: (u, lookups) => labelOf(lookups.staffId, u.staffId) },
-  { key: 'date', label: 'Date' },
-  { label: 'From', render: (u) => u.startTime.slice(0, 5) },
-  { label: 'To', render: (u) => u.endTime.slice(0, 5) },
+  { label: 'Date', render: (u) => dmy(u.date), sortValue: (u) => u.date },
+  { label: 'From', render: (u) => clock(u.startTime) },
+  { label: 'To', render: (u) => clock(u.endTime) },
 ]
 const filterFields = [{ name: 'staffId', source: facultySource }]
 

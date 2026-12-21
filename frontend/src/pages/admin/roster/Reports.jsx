@@ -4,8 +4,9 @@ import WorkloadChart from '@/components/charts/WorkloadChart'
 import Async from '@/components/ui/Async'
 import EmptyState from '@/components/ui/EmptyState'
 import Panel from '@/components/ui/Panel'
+import { clockRange, dmy } from '@/utils/time'
 
-const time = (row) => `${row.startTime.slice(0, 5)} - ${row.endTime.slice(0, 5)}`
+const time = (row) => clockRange(row.startTime, row.endTime)
 
 function SimpleTable({ headers, rows, cells }) {
   return (
@@ -54,7 +55,7 @@ export const Vacancies = ({ versionId }) => (
     empty={<EmptyState icon={CheckCircle2} title="Fully staffed" text="Every room has all the invigilators it needs." />}>
     {(rows) => (
       <SimpleTable rows={rows} headers={['Date', 'Time', 'Course', 'Room', 'Missing', 'Unavailable', 'Busy (overlap)', 'At duty limit']}
-        cells={(v) => [v.date, time(v), v.courseCode, v.room, <span key="m" className="app-badge tone-danger">{v.missing}</span>, v.unavailableCount, v.busyCount, v.atLimitCount]} />
+        cells={(v) => [dmy(v.date), time(v), v.courseCode, v.room, <span key="m" className="app-badge tone-danger">{v.missing}</span>, v.unavailableCount, v.busyCount, v.atLimitCount]} />
     )}
   </Async>
 )
