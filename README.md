@@ -48,6 +48,42 @@ npm install
 npm run dev        # http://localhost:5173 (forwards /api and /hubs to the API on port 5080)
 ```
 
+## Run everything with Docker (one command)
+Requirements: Docker Desktop. Nothing else needs to be installed: SQL Server, the API and the website run in containers.
+
+```bash
+# First time only: create your own settings file from the template (never commit .env)
+copy .env.example .env          # macOS/Linux: cp .env.example .env
+# Edit .env: SA_PASSWORD = a strong password (8+ characters with upper, lower case and a number),
+#            JWT_KEY     = at least 32 random characters
+
+docker compose up --build -d    # builds the images and starts edas-db, edas-api and edas-web
+docker compose ps               # all three should be "running" (the API waits until SQL Server is healthy)
+```
+
+Open **http://localhost:8080** (use `localhost`, not the computer's IP address) and sign in with the sample logins above.
+The API runs in Development mode inside Docker, so it creates the database and the sample data on first start,
+and emails go to the development outbox; no real email is sent.
+
+| Container | What it is | Port on your computer |
+|---|---|---|
+| `edas-web` | nginx serving the React build; forwards `/api` and `/hubs` (SignalR) to the API | 8080 |
+| `edas-api` | ASP.NET Core API | (internal only) |
+| `edas-db` | SQL Server 2022 Express, data kept in the `edas-sql-data` volume | 1433 |
+
+```bash
+docker compose logs -f api      # follow the API log
+docker compose down             # stop (the data stays)
+docker compose down -v          # stop and delete the database volume (fresh sample data next time)
+```
+
+If SQL Server is already installed and listening on port 1433, change `"1433:1433"` to `"14333:1433"` in `docker-compose.yml`.
+
+## Continuous integration
+Every push and pull request runs `.github/workflows/ci.yml` on GitHub Actions: **Backend Build and Test**
+(`dotnet build -c Release` + `dotnet test`) and **Frontend Lint and Build** (`npm run lint` + `npm run build`).
+`main` accepts a pull request only when both are green. After a merge to `main`, a third job builds both Docker images.
+
 ## Test
 - Website, step by step: `frontend/MANUAL-TESTING.txt`.
 - API in Postman: import `Backend/postman/EDAS.postman_collection.json`, run **Auth → Login (admin)** first; step by step: `Backend/MANUAL-TESTING.txt`.
