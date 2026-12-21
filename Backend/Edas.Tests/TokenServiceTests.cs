@@ -54,4 +54,14 @@ public class TokenServiceTests
         Assert.Equal(hash.ToUpperInvariant(), hash);
         Assert.Matches("^[0-9A-F]{64}$", hash);
     }
+
+    [Fact]
+    public void Hash_ShouldNeverContainTheOriginalToken()
+    {
+        var token = TokenService.CreateRefreshToken();
+        var hash = TokenService.Hash(token);
+        Assert.NotEqual(token, hash);
+        Assert.DoesNotContain(token, hash, StringComparison.Ordinal);
+    }
+
 }
