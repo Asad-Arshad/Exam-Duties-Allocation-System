@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Card, Form } from 'react-bootstrap'
 import { CalendarSearch, DoorOpen } from 'lucide-react'
 import CrudPage from '@/components/CrudPage'
@@ -49,6 +49,12 @@ export default function SessionsPage() {
   const [selected, setSelected] = useState(null)
   const [when, setWhen] = useState('upcoming')
   const { courseId: courses } = useLookups(courseLookup)
+  const panelRef = useRef(null)
+
+  // The rooms panel opens below the sessions table, often off screen, so bring it into view when a session is picked.
+  useEffect(() => {
+    if (selected) panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [selected])
 
   const roomsButton = (session) => (
     <Button size="sm" variant={selected?.id === session.id ? 'primary' : 'outline-secondary'} className="me-1" icon={DoorOpen}
@@ -76,7 +82,7 @@ export default function SessionsPage() {
         deleteNote="The session disappears from the list, from every roster and from My Duties, and no reminders are sent for it. If a roster already used it, it is kept in the database (marked deleted) so the history stays valid."
         onDeleted={(session) => selected?.id === session.id && setSelected(null)} />
       {selected && (
-        <Card body className="mt-4">
+        <Card body className="mt-4" ref={panelRef} style={{ scrollMarginTop: 16 }}>
           <CrudPage
             key={selected.id}
             heading={false}
